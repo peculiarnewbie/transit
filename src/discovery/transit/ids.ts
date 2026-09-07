@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 
-const identifier = (brand: string) =>
+const identifier = <const Brand extends string>(brand: Brand) =>
   Schema.String.check(Schema.isNonEmpty()).pipe(Schema.brand(brand));
 
 export const TransitPlaceId = identifier("TransitPlaceId");

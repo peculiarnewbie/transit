@@ -70,6 +70,7 @@ export const runPassengerSearch = async ({
   try {
     const journeys =
       signal === undefined ? await adapter.search(query) : await adapter.search(query, { signal });
+    if (signal?.aborted) return;
     onState(toResultState(query, journeys));
   } catch (error) {
     if (signal?.aborted) return;
@@ -81,7 +82,9 @@ export const runPassengerSearch = async ({
   }
 };
 
-const toResultState = (query: RouteQuery, journeys: ReadonlyArray<Journey>): PassengerState =>
-  journeys.length === 0
+const toResultState = (query: RouteQuery, journeys: ReadonlyArray<Journey>): PassengerState => {
+  const first = journeys[0];
+  return first === undefined
     ? { _tag: "NoRoute", query }
-    : { _tag: "Results", query, journeys, selectedJourneyId: journeys[0].id };
+    : { _tag: "Results", query, journeys, selectedJourneyId: first.id };
+};

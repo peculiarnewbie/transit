@@ -704,7 +704,7 @@ export const layer = Layer.effect(
           insert into curation_operations
             (revision_id, base_version, resulting_version, operation, actor, notes, created_at)
           select ?, ?, ?, 'Publish', ?, ?, ?
-          where exists (
+          where changes() > 0 and exists (
             select 1 from curation_revisions
             where id = ?
               and status = 'Published'
@@ -721,9 +721,10 @@ export const layer = Layer.effect(
             input.revisionId,
             input.expectedVersion + 1,
           );
-        await db.$client.batch([publishRevision, audit]);
-        const published = await loadRevision(db, input.revisionId);
-        if (published.status !== "Published" || published.version !== input.expectedVersion + 1) {
+        // The batch is atomic. Read the CAS statement's result, rather than
+        // mistaking an already-published revision for this operation's success.
+        const [publication] = await db.$client.batch([publishRevision, audit]);
+        if (publication === undefined || publication.meta.changes === 0) {
           throw new InternalConflict(input.revisionId, input.expectedVersion);
         }
       });

@@ -1,11 +1,11 @@
-import { Effect } from "effect";
+import { Effect, Result } from "effect";
 import { describe, expect } from "vitest";
 
 import { itEffect } from "../testing/effect.js";
 import { topologyNetwork } from "./fixtures.js";
 import { compileGuideGraph, type GuideGraph, placeIdForStop } from "./graph.js";
 import { compareAlternatives, searchGuidePaths } from "./search.js";
-import type { RouteGuideQuery } from "./model.js";
+import { GuideSearchExceeded, type RouteGuideQuery } from "./model.js";
 
 const queryFor = (
   graph: GuideGraph,
@@ -47,6 +47,74 @@ describe("route-guide search", () => {
       expect(result.alternatives[0]?.metrics.transferCount).toBe(0);
       expect(result.alternatives[0]?.rideSteps).toHaveLength(1);
       expect(result.expandedStates).toBeLessThan(50);
+    }),
+  );
+
+  itEffect(
+    "does not suggest walking to the next stop to board the same service",
+    Effect.gen(function* () {
+      const graph = yield* compileGraph();
+      const originPlaceId = placeIdForStop(graph, "stop:A");
+      const nextStopPlaceId = placeIdForStop(graph, "stop:B");
+      const destinationPlaceId = placeIdForStop(graph, "stop:D");
+      const result = yield* searchGuidePaths(graph, {
+        origins: [
+          { transitPlaceId: originPlaceId as never, geographicDistanceMeters: 0 },
+          { transitPlaceId: nextStopPlaceId as never, geographicDistanceMeters: 250 },
+        ],
+        destinations: [
+          { transitPlaceId: destinationPlaceId as never, geographicDistanceMeters: 0 },
+        ],
+        maximumTransfers: 0,
+        maximumOriginCandidates: 8,
+        maximumDestinationCandidates: 8,
+        maximumAlternatives: 12,
+        maximumExpandedStates: 50_000,
+      });
+      expect(result._tag).toBe("GuidesFound");
+      if (result._tag !== "GuidesFound") return;
+      const lineOne = result.alternatives.filter(
+        (alternative) => alternative.rideSteps[0]?.lineOptions[0]?.passengerLineName === "1",
+      );
+      expect(lineOne).toHaveLength(1);
+      expect(lineOne[0]?.rideSteps[0]?.boarding.placeName).toBe("Alpha");
+    }),
+  );
+
+  itEffect(
+    "keeps only the useful direction when one line can reach the destination both ways",
+    Effect.gen(function* () {
+      const graph = yield* compileGraph();
+      const result = yield* searchGuidePaths(
+        graph,
+        queryFor(graph, "stop:loop-a", "stop:loop-c", { maximumTransfers: 0 }),
+      );
+      expect(result._tag).toBe("GuidesFound");
+      if (result._tag !== "GuidesFound") return;
+      expect(result.alternatives).toHaveLength(1);
+      const step = result.alternatives[0]?.rideSteps[0];
+      expect(step?.lineOptions[0]?.passengerLineName).toBe("L");
+      expect(step?.lineOptions[0]?.directionLabel).toBe("Loop reverse");
+      expect(step?.lineOptions[0]?.intermediatePlaces).toEqual([]);
+    }),
+  );
+
+  itEffect(
+    "never leaves and later re-boards the same passenger line",
+    Effect.gen(function* () {
+      const graph = yield* compileGraph();
+      const result = yield* searchGuidePaths(
+        graph,
+        queryFor(graph, "stop:A", "stop:F", { maximumTransfers: 2 }),
+      );
+      expect(result._tag).toBe("GuidesFound");
+      if (result._tag !== "GuidesFound") return;
+      for (const alternative of result.alternatives) {
+        const lineNames = alternative.rideSteps.flatMap((step) =>
+          step.lineOptions.map((option) => option.passengerLineName),
+        );
+        expect(new Set(lineNames).size).toBe(lineNames.length);
+      }
     }),
   );
 
@@ -137,7 +205,7 @@ describe("route-guide search", () => {
   );
 
   itEffect(
-    "finds an explicit named transfer path",
+    "returns one passenger choice when the same lines have several transfer points",
     Effect.gen(function* () {
       const graph = yield* compileGraph();
       const result = yield* searchGuidePaths(
@@ -146,14 +214,13 @@ describe("route-guide search", () => {
       );
       expect(result._tag).toBe("GuidesFound");
       if (result._tag !== "GuidesFound") return;
-      const named = result.alternatives.find((alternative) =>
-        alternative.transfers.some(
-          (transfer) =>
-            transfer.leavePlace.placeName === "Transfer Gate North" &&
-            transfer.boardNextPlace.placeName === "Transfer Gate South",
-        ),
+      const sameLines = result.alternatives.filter(
+        (alternative) =>
+          alternative.rideSteps.map((step) => step.lineOptions[0]?.passengerLineName).join(">") ===
+          "1>2",
       );
-      expect(named).toBeDefined();
+      expect(sameLines).toHaveLength(1);
+      expect(sameLines[0]?.transfers).toHaveLength(1);
     }),
   );
 
@@ -227,17 +294,21 @@ describe("route-guide search", () => {
   );
 
   itEffect(
-    "respects expanded-state bounds without throwing",
+    "reports search exhaustion separately from an established no-route result",
     Effect.gen(function* () {
       const graph = yield* compileGraph();
       const result = yield* searchGuidePaths(
         graph,
         queryFor(graph, "stop:A", "stop:F", {
           maximumTransfers: 2,
-          maximumExpandedStates: 3,
+          maximumExpandedStates: 1,
         }),
-      );
-      expect(["GuidesFound", "NoTopologicalRoute"]).toContain(result._tag);
+      ).pipe(Effect.result);
+      expect(Result.isFailure(result)).toBe(true);
+      if (Result.isFailure(result)) {
+        expect(result.failure).toBeInstanceOf(GuideSearchExceeded);
+        expect(result.failure.expandedStates).toBeLessThanOrEqual(1);
+      }
     }),
   );
 

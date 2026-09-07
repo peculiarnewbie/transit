@@ -13,7 +13,9 @@ import {
 import * as stylex from "@stylexjs/stylex";
 import { Effect, Schedule } from "effect";
 
+import { PassengerPlaceId } from "../../domain/place/ids.js";
 import type {
+  PlaceSearchResponse,
   ArtifactVersionsResponse,
   PassengerGuideAlternative,
   PassengerPlaceSearchResult,
@@ -25,6 +27,8 @@ import {
   editEndpointText,
   emptyPlaceEndpoint,
   reverseEndpoints,
+  resolveEndpointNearby,
+  invalidateEndpointVersion,
   selectPlaceResult,
   type EndpointPair,
   type PlaceEndpointState,
@@ -119,6 +123,8 @@ export const routeGuideRequestFor = (
     versions === undefined ||
     origin === undefined ||
     destination === undefined ||
+    origin.artifactVersion !== versions.placesArtifactVersion ||
+    destination.artifactVersion !== versions.placesArtifactVersion ||
     originCandidates.length === 0 ||
     destinationCandidates.length === 0
   )
@@ -131,7 +137,7 @@ export const routeGuideRequestFor = (
     networkArtifactVersion: versions.networkArtifactVersion,
     placesArtifactVersion: versions.placesArtifactVersion,
     maximumTransfers: 3,
-    maximumAlternatives: 8,
+    maximumAlternatives: 4,
   };
 };
 
@@ -194,6 +200,35 @@ export default function PlaceRouteHelper(props: PlaceRouteHelperProps) {
     });
   };
 
+  const adoptSearchVersions = (response: PlaceSearchResponse) => {
+    const previous = versions();
+    const compatible =
+      previous?.networkArtifactVersion === response.networkArtifactVersion &&
+      previous.placesArtifactVersion === response.placesArtifactVersion;
+    batch(() => {
+      if (previous !== undefined && !compatible) {
+        updateEndpoints((pair) => ({
+          origin: invalidateEndpointVersion(pair.origin, response.placesArtifactVersion),
+          destination: invalidateEndpointVersion(pair.destination, response.placesArtifactVersion),
+        }));
+        setGuideState({ _tag: "Idle" });
+      }
+      setVersions({
+        networkArtifactVersion: response.networkArtifactVersion,
+        placesArtifactVersion: response.placesArtifactVersion,
+        coverage: compatible
+          ? previous.coverage
+          : {
+              mode: "bus-only",
+              networkArtifactVersion: response.networkArtifactVersion,
+              placesArtifactVersion: response.placesArtifactVersion,
+              attribution: "© OpenStreetMap contributors",
+              freshnessNote: "Panduan bus tanpa jadwal.",
+            },
+      });
+    });
+  };
+
   createEffect(() => {
     const kind = activeEndpoint();
     searchAttempt();
@@ -209,23 +244,19 @@ export default function PlaceRouteHelper(props: PlaceRouteHelperProps) {
     const cancel = schedulePlaceSearch(query, (scheduledQuery) => {
       void (async () => {
         let localResults: ReadonlyArray<PassengerPlaceSearchResult> = [];
+        let localVersions: PlaceSearchResponse | undefined;
         try {
           const localResponse = await adapter().searchLocalPlaces?.(scheduledQuery);
           if (controller.signal.aborted) return;
-          if (localResponse !== undefined)
-            setVersions({
-              networkArtifactVersion: localResponse.networkArtifactVersion,
-              placesArtifactVersion: localResponse.placesArtifactVersion,
-              coverage: versions()?.coverage ?? {
-                mode: "bus-only",
-                networkArtifactVersion: localResponse.networkArtifactVersion,
-                placesArtifactVersion: localResponse.placesArtifactVersion,
-                attribution: "© OpenStreetMap contributors",
-                freshnessNote:
-                  "Indeks halte tersimpan di perangkat; hasil server sedang disinkronkan.",
-              },
-            });
-          if (localResponse !== undefined) {
+          const current = versions();
+          const compatible =
+            current === undefined ||
+            localResponse === undefined ||
+            (current.placesArtifactVersion === localResponse.placesArtifactVersion &&
+              current.networkArtifactVersion === localResponse.networkArtifactVersion);
+          if (localResponse !== undefined && compatible) {
+            localVersions = localResponse;
+            adoptSearchVersions(localResponse);
             localResults = localResponse._tag === "Matches" ? localResponse.results : [];
             if (localResults.length > 0)
               setSearchState({ _tag: "Ready", results: localResults, source: "local" });
@@ -236,20 +267,14 @@ export default function PlaceRouteHelper(props: PlaceRouteHelperProps) {
         try {
           const response = await adapter().searchPlaces(scheduledQuery, {
             signal: controller.signal,
-            artifactVersion: versions()?.placesArtifactVersion,
           });
           if (controller.signal.aborted) return;
-          setVersions({
-            networkArtifactVersion: response.networkArtifactVersion,
-            placesArtifactVersion: response.placesArtifactVersion,
-            coverage: versions()?.coverage ?? {
-              mode: "bus-only",
-              networkArtifactVersion: response.networkArtifactVersion,
-              placesArtifactVersion: response.placesArtifactVersion,
-              attribution: "Data sumber tercantum setelah rute dimuat.",
-              freshnessNote: "Panduan bus tanpa jadwal.",
-            },
-          });
+          adoptSearchVersions(response);
+          if (
+            localVersions?.placesArtifactVersion !== response.placesArtifactVersion ||
+            localVersions.networkArtifactVersion !== response.networkArtifactVersion
+          )
+            localResults = [];
           const serverResults = response._tag === "Matches" ? response.results : [];
           const results = mergePlaceResults(localResults, serverResults);
           setSearchState(
@@ -299,17 +324,14 @@ export default function PlaceRouteHelper(props: PlaceRouteHelperProps) {
           controller.signal,
         ),
       ).then(
-        (response) =>
-          updateEndpoint(kind, (current) => {
-            if (current.selected?.placeId !== place.placeId) return current;
-            return response._tag === "NoneWithinCap"
-              ? { ...current, nearby: { _tag: "None" } }
-              : { ...current, nearby: { _tag: "Ready", choices: response.choices } };
-          }),
+        (response) => {
+          if (controller.signal.aborted) return;
+          updateEndpoint(kind, (current) => resolveEndpointNearby(current, place, response));
+        },
         (error) => {
           if (controller.signal.aborted) return;
           updateEndpoint(kind, (current) =>
-            current.selected?.placeId === place.placeId
+            current.selected === place
               ? {
                   ...current,
                   nearby: {
@@ -349,7 +371,11 @@ export default function PlaceRouteHelper(props: PlaceRouteHelperProps) {
   createEffect(() => {
     guideAttempt();
     const derived = guideRequest();
-    if (derived === undefined) return;
+    if (derived === undefined) {
+      setGuideState({ _tag: "Idle" });
+      setSelectedAlternativeId(undefined);
+      return;
+    }
     const controller = new AbortController();
     batch(() => {
       setGuideState({ _tag: "Searching" });
@@ -424,7 +450,19 @@ export default function PlaceRouteHelper(props: PlaceRouteHelperProps) {
     });
   };
 
+  let locationAttempt = 0;
+  onCleanup(() => {
+    locationAttempt += 1;
+  });
+
+  const beginLocationAttempt = (kind: EndpointKind) => {
+    const attempt = ++locationAttempt;
+    const previous = endpoint(kind);
+    return () => attempt === locationAttempt && endpoint(kind) === previous;
+  };
+
   const useDeviceLocation = async (kind: EndpointKind) => {
+    const isCurrent = beginLocationAttempt(kind);
     setLocationMessage(undefined);
     if (typeof navigator === "undefined" || navigator.geolocation === undefined) {
       setLocationMessage("Lokasi perangkat tidak tersedia. Cari tempat dengan nama.");
@@ -433,13 +471,16 @@ export default function PlaceRouteHelper(props: PlaceRouteHelperProps) {
     let currentVersions = versions();
     try {
       currentVersions ??= await adapter().versions();
+      if (!isCurrent()) return;
       setVersions(currentVersions);
     } catch {
+      if (!isCurrent()) return;
       setLocationMessage("Versi data belum dapat dimuat. Coba lagi.");
       return;
     }
     navigator.geolocation.getCurrentPosition(
       (position) => {
+        if (!isCurrent()) return;
         const coordinate = {
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
@@ -447,10 +488,9 @@ export default function PlaceRouteHelper(props: PlaceRouteHelperProps) {
         const selected: PlaceEndpointState = {
           typedText: "Lokasi saya",
           selected: {
-            placeId:
-              `coordinate:device:${coordinate.latitude.toFixed(5)},${coordinate.longitude.toFixed(5)}` as NonNullable<
-                PlaceEndpointState["selected"]
-              >["placeId"],
+            placeId: PassengerPlaceId.make(
+              `coordinate:device:${coordinate.latitude.toFixed(5)},${coordinate.longitude.toFixed(5)}`,
+            ),
             displayLabel: "Lokasi saya",
             resultKind: "DeviceCoordinate",
             artifactVersion: currentVersions.placesArtifactVersion,
@@ -462,19 +502,25 @@ export default function PlaceRouteHelper(props: PlaceRouteHelperProps) {
         setActiveEndpoint(undefined);
         setGuideState({ _tag: "Idle" });
       },
-      () => setLocationMessage("Izin lokasi ditolak. Pilihan tempat lain tetap tersimpan."),
+      () => {
+        if (isCurrent())
+          setLocationMessage("Izin lokasi ditolak. Pilihan tempat lain tetap tersimpan.");
+      },
       { enableHighAccuracy: false, timeout: 10_000, maximumAge: 300_000 },
     );
   };
 
   const beginMapPointSelection = async (kind: EndpointKind) => {
+    const isCurrent = beginLocationAttempt(kind);
     setLocationMessage(undefined);
     try {
       const currentVersions = versions() ?? (await adapter().versions());
+      if (!isCurrent()) return;
       setVersions(currentVersions);
       setMapPointEndpoint(kind);
       setActiveEndpoint(undefined);
     } catch {
+      if (!isCurrent()) return;
       setLocationMessage("Peta belum dapat digunakan. Cari tempat dengan nama atau coba lagi.");
     }
   };
@@ -489,10 +535,9 @@ export default function PlaceRouteHelper(props: PlaceRouteHelperProps) {
     const selected: PlaceEndpointState = {
       typedText: "Titik pada peta",
       selected: {
-        placeId:
-          `coordinate:map:${coordinate.latitude.toFixed(5)},${coordinate.longitude.toFixed(5)}` as NonNullable<
-            PlaceEndpointState["selected"]
-          >["placeId"],
+        placeId: PassengerPlaceId.make(
+          `coordinate:map:${coordinate.latitude.toFixed(5)},${coordinate.longitude.toFixed(5)}`,
+        ),
         displayLabel: "Titik pada peta",
         resultKind: "MapPoint",
         artifactVersion: currentVersions.placesArtifactVersion,
@@ -640,8 +685,15 @@ export default function PlaceRouteHelper(props: PlaceRouteHelperProps) {
             onRetry={retryRouting}
             onEdit={(kind) => setActiveEndpoint(kind)}
             onRefresh={() => {
-              setVersions(undefined);
-              setActiveEndpoint("origin");
+              batch(() => {
+                updateEndpoints((pair) => ({
+                  origin: { typedText: pair.origin.typedText, nearby: { _tag: "Idle" } },
+                  destination: { typedText: pair.destination.typedText, nearby: { _tag: "Idle" } },
+                }));
+                setGuideState({ _tag: "Idle" });
+                setVersions(undefined);
+                setActiveEndpoint("origin");
+              });
               setSearchAttempt((attempt) => attempt + 1);
             }}
           />

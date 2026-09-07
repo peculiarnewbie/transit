@@ -246,6 +246,64 @@ const matchesAcceptable = (
   });
 };
 
+const passengerQualityIssues = (
+  alternatives: ReadonlyArray<GuideAlternative>,
+): ReadonlyArray<string> => {
+  const issues: Array<string> = [];
+  const lineSequences = new Set<string>();
+  for (const alternative of alternatives) {
+    const seenLines = new Set<string>();
+    for (const step of alternative.rideSteps) {
+      for (const option of step.lineOptions) {
+        const line = normalize(option.passengerLineName);
+        if (seenLines.has(line)) issues.push(`${alternative.id}: repeats line ${line}`);
+      }
+      for (const option of step.lineOptions) seenLines.add(normalize(option.passengerLineName));
+    }
+
+    const visitedPlacesWithBoundaries = alternative.rideSteps.flatMap((step) => [
+      step.boarding.transitPlaceId,
+      ...(step.lineOptions[0]?.intermediatePlaces.map((place) => place.transitPlaceId) ?? []),
+      step.alighting.transitPlaceId,
+    ]);
+    const visitedPlaces = visitedPlacesWithBoundaries.filter(
+      (placeId, index) => index === 0 || visitedPlacesWithBoundaries[index - 1] !== placeId,
+    );
+    if (new Set(visitedPlaces).size !== visitedPlaces.length) {
+      issues.push(`${alternative.id}: revisits a non-adjacent transit place`);
+    }
+
+    const lineSequence = JSON.stringify(
+      alternative.rideSteps.map((step) =>
+        step.lineOptions.map((option) => normalize(option.passengerLineName)).sort(),
+      ),
+    );
+    if (lineSequences.has(lineSequence)) {
+      issues.push(`${alternative.id}: duplicates passenger line strategy ${lineSequence}`);
+    }
+    lineSequences.add(lineSequence);
+
+    if (alternative.transfers.length !== Math.max(0, alternative.rideSteps.length - 1)) {
+      issues.push(`${alternative.id}: transfer count does not align with ride steps`);
+    }
+    for (let index = 0; index < alternative.transfers.length; index += 1) {
+      const transfer = alternative.transfers[index];
+      const current = alternative.rideSteps[index];
+      const next = alternative.rideSteps[index + 1];
+      if (
+        transfer === undefined ||
+        current === undefined ||
+        next === undefined ||
+        transfer.leavePlace.transitPlaceId !== current.alighting.transitPlaceId ||
+        transfer.boardNextPlace.transitPlaceId !== next.boarding.transitPlaceId
+      ) {
+        issues.push(`${alternative.id}: transfer ${index + 1} is not actionable`);
+      }
+    }
+  }
+  return issues;
+};
+
 const percentile = (values: ReadonlyArray<number>, ratio: number) => {
   if (values.length === 0) return 0;
   const sorted = [...values].sort((left, right) => left - right);
@@ -339,6 +397,20 @@ export const qualifyRouteGuide = Effect.fn("RouteGuide.qualify")(function* (
         categories: routeCase.categories,
         status: routeCase.outcome === "KnownGap" ? "ExpectedGap" : "NoRoute",
         detail: result._tag === "NoTopologicalRoute" ? result.reason : result._tag,
+        latencyMs,
+      });
+      continue;
+    }
+
+    const qualityIssues = passengerQualityIssues(result.alternatives);
+    if (qualityIssues.length > 0) {
+      caseResults.push({
+        caseId: routeCase.id,
+        outcome: routeCase.outcome,
+        categories: routeCase.categories,
+        status: "Mismatch",
+        selectedSequence: sequenceFromAlternative(result.alternatives[0]!),
+        detail: qualityIssues.join("; "),
         latencyMs,
       });
       continue;

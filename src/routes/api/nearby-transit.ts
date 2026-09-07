@@ -1,7 +1,12 @@
 import { createFileRoute } from "@tanstack/solid-router";
 
+import { fetchAsset } from "./-assets.js";
 import { ApplicationRuntime } from "../../runtime/application.js";
+import { NearbyTransitRequest } from "../../runtime/route-helper-contracts.js";
 import {
+  methodNotAllowed,
+  decodeRequest,
+  isJsonRequest,
   nearbyTransitResponse,
   RequestBodyError,
   readBoundedJson,
@@ -20,12 +25,11 @@ const runNearbyTransitFromAssets: NearbyTransitExecutor = async (
   placesManifestUrl,
   input,
 ) => {
-  const { env } = await import("cloudflare:workers");
   return ApplicationRuntime.runNearbyTransit(
     networkManifestUrl,
     placesManifestUrl,
     input,
-    env.ASSETS.fetch.bind(env.ASSETS),
+    fetchAsset,
   );
 };
 
@@ -33,14 +37,14 @@ export const handleNearbyTransitRequest = async (
   request: Request,
   execute: NearbyTransitExecutor = runNearbyTransitFromAssets,
 ) => {
-  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json"))
+  if (!isJsonRequest(request))
     return routeHelperErrorResponse(
       415,
       "INVALID_REQUEST",
       "Send the request as application/json.",
     );
   try {
-    const input = await readBoundedJson(request);
+    const input = await decodeRequest(NearbyTransitRequest, await readBoundedJson(request));
     const networkManifestUrl = new URL("/artifacts/active.json", request.url).href;
     const placesManifestUrl = new URL("/artifacts/places/active.json", request.url).href;
     return await nearbyTransitResponse(await execute(networkManifestUrl, placesManifestUrl, input));
@@ -52,5 +56,10 @@ export const handleNearbyTransitRequest = async (
 };
 
 export const Route = createFileRoute("/api/nearby-transit")({
-  server: { handlers: { POST: ({ request }) => handleNearbyTransitRequest(request) } },
+  server: {
+    handlers: {
+      ANY: () => methodNotAllowed("POST"),
+      POST: ({ request }) => handleNearbyTransitRequest(request),
+    },
+  },
 });

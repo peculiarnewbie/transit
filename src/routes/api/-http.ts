@@ -34,6 +34,12 @@ export const routeHelperErrorResponse = (
     headers: jsonHeaders,
   });
 
+export const methodNotAllowed = (method: "GET" | "POST") => {
+  const response = errorResponse(405, "METHOD_NOT_ALLOWED", "This HTTP method is not supported.");
+  response.headers.set("allow", method === "GET" ? "GET, HEAD" : "POST");
+  return response;
+};
+
 export const responseForError = (error: unknown) => {
   if (typeof error === "object" && error !== null && "_tag" in error) {
     switch (error._tag) {
@@ -110,6 +116,36 @@ export const readBoundedJson = async (request: Request, maximumBytes = 32_768) =
 const parseJson = (text: string): unknown => JSON.parse(text);
 
 export class RequestBodyError extends Error {}
+
+export const isJsonRequest = (request: Request): boolean =>
+  request.headers.get("content-type")?.split(";", 1)[0]?.trim().toLowerCase() ===
+  "application/json";
+
+export const numberParameter = (parameters: URLSearchParams, name: string): number | undefined => {
+  const values = parameters.getAll(name);
+  if (values.length === 0) return undefined;
+  const value = values[0]?.trim() ?? "";
+  if (values.length !== 1 || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value))
+    throw new RequestBodyError(`Parameter ${name} must be a decimal number.`);
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) throw new RequestBodyError(`Parameter ${name} must be finite.`);
+  return parsed;
+};
+
+export const coordinateParameters = (parameters: URLSearchParams) => {
+  const latitude = numberParameter(parameters, "lat");
+  const longitude = numberParameter(parameters, "lng");
+  if ((latitude === undefined) !== (longitude === undefined))
+    throw new RequestBodyError("Provide both lat and lng.");
+  return latitude === undefined || longitude === undefined ? undefined : { latitude, longitude };
+};
+
+export const decodeRequest = <A>(schema: Schema.ConstraintDecoder<A>, input: unknown) =>
+  Effect.runPromise(
+    Schema.decodeUnknownEffect(schema)(input).pipe(
+      Effect.mapError(() => new RequestBodyError("The request is not valid.")),
+    ),
+  );
 
 export const journeyResponse = async (response: JourneyResponse) => {
   const validated = await Effect.runPromise(

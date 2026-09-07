@@ -2,6 +2,9 @@ import { Context, Effect, Layer, Schema } from "effect";
 
 import {
   NetworkSnapshot,
+  type Route,
+  type RouteId,
+  type TripId,
   type RoutePattern,
   type RoutePatternId,
   type ServiceCalendar,
@@ -15,6 +18,9 @@ import { MalformedNetwork } from "./model.js";
 
 export interface Interface {
   readonly snapshot: NetworkSnapshot;
+  readonly routesById: ReadonlyMap<RouteId, Route>;
+  readonly patternsById: ReadonlyMap<RoutePatternId, RoutePattern>;
+  readonly tripsById: ReadonlyMap<TripId, Trip>;
   readonly stopsById: ReadonlyMap<StopId, Stop>;
   readonly childStopIdsByParent: ReadonlyMap<StopId, ReadonlyArray<StopId>>;
   readonly patternsByStop: ReadonlyMap<StopId, ReadonlyArray<RoutePattern>>;
@@ -43,6 +49,9 @@ export const make = Effect.fn("RoutingIndex.make")(function* (input: unknown) {
   const patternIds = new Set(snapshot.patterns.map((pattern) => pattern.id));
   const tripIds = new Set(snapshot.trips.map((trip) => trip.id));
   const serviceIds = new Set(snapshot.calendars.map((calendar) => calendar.id));
+  const routesById = new Map(snapshot.routes.map((route) => [route.id, route]));
+  const patternsById = new Map(snapshot.patterns.map((pattern) => [pattern.id, pattern]));
+  const tripsById = new Map(snapshot.trips.map((trip) => [trip.id, trip]));
   const stopsById = new Map(snapshot.stops.map((stop) => [stop.id, stop]));
   const childStopIdsByParent = new Map<StopId, Array<StopId>>();
   const patternsByStop = new Map<StopId, Array<RoutePattern>>();
@@ -100,7 +109,7 @@ export const make = Effect.fn("RoutingIndex.make")(function* (input: unknown) {
       }
     }
     if (trip.availability._tag === "Scheduled") {
-      const pattern = snapshot.patterns.find((candidate) => candidate.id === trip.patternId);
+      const pattern = patternsById.get(trip.patternId);
       if (pattern === undefined)
         return yield* Effect.fail(malformed(`Missing pattern ${trip.patternId}`));
       if (trip.availability.stopTimes.length !== pattern.stopIds.length)
@@ -133,6 +142,9 @@ export const make = Effect.fn("RoutingIndex.make")(function* (input: unknown) {
   const calendarsById = new Map(snapshot.calendars.map((calendar) => [calendar.id, calendar]));
   return Service.of({
     snapshot,
+    routesById,
+    patternsById,
+    tripsById,
     stopsById,
     childStopIdsByParent,
     patternsByStop,

@@ -294,6 +294,8 @@ export const RouteHelperApiError = Schema.Struct({
       "NO_ROUTE",
       "NO_PLACE_MATCH",
       "SERVICE_UNAVAILABLE",
+      "METHOD_NOT_ALLOWED",
+      "NOT_FOUND",
     ]),
     message: Schema.String,
   }),

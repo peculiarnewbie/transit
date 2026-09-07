@@ -1,10 +1,11 @@
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 
-import { DateTime, Effect, Exit, Layer, Schema } from "effect";
+import { DateTime, Effect, Exit, Layer, Result, Schema } from "effect";
 import { expect } from "vitest";
 
 import { itEffect } from "../testing/effect.js";
+import { ConflictError } from "./errors.js";
 import { CurationDatabase } from "./database.js";
 import {
   Actor,
@@ -104,7 +105,7 @@ const topologyInput = (input: {
 
 itEffect(
   "publishes a valid revision atomically and keeps draft edits private",
-  withCuration(() =>
+  withCuration((binding) =>
     Effect.gen(function* () {
       const service = yield* CurationService.Service;
       const draft = yield* service.createDraft({ actor, notes: "initial", createdAt: t0 });
@@ -147,6 +148,26 @@ itEffect(
       expect(published.revision.status).toBe("Published");
       expect(published.revision.version).toBe(4);
       expect((yield* service.published()).revision.id).toBe(draft.id);
+      const replay = yield* service
+        .publish({
+          revisionId: draft.id,
+          expectedVersion: RevisionVersion.make(3),
+          actor,
+          notes: "replayed publish",
+          publishedAt: t1,
+        })
+        .pipe(Effect.result);
+      expect(Result.isFailure(replay)).toBe(true);
+      if (Result.isFailure(replay)) expect(replay.failure).toBeInstanceOf(ConflictError);
+      const auditCount = yield* Effect.promise(() =>
+        binding
+          .prepare(
+            "select count(*) as count from curation_operations where revision_id = ? and operation = 'Publish'",
+          )
+          .bind(draft.id)
+          .first<number>("count"),
+      );
+      expect(auditCount).toBe(1);
 
       const rollback = yield* service.rollbackToNewDraft({
         revisionId: draft.id,

@@ -113,7 +113,13 @@ export interface StopSearchResponse extends Schema.Schema.Type<typeof StopSearch
 
 export const ApiError = Schema.Struct({
   error: Schema.Struct({
-    code: Schema.Literals(["INVALID_REQUEST", "NO_ROUTE", "SERVICE_UNAVAILABLE"]),
+    code: Schema.Literals([
+      "INVALID_REQUEST",
+      "NO_ROUTE",
+      "SERVICE_UNAVAILABLE",
+      "METHOD_NOT_ALLOWED",
+      "NOT_FOUND",
+    ]),
     message: Schema.String,
   }),
 });

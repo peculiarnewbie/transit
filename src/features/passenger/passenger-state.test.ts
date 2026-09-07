@@ -158,3 +158,24 @@ describe("passenger state", () => {
     expect(searchFixtureJourneys(none)).toEqual([]);
   });
 });
+
+it("ignores a late successful response when the transport ignores cancellation", async () => {
+  const states: Array<PassengerState> = [];
+  const controller = new AbortController();
+  let complete: (journeys: ReturnType<typeof searchFixtureJourneys>) => void = () => {
+    throw new Error("Request has not started");
+  };
+  const pending = new Promise<ReturnType<typeof searchFixtureJourneys>>((resolve) => {
+    complete = resolve;
+  });
+  const run = runPassengerSearch({
+    adapter: { search: () => pending },
+    query,
+    signal: controller.signal,
+    onState: (state) => states.push(state),
+  });
+  controller.abort();
+  complete(searchFixtureJourneys(query));
+  await run;
+  expect(states.map((state) => state._tag)).toEqual(["Searching"]);
+});

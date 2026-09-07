@@ -102,10 +102,7 @@ const weekdayNames = [
   "Saturday",
 ] as const;
 
-const parseDate = (date: string): Date => {
-  const [year = 0, month = 1, day = 1] = date.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, day));
-};
+const parseDate = (date: string): Date => new Date(`${date}T00:00:00.000Z`);
 
 export const isServiceActive = (calendar: ServiceCalendar, serviceDate: string): boolean => {
   const exception = calendar.exceptions.find((candidate) => candidate.date === serviceDate);
@@ -148,7 +145,7 @@ export const hasBoardableDeparture = (
   for (let boardingIndex = 0; boardingIndex < pattern.stopIds.length; boardingIndex += 1) {
     if (pattern.stopIds[boardingIndex] !== boardingStopId) continue;
     const boarding = stopTimes[boardingIndex];
-    if (boarding === undefined) continue;
+    if (boarding === undefined || boarding.pickupPolicy === "Forbidden") continue;
     if (trip.availability.frequencyWindows.length === 0) {
       if (boarding.departureSeconds >= earliestTime) return true;
       continue;
@@ -175,7 +172,7 @@ const transitOptions = (
   for (let boardingIndex = 0; boardingIndex < pattern.stopIds.length; boardingIndex += 1) {
     if (pattern.stopIds[boardingIndex] !== boardingStopId) continue;
     const boarding = trip.availability.stopTimes[boardingIndex];
-    if (boarding === undefined) continue;
+    if (boarding === undefined || boarding.pickupPolicy === "Forbidden") continue;
     const departures: Array<{ readonly departure: number; readonly shift: number }> = [];
     if (trip.availability.frequencyWindows.length === 0) {
       if (boarding.departureSeconds >= earliestTime)
@@ -204,7 +201,12 @@ const transitOptions = (
       ) {
         const alighting = trip.availability.stopTimes[alightingIndex];
         const toStopId = pattern.stopIds[alightingIndex];
-        if (alighting === undefined || toStopId === undefined) continue;
+        if (
+          alighting === undefined ||
+          toStopId === undefined ||
+          alighting.dropOffPolicy === "Forbidden"
+        )
+          continue;
         const arrival = alighting.arrivalSeconds + departure.shift;
         if (arrival < departure.departure || arrival > 604_800) continue;
         options.push({
@@ -261,18 +263,41 @@ const equivalent = (left: State, right: State): boolean =>
 const routeSequenceKey = (routeIds: ReadonlyArray<RouteId>): string =>
   routeIds.filter((routeId, index) => index === 0 || routeId !== routeIds[index - 1]).join(">");
 
-const stateKey = (state: State): string =>
-  `${state.stopId}|first-route:${state.routeIds[0] ?? "walking"}`;
+const stateKey = (state: State, constraint: LineConstraint): string =>
+  JSON.stringify([
+    state.stopId,
+    state.routeIds[0] ?? null,
+    // A faster label cannot replace a path that has met a different requirement.
+    constraint._tag === "Required"
+      ? constraint.routeIds.map((routeId) => state.routeIds.includes(routeId))
+      : [],
+    preferencePenalty(constraint, state.routeIds),
+  ]);
+
+const destinationScore = ({ state, walkSeconds }: Destination, constraint: LineConstraint) =>
+  state.time +
+  walkSeconds +
+  Math.max(0, state.boardings - 1) * 900 +
+  (state.walkingSeconds + walkSeconds) * 2 +
+  preferencePenalty(constraint, state.routeIds);
 
 export const search = (
   index: RoutingIndexInterface,
   query: RoutingQuery,
   constraint: LineConstraint = query.lineConstraint,
 ): ReadonlyArray<Itinerary> => {
-  const destinations = new Map(
-    query.destinations
-      .filter((candidate) => candidate.walkSeconds <= query.maximumAccessWalkSeconds)
-      .map((candidate) => [candidate.stopId, candidate.walkSeconds]),
+  const destinations = new Map<StopId, number>();
+  for (const candidate of query.destinations) {
+    if (candidate.walkSeconds > query.maximumAccessWalkSeconds) continue;
+    destinations.set(
+      candidate.stopId,
+      Math.min(destinations.get(candidate.stopId) ?? Infinity, candidate.walkSeconds),
+    );
+  }
+  const activeServices = new Set(
+    [...index.calendarsById.values()]
+      .filter((calendar) => isServiceActive(calendar, query.serviceDate))
+      .map((calendar) => calendar.id),
   );
   const queue = new MinHeap<State>(
     query.origins
@@ -302,14 +327,16 @@ export const search = (
     compareStates,
   );
   const labels = new Map<string, Array<State>>();
-  const found: Array<Destination> = [];
-  const foundRouteSequences = new Set<string>();
-  const maximumCandidates = Math.min(query.maximumResults * 4, 32);
+  const found = new Map<string, Destination>();
+  let worstResultScore = Infinity;
   let expansions = 0;
 
-  while (queue.length > 0 && foundRouteSequences.size < maximumCandidates && expansions < 50_000) {
+  while (queue.length > 0 && expansions < 50_000) {
     const state = queue.pop();
     if (state === undefined) break;
+    // The heap orders arrival times. All remaining score terms are nonnegative,
+    // so later states cannot improve a complete result below this bound.
+    if (state.time > worstResultScore) break;
     expansions += 1;
 
     const egress = destinations.get(state.stopId);
@@ -320,13 +347,23 @@ export const search = (
       requiredRoutesPresent(constraint, state.routeIds)
     ) {
       const routeSequence = routeSequenceKey(state.routeIds);
-      if (!foundRouteSequences.has(routeSequence)) {
-        foundRouteSequences.add(routeSequence);
-        found.push({ state, walkSeconds: egress });
+      const candidate = { state, walkSeconds: egress };
+      const previous = found.get(routeSequence);
+      if (
+        previous === undefined ||
+        destinationScore(candidate, constraint) < destinationScore(previous, constraint)
+      ) {
+        found.set(routeSequence, candidate);
+        if (found.size >= query.maximumResults) {
+          worstResultScore =
+            [...found.values()]
+              .map((destination) => destinationScore(destination, constraint))
+              .sort((left, right) => left - right)[query.maximumResults - 1] ?? Infinity;
+        }
       }
     }
 
-    const key = stateKey(state);
+    const key = stateKey(state, constraint);
     const existing = labels.get(key) ?? [];
     if (existing.some((label) => equivalent(label, state) || dominates(label, state))) continue;
     labels.set(key, [...existing.filter((label) => !dominates(state, label)), state].slice(0, 8));
@@ -338,8 +375,7 @@ export const search = (
         const nextBoardings = state.boardings + 1;
         if (Math.max(0, nextBoardings - 1) > query.maximumTransfers) continue;
         for (const trip of index.tripsByPattern.get(pattern.id) ?? []) {
-          const calendar = index.calendarsById.get(trip.serviceId);
-          if (calendar === undefined || !isServiceActive(calendar, query.serviceDate)) continue;
+          if (!activeServices.has(trip.serviceId)) continue;
           for (const leg of transitOptions(pattern, trip, state.stopId, state.time)) {
             queue.push({
               stopId: leg.toStopId,
@@ -391,7 +427,7 @@ export const search = (
     }
   }
 
-  const itineraries = found
+  const itineraries = [...found.values()]
     .filter(({ state }) => requiredRoutesPresent(constraint, state.routeIds))
     .map(({ state, walkSeconds }) => {
       const arrival = state.time + walkSeconds;

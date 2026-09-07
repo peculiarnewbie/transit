@@ -69,6 +69,20 @@ Every returned transit ride step must identify:
 
 Results rank **meaningful route sequences**, not scheduled trip instances.
 
+For this time-independent guide, a passenger alternative is a simple path:
+
+- a line is traversed only in the published pattern direction;
+- a passenger line may not be left and later re-boarded;
+- a non-adjacent transit place may not be revisited;
+- nearby access candidates may not move boarding downstream merely to shorten
+  the distance reported aboard the same service; and
+- platform, direction, and transfer-point variants of the same ordered public
+  line sequence produce one passenger choice, not duplicate cards.
+
+The public helper returns at most four distinct strategies. It ranks transfer
+count first, then disclosed walking/access burden, direction quality and
+interchange quality, before small differences in geographic bus distance.
+
 ### Interchangeable lines
 
 When several lines require the **same passenger action**—board at the same

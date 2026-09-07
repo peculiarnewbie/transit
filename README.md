@@ -1,6 +1,6 @@
 # transit
 
-Cloudflare Workers app using SolidStart, Vite, Tailwind, Drizzle ORM, and Effect.
+Cloudflare Workers app using SolidStart, Vite, StyleX, Drizzle ORM, and Effect.
 
 ## Prerequisites
 
@@ -35,3 +35,14 @@ npx wrangler d1 create transit-db
 ```
 
 No production database identifier or credential is committed.
+
+## Routing and verification
+
+The current passenger page uses time-independent bus guidance. The separate
+`/api/journeys` endpoint retains timetable planning. See the
+[routing and state audit](docs/routing-audit.md) for the request map, corrected
+findings, and remaining limitations.
+
+Run `npm test`, `npm run check`, and `npm run build` for normal verification.
+`npm run qualify:route-helper` additionally checks the production routing corpus
+and payload/asset budgets, and refreshes the qualification report.

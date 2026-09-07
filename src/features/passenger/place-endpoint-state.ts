@@ -1,5 +1,6 @@
 import type {
   NearbyTransitChoiceDto,
+  NearbyTransitResponse,
   PassengerPlaceSearchResult,
   SelectedPlace,
   TransitEndpointCandidate,
@@ -68,6 +69,34 @@ export const reverseEndpoints = (pair: EndpointPair): EndpointPair => ({
   origin: pair.destination,
   destination: pair.origin,
 });
+
+export const resolveEndpointNearby = (
+  current: PlaceEndpointState,
+  selection: SelectedPlace,
+  response: NearbyTransitResponse,
+): PlaceEndpointState => {
+  if (current.selected !== selection || current.nearby._tag !== "Loading") return current;
+  if (response.placesArtifactVersion !== selection.artifactVersion)
+    return {
+      ...current,
+      nearby: { _tag: "Failed", message: "Data tempat berubah. Pilih tempat kembali." },
+    };
+  return {
+    ...current,
+    nearby:
+      response._tag === "NoneWithinCap"
+        ? { _tag: "None" }
+        : { _tag: "Ready", choices: response.choices },
+  };
+};
+
+export const invalidateEndpointVersion = (
+  endpoint: PlaceEndpointState,
+  placesArtifactVersion: string,
+): PlaceEndpointState =>
+  endpoint.selected === undefined || endpoint.selected.artifactVersion === placesArtifactVersion
+    ? endpoint
+    : { typedText: endpoint.typedText, nearby: { _tag: "Idle" } };
 
 export const candidatesForEndpoint = (
   endpoint: PlaceEndpointState,

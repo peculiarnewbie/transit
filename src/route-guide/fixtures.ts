@@ -162,6 +162,8 @@ export const topologyNetwork = {
     route("route:choice-direct", "CD"),
     route("route:choice-first", "CA"),
     route("route:choice-second", "CB"),
+    route("route:named-first", "N1"),
+    route("route:named-second", "N2"),
   ],
   patterns: [
     // Direct Alpha → Delta via Bravo, Charlie
@@ -178,6 +180,12 @@ export const topologyNetwork = {
       "stop:loop-a",
       "stop:loop-b",
       "stop:loop-c",
+      "stop:loop-a",
+    ]),
+    pattern("pattern:loop-reverse", "route:loop", [
+      "stop:loop-a",
+      "stop:loop-c",
+      "stop:loop-b",
       "stop:loop-a",
     ]),
     // A direct option and a circuit that passes the boarding stop again before
@@ -205,6 +213,8 @@ export const topologyNetwork = {
     // Explicit differently named transfer endpoints
     pattern("pattern:named-a", "route:1", ["stop:A", "stop:named-transfer-a"]),
     pattern("pattern:named-b", "route:2", ["stop:named-transfer-b", "stop:F"]),
+    pattern("pattern:named-distinct-a", "route:named-first", ["stop:A", "stop:named-transfer-a"]),
+    pattern("pattern:named-distinct-b", "route:named-second", ["stop:named-transfer-b", "stop:F"]),
     // 9 / 9A interchangeable corridor
     pattern("pattern:9", "route:9", ["stop:cawang", "stop:mid-9", "stop:grogol"]),
     pattern("pattern:9A", "route:9A", ["stop:cawang", "stop:mid-9", "stop:grogol"]),
@@ -263,6 +273,12 @@ export const topologyNetwork = {
       "Loop",
     ),
     scheduled(
+      "trip:loop-reverse",
+      "pattern:loop-reverse",
+      ["stop:loop-a", "stop:loop-c", "stop:loop-b", "stop:loop-a"],
+      "Loop reverse",
+    ),
+    scheduled(
       "trip:detour-direct",
       "pattern:detour-direct",
       ["stop:detour-origin-fast", "stop:detour-destination-fast"],
@@ -300,6 +316,18 @@ export const topologyNetwork = {
       "Transfer Gate North",
     ),
     scheduled("trip:named-b", "pattern:named-b", ["stop:named-transfer-b", "stop:F"], "Foxtrot"),
+    scheduled(
+      "trip:named-distinct-a",
+      "pattern:named-distinct-a",
+      ["stop:A", "stop:named-transfer-a"],
+      "Transfer Gate North",
+    ),
+    scheduled(
+      "trip:named-distinct-b",
+      "pattern:named-distinct-b",
+      ["stop:named-transfer-b", "stop:F"],
+      "Foxtrot",
+    ),
     scheduled("trip:9", "pattern:9", ["stop:cawang", "stop:mid-9", "stop:grogol"], "Pluit"),
     scheduled(
       "trip:9A",

@@ -1,3 +1,4 @@
+import { methodNotAllowed } from "./-http.js";
 import { describe, expect, it, vi } from "vitest";
 
 import { NoRoute } from "../../routing/index.js";
@@ -116,3 +117,63 @@ describe("passenger API routes", () => {
     expect(response.headers.get("cache-control")).toContain("max-age=60");
   });
 });
+
+describe("HTTP boundary validation", () => {
+  it.each([
+    "lat=-6.2",
+    "lng=106.8",
+    "lat=&lng=106.8",
+    "lat=NaN&lng=0",
+    "lat=91&lng=0",
+    "limit=0",
+    "limit=0x10",
+    "limit=2&limit=3",
+    "departure=Infinity",
+  ])("rejects malformed stop parameters before service acquisition: %s", async (parameters) => {
+    const execute = vi.fn();
+    const response = await handleStopRequest(
+      new Request(`https://transit.test/api/stops?${parameters}`),
+      execute,
+    );
+    expect(response.status).toBe(400);
+    expect(execute).not.toHaveBeenCalled();
+  });
+
+  it("rejects schema-invalid JSON before loading routing artifacts", async () => {
+    const execute = vi.fn();
+    const response = await handleJourneyRequest(
+      new Request("https://transit.test/api/journeys", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...validBody, maximumResults: 1000 }),
+      }),
+      execute,
+    );
+    expect(response.status).toBe(400);
+    expect(execute).not.toHaveBeenCalled();
+  });
+
+  it("rejects a media type that merely starts with application/json", async () => {
+    const execute = vi.fn();
+    const response = await handleJourneyRequest(
+      new Request("https://transit.test/api/journeys", {
+        method: "POST",
+        headers: { "content-type": "application/jsonp" },
+        body: JSON.stringify(validBody),
+      }),
+      execute,
+    );
+    expect(response.status).toBe(415);
+    expect(execute).not.toHaveBeenCalled();
+  });
+});
+
+it.each(["GET", "POST"] as const)(
+  "returns an explicit 405 and Allow header for a %s endpoint",
+  async (method) => {
+    const response = methodNotAllowed(method);
+    expect(response.status).toBe(405);
+    expect(response.headers.get("allow")).toBe(method === "GET" ? "GET, HEAD" : "POST");
+    expect(await response.json()).toMatchObject({ error: { code: "METHOD_NOT_ALLOWED" } });
+  },
+);

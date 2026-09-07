@@ -5,15 +5,18 @@ canonical ordered route patterns. A label records the current stop, arrival
 time, walking, boardings, boarded route sequence, and ordered legs. Expanding a
 label scans only patterns serving that stop, finds the next valid scheduled or
 frequency-based departure, and creates labels at downstream stops. Explicit
-snapshot transfers form the only walking edges.
+snapshot transfers form walking edges; parent-station aliases currently permit
+zero-cost movement between sibling platforms.
 
-This is a label-setting equivalent to round-based public-transit routing: the
-boarding count is the round, and `maximumTransfers` bounds it. Labels are
-dominated per stop and route sequence by arrival, walking, and boardings; each
-bucket retains at most eight labels, search is capped at 50,000 expansions, and
-at most 512 destination labels are collected. Final results form a Pareto set
-over arrival, transfers, walking, and preference penalty, then deduplicate by
-boarded route sequence and apply the query result limit.
+This is a bounded multi-label search: the boarding count is the round, and
+`maximumTransfers` bounds it. Labels are compared per stop, first boarded route,
+required-line progress, and preference cost, using arrival, walking, and boardings.
+Each bucket retains at most eight labels and search is capped at 50,000 expansions.
+The best complete journey is retained for each boarded route sequence, including
+its egress cost. Search can stop when every remaining arrival time exceeds the
+worst retained result's full score. Results are score-ranked and limited; this is
+not a guarantee of a complete Pareto frontier. See [the audit](../../docs/routing-audit.md)
+for the remaining station, frequency, and search-budget limitations.
 
 Scheduled trips use their service-day seconds directly, including values after
 24:00. Scheduled trips with frequency windows reuse their validated stop-time

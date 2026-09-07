@@ -36,6 +36,15 @@ export class InvalidRouteHelperQuery extends Schema.TaggedErrorClass<InvalidRout
   },
 ) {}
 
+export class IncompatibleArtifacts extends Schema.TaggedErrorClass<IncompatibleArtifacts>()(
+  "RouteHelperQuery.IncompatibleArtifacts",
+  {
+    reason: Schema.String,
+    networkArtifactVersion: Schema.String,
+    requiredNetworkArtifactVersion: Schema.String,
+  },
+) {}
+
 const formatLineList = (names: ReadonlyArray<string>): string => {
   if (names.length === 0) return "";
   if (names.length === 1) return names[0]!;
@@ -74,9 +83,9 @@ const differenceSummary = (
 };
 
 /**
- * Platform/member variants often produce several graph paths with an identical
- * passenger decision. Keep the closest representative for each visible line
- * and direction sequence instead of presenting those variants as choices.
+ * Platform and direction variants can produce several graph paths for the
+ * same ordered lines. Keep one closest passenger decision; the search layer
+ * has already chosen the useful direction and transfer realization.
  */
 export const distinctPassengerAlternatives = (
   alternatives: ReadonlyArray<GuideAlternative>,
@@ -90,7 +99,6 @@ export const distinctPassengerAlternatives = (
     const key = JSON.stringify(
       instructions.rideSteps.map((step) => ({
         lines: [...step.lineBadges].sort(),
-        directions: [...step.directionSummaries].sort(),
       })),
     );
     const current = byJourney.get(key);
@@ -372,7 +380,14 @@ export const make = Effect.fn("RouteHelperQuery.make")(function* () {
     maximumAlternatives: number,
   ) {
     let result: RouteGuideResult | undefined;
-    for (let maximumTransfers = 0; maximumTransfers <= transferCeiling; maximumTransfers += 1) {
+    // One-transfer search already contains all direct paths, so starting at one
+    // avoids rebuilding identical direct-search state on every normal request.
+    const initialTransferLimit = transferCeiling === 0 ? 0 : 1;
+    for (
+      let maximumTransfers = initialTransferLimit;
+      maximumTransfers <= transferCeiling;
+      maximumTransfers += 1
+    ) {
       result = yield* guideService.guide({
         origins,
         destinations,
@@ -380,13 +395,13 @@ export const make = Effect.fn("RouteHelperQuery.make")(function* () {
         maximumOriginCandidates: Math.min(12, origins.length),
         maximumDestinationCandidates: Math.min(12, destinations.length),
         maximumAlternatives,
-        maximumExpandedStates: 100_000,
+        // The adaptive loop finds ordinary routes in shallow rounds. Keep an
+        // uncovered three-transfer query from monopolizing a Worker after the
+        // useful shallow search space has already been exhausted.
+        maximumExpandedStates: 20_000,
       });
       if (result._tag === "InvalidCandidateSet") break;
-      // A search at one transfer already includes its direct routes. Continue
-      // past a direct-only result once, so it can contribute interchange
-      // choices; then stop at the first viable transfer ceiling.
-      if (result._tag === "GuidesFound" && maximumTransfers > 0) break;
+      if (result._tag === "GuidesFound") break;
     }
     if (result === undefined)
       return yield* Effect.die("Route-guide iterative search did not execute");
@@ -479,7 +494,9 @@ export const make = Effect.fn("RouteHelperQuery.make")(function* () {
 
     if (
       decoded.networkArtifactVersion !== network.version ||
-      decoded.placesArtifactVersion !== places.version
+      decoded.placesArtifactVersion !== places.version ||
+      decoded.origin.artifactVersion !== places.version ||
+      decoded.destination.artifactVersion !== places.version
     ) {
       return {
         _tag: "StaleSelection" as const,
@@ -501,7 +518,9 @@ export const make = Effect.fn("RouteHelperQuery.make")(function* () {
     const routableOrigins = exactOrigins ?? origins;
     const routableDestinations = exactDestinations ?? destinations;
     const transferCeiling = decoded.maximumTransfers ?? 3;
-    const maximumAlternatives = decoded.maximumAlternatives ?? 6;
+    // Four distinct strategies are enough to compare without turning minor
+    // route variants into a wall of near-duplicate cards.
+    const maximumAlternatives = Math.min(decoded.maximumAlternatives ?? 4, 4);
     const result = yield* searchGuideCandidates(
       routableOrigins,
       routableDestinations,
@@ -561,8 +580,10 @@ export const composeHelperLayers = Effect.fn("RouteHelperQuery.composeHelperLaye
   const places = yield* PlaceArtifactStore.Service;
   if (places.networkArtifactVersion !== network.version) {
     return yield* Effect.fail(
-      new InvalidRouteHelperQuery({
+      new IncompatibleArtifacts({
         reason: `Place artifact requires network ${places.networkArtifactVersion}; loaded ${network.version}`,
+        networkArtifactVersion: network.version,
+        requiredNetworkArtifactVersion: places.networkArtifactVersion,
       }),
     );
   }

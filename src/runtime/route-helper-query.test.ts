@@ -64,16 +64,13 @@ const alternative = (id: string, connectorMeters: number, direction = "Juanda") 
   }) as unknown as GuideAlternative;
 
 describe("passenger alternative filtering", () => {
-  it("keeps one closest representative for duplicate passenger-visible journeys", () => {
+  it("keeps one closest representative for the same ordered lines", () => {
     const alternatives = distinctPassengerAlternatives([
       alternative("guide:far", 301),
       alternative("guide:closest", 0),
       alternative("guide:other-direction", 0, "Tanjung Priok"),
     ]);
 
-    expect(alternatives.map((entry) => entry.id)).toEqual([
-      "guide:closest",
-      "guide:other-direction",
-    ]);
+    expect(alternatives.map((entry) => entry.id)).toEqual(["guide:closest"]);
   });
 });

@@ -1,4 +1,4 @@
-import { Effect, Layer, ManagedRuntime, Schema } from "effect";
+import { Context, Data, Effect, Exit, Layer, ManagedRuntime, Schema, ScopedCache } from "effect";
 
 import { NetworkSnapshot } from "../domain/transit/index.js";
 import { Router, RoutingIndex } from "../routing/index.js";
@@ -51,48 +51,87 @@ const helperServicesLayer = (options: HelperLayerOptions) => {
         fetch: options.fetch,
       });
   const artifacts = Layer.merge(networkLayer, placesLayer);
-  const helperLayer = Layer.unwrap(
-    RouteHelperQuery.composeHelperLayers().pipe(Effect.provide(artifacts)),
-  ).pipe(Layer.provide(artifacts));
+  const helperLayer = Layer.unwrap(RouteHelperQuery.composeHelperLayers()).pipe(
+    Layer.provide(artifacts),
+  );
   return helperLayer;
 };
 
 export const helperLayerWith = (options: HelperLayerOptions) => helperServicesLayer(options);
 
-const makeRuntime = (manifestUrl: string, fetcher: typeof globalThis.fetch) =>
-  ManagedRuntime.make(layerWith({ manifestUrl, fetch: fetcher }));
-type ApplicationRuntime = ReturnType<typeof makeRuntime>;
+class NetworkKey extends Data.Class<{
+  readonly manifestUrl: string;
+  readonly fetch: typeof globalThis.fetch;
+}> {}
 
-const makeHelperRuntime = (options: HelperLayerOptions) =>
-  ManagedRuntime.make(helperLayerWith(options));
-type HelperRuntime = ReturnType<typeof makeHelperRuntime>;
+class HelperKey extends Data.Class<{
+  readonly networkManifestUrl: string;
+  readonly placesManifestUrl: string;
+  readonly fetch: typeof globalThis.fetch;
+  readonly allowFixturePlaces: boolean;
+}> {}
 
-// The Worker isolate owns one immutable application runtime for its lifecycle.
-// It never contains request-scoped or user data.
-let applicationRuntime: ApplicationRuntime | undefined;
-let helperRuntime: HelperRuntime | undefined;
+const makePool = Effect.gen(function* () {
+  // Each entry owns its layer scope. Keys include every artifact source and
+  // loader policy; failed acquisition is never retained for later requests.
+  const networks = yield* ScopedCache.makeWith({
+    capacity: 2,
+    timeToLive: (exit) => (Exit.isSuccess(exit) ? "10 minutes" : 0),
+    lookup: (options: NetworkKey) => Layer.build(layerWith(options)),
+  });
+  const helpers = yield* ScopedCache.makeWith({
+    capacity: 2,
+    timeToLive: (exit) => (Exit.isSuccess(exit) ? "10 minutes" : 0),
+    lookup: (options: HelperKey) => Layer.build(helperLayerWith(options)),
+  });
+  return {
+    routeQuery: Effect.fn("ApplicationRuntime.routeQuery")(function* (
+      options: Pick<LayerOptions, "manifestUrl" | "fetch">,
+    ) {
+      const context = yield* ScopedCache.get(
+        networks,
+        new NetworkKey({
+          manifestUrl: options.manifestUrl,
+          fetch: options.fetch ?? globalThis.fetch,
+        }),
+      );
+      return Context.get(context, RouteQuery.Service);
+    }),
+    helperQuery: Effect.fn("ApplicationRuntime.helperQuery")(function* (
+      options: HelperLayerOptions,
+    ) {
+      const context = yield* ScopedCache.get(
+        helpers,
+        new HelperKey({
+          networkManifestUrl: options.networkManifestUrl,
+          placesManifestUrl: options.placesManifestUrl,
+          fetch: options.fetch ?? globalThis.fetch,
+          allowFixturePlaces: options.allowFixturePlaces ?? false,
+        }),
+      );
+      return Context.get(context, RouteHelperQuery.Service);
+    }),
+  };
+});
 
-export const runtime = (
-  manifestUrl: string,
-  fetcher: typeof globalThis.fetch = globalThis.fetch,
-): ApplicationRuntime => {
-  applicationRuntime ??= makeRuntime(manifestUrl, fetcher);
-  return applicationRuntime;
-};
+export class RuntimePool extends Context.Service<RuntimePool, Effect.Success<typeof makePool>>()(
+  "@transit/RuntimePool",
+) {}
 
-export const helperRuntimeFor = (options: HelperLayerOptions): HelperRuntime => {
-  helperRuntime ??= makeHelperRuntime(options);
-  return helperRuntime;
-};
+export const makeRuntime = () => ManagedRuntime.make(Layer.effect(RuntimePool, makePool));
+
+// Only immutable artifact services are shared. No request or user state is kept.
+const sharedRuntime = makeRuntime();
 
 export const runJourneys = (
   manifestUrl: string,
   input: unknown,
   fetcher: typeof globalThis.fetch = globalThis.fetch,
 ) =>
-  runtime(manifestUrl, fetcher).runPromise(
+  sharedRuntime.runPromise(
     Effect.gen(function* () {
-      const query = yield* RouteQuery.Service;
+      const pool = yield* RuntimePool;
+      const query = yield* pool.routeQuery({ manifestUrl, fetch: fetcher });
       return yield* query.journeys(input);
     }),
   );
@@ -102,9 +141,10 @@ export const runStopSearch = (
   input: unknown,
   fetcher: typeof globalThis.fetch = globalThis.fetch,
 ) =>
-  runtime(manifestUrl, fetcher).runPromise(
+  sharedRuntime.runPromise(
     Effect.gen(function* () {
-      const query = yield* RouteQuery.Service;
+      const pool = yield* RuntimePool;
+      const query = yield* pool.routeQuery({ manifestUrl, fetch: fetcher });
       return yield* query.searchStops(input);
     }),
   );
@@ -125,9 +165,12 @@ export const runPlaceSearch = (
   input: unknown,
   fetcher: typeof globalThis.fetch = globalThis.fetch,
 ) =>
-  helperRuntimeFor(defaultHelperOptions(networkManifestUrl, placesManifestUrl, fetcher)).runPromise(
+  sharedRuntime.runPromise(
     Effect.gen(function* () {
-      const query = yield* RouteHelperQuery.Service;
+      const pool = yield* RuntimePool;
+      const query = yield* pool.helperQuery(
+        defaultHelperOptions(networkManifestUrl, placesManifestUrl, fetcher),
+      );
       return yield* query.searchPlaces(input);
     }),
   );
@@ -138,9 +181,12 @@ export const runNearbyTransit = (
   input: unknown,
   fetcher: typeof globalThis.fetch = globalThis.fetch,
 ) =>
-  helperRuntimeFor(defaultHelperOptions(networkManifestUrl, placesManifestUrl, fetcher)).runPromise(
+  sharedRuntime.runPromise(
     Effect.gen(function* () {
-      const query = yield* RouteHelperQuery.Service;
+      const pool = yield* RuntimePool;
+      const query = yield* pool.helperQuery(
+        defaultHelperOptions(networkManifestUrl, placesManifestUrl, fetcher),
+      );
       return yield* query.nearbyTransit(input);
     }),
   );
@@ -151,9 +197,12 @@ export const runRouteGuide = (
   input: unknown,
   fetcher: typeof globalThis.fetch = globalThis.fetch,
 ) =>
-  helperRuntimeFor(defaultHelperOptions(networkManifestUrl, placesManifestUrl, fetcher)).runPromise(
+  sharedRuntime.runPromise(
     Effect.gen(function* () {
-      const query = yield* RouteHelperQuery.Service;
+      const pool = yield* RuntimePool;
+      const query = yield* pool.helperQuery(
+        defaultHelperOptions(networkManifestUrl, placesManifestUrl, fetcher),
+      );
       return yield* query.guide(input);
     }),
   );
@@ -163,9 +212,12 @@ export const runArtifactVersions = (
   placesManifestUrl: string,
   fetcher: typeof globalThis.fetch = globalThis.fetch,
 ) =>
-  helperRuntimeFor(defaultHelperOptions(networkManifestUrl, placesManifestUrl, fetcher)).runPromise(
+  sharedRuntime.runPromise(
     Effect.gen(function* () {
-      const query = yield* RouteHelperQuery.Service;
+      const pool = yield* RuntimePool;
+      const query = yield* pool.helperQuery(
+        defaultHelperOptions(networkManifestUrl, placesManifestUrl, fetcher),
+      );
       return yield* query.versions();
     }),
   );

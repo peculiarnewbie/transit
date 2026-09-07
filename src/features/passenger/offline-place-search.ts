@@ -1,3 +1,7 @@
+import { Cache, Effect, Exit, Schema } from "effect";
+import { GeographicBounds, PassengerPlaceId } from "../../domain/place/index.js";
+import { TransitPlaceId } from "../../discovery/transit/ids.js";
+import { Coordinate } from "../../runtime/api-contracts.js";
 import type {
   PassengerPlaceSearchResult,
   PlaceSearchResponse,
@@ -7,39 +11,30 @@ import { normalizeSearchText, tokenize } from "../../discovery/place/normalize.j
 const indexUrl = "/artifacts/places/offline-search-20260718-v2.json";
 const cacheName = "transit-offline-place-search-v2";
 
-interface OfflineEntry {
-  readonly placeId: string;
-  readonly displayLabel: string;
-  readonly aliases: ReadonlyArray<string>;
-  readonly disambiguatingContext: string;
-  readonly resultKind: "Area" | "Landmark" | "TransitPlace";
-  readonly representativeLocation: {
-    readonly _tag: "Placed";
-    readonly latitude: number;
-    readonly longitude: number;
-  };
-  readonly bounds?: PassengerPlaceSearchResult["bounds"];
-  readonly transitPlaceId?: string;
-}
+const OfflineEntry = Schema.Struct({
+  placeId: PassengerPlaceId,
+  displayLabel: Schema.String.check(Schema.isNonEmpty()),
+  aliases: Schema.Array(Schema.String),
+  disambiguatingContext: Schema.String.check(Schema.isNonEmpty()),
+  resultKind: Schema.Literals(["Area", "Landmark", "TransitPlace"]),
+  representativeLocation: Schema.Struct({ _tag: Schema.Literal("Placed"), ...Coordinate.fields }),
+  bounds: Schema.optionalKey(GeographicBounds),
+  transitPlaceId: Schema.optionalKey(TransitPlaceId),
+});
+interface OfflineEntry extends Schema.Schema.Type<typeof OfflineEntry> {}
 
-interface OfflineIndex {
-  readonly schemaVersion: "1";
-  readonly placesArtifactVersion: string;
-  readonly networkArtifactVersion: string;
-  readonly entries: ReadonlyArray<OfflineEntry>;
-}
+const OfflineIndex = Schema.Struct({
+  schemaVersion: Schema.Literal("1"),
+  placesArtifactVersion: Schema.String.check(Schema.isNonEmpty()),
+  networkArtifactVersion: Schema.String.check(Schema.isNonEmpty()),
+  entries: Schema.Array(OfflineEntry),
+});
+interface OfflineIndex extends Schema.Schema.Type<typeof OfflineIndex> {}
 
 const readIndex = async (response: Response): Promise<OfflineIndex> => {
   if (!response.ok) throw new Error(`Indeks halte lokal mengembalikan HTTP ${response.status}.`);
-  const value = (await response.json()) as Partial<OfflineIndex>;
-  if (
-    value.schemaVersion !== "1" ||
-    typeof value.placesArtifactVersion !== "string" ||
-    typeof value.networkArtifactVersion !== "string" ||
-    !Array.isArray(value.entries)
-  )
-    throw new Error("Indeks halte lokal tidak valid.");
-  return value as OfflineIndex;
+  const value: unknown = await response.json();
+  return Effect.runPromise(Schema.decodeUnknownEffect(OfflineIndex)(value));
 };
 
 const scoreEntry = (entry: OfflineEntry, query: string, queryTokens: ReadonlyArray<string>) => {
@@ -91,18 +86,35 @@ export const createOfflinePlaceSearch = (
     ? undefined
     : globalThis.caches,
 ) => {
-  let loaded: Promise<OfflineIndex> | undefined;
-  const load = () => {
-    loaded ??= (async () => {
-      const cache = await cacheStorage?.open(cacheName);
-      const cached = await cache?.match(indexUrl);
-      if (cached !== undefined) return readIndex(cached);
-      const response = await fetcher(indexUrl);
-      if (response.ok) await cache?.put(indexUrl, response.clone());
-      return readIndex(response);
-    })();
-    return loaded;
-  };
+  const loaded = Effect.runSync(
+    Cache.makeWith(
+      () =>
+        Effect.tryPromise({
+          try: async () => {
+            // Browser cache availability is optional. Corrupt persisted data is
+            // evicted before fetching a fresh, schema-validated index.
+            const cache = await cacheStorage?.open(cacheName).catch(() => undefined);
+            const cached = await cache?.match(indexUrl).catch(() => undefined);
+            if (cached !== undefined) {
+              try {
+                return await readIndex(cached);
+              } catch {
+                await cache?.delete(indexUrl).catch(() => false);
+              }
+            }
+            const response = await fetcher(indexUrl);
+            const copy = cache === undefined ? undefined : response.clone();
+            const index = await readIndex(response);
+            if (copy !== undefined) await cache?.put(indexUrl, copy).catch(() => undefined);
+            return index;
+          },
+          catch: (error) =>
+            error instanceof Error ? error : new Error("Indeks halte lokal tidak valid."),
+        }),
+      { capacity: 1, timeToLive: (exit) => (Exit.isSuccess(exit) ? Infinity : 0) },
+    ),
+  );
+  const load = () => Effect.runPromise(Cache.get(loaded, "index"));
 
   return {
     warm: async () => {
@@ -112,31 +124,33 @@ export const createOfflinePlaceSearch = (
       const index = await load();
       const query = normalizeSearchText(text);
       const queryTokens = tokenize(query);
-      const results = index.entries
-        .map((entry) => ({ entry, score: scoreEntry(entry, query, queryTokens) }))
-        .filter(({ score }) => score > 0)
-        .sort(
-          (left, right) =>
-            right.score - left.score ||
-            left.entry.displayLabel.localeCompare(right.entry.displayLabel, "id-ID"),
-        )
-        .slice(0, 8)
-        .map(
-          ({ entry, score }) =>
-            ({
-              placeId: entry.placeId,
-              displayLabel: entry.displayLabel,
-              disambiguatingContext: entry.disambiguatingContext,
-              resultKind: entry.resultKind,
-              representativeLocation: entry.representativeLocation,
-              ...(entry.bounds === undefined ? {} : { bounds: entry.bounds }),
-              ...(entry.transitPlaceId === undefined
-                ? {}
-                : { transitPlaceId: entry.transitPlaceId }),
-              matchEvidence: [{ _tag: "Token", tokens: queryTokens }],
-              rankScore: score,
-            }) as unknown as PassengerPlaceSearchResult,
-        );
+      const results =
+        query.length < 2
+          ? []
+          : index.entries
+              .map((entry) => ({ entry, score: scoreEntry(entry, query, queryTokens) }))
+              .filter(({ score }) => score > 0)
+              .sort(
+                (left, right) =>
+                  right.score - left.score ||
+                  left.entry.displayLabel.localeCompare(right.entry.displayLabel, "id-ID"),
+              )
+              .slice(0, 8)
+              .map(
+                ({ entry, score }): PassengerPlaceSearchResult => ({
+                  placeId: entry.placeId,
+                  displayLabel: entry.displayLabel,
+                  disambiguatingContext: entry.disambiguatingContext,
+                  resultKind: entry.resultKind,
+                  representativeLocation: entry.representativeLocation,
+                  ...(entry.bounds === undefined ? {} : { bounds: entry.bounds }),
+                  ...(entry.transitPlaceId === undefined
+                    ? {}
+                    : { transitPlaceId: entry.transitPlaceId }),
+                  matchEvidence: [{ _tag: "Token", tokens: queryTokens }],
+                  rankScore: score,
+                }),
+              );
       return results.length === 0
         ? {
             _tag: "NoMatch",

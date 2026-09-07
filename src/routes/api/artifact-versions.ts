@@ -1,7 +1,12 @@
 import { createFileRoute } from "@tanstack/solid-router";
 
+import { fetchAsset } from "./-assets.js";
 import { ApplicationRuntime } from "../../runtime/application.js";
-import { artifactVersionsResponse, responseForRouteHelperError } from "./-http.js";
+import {
+  methodNotAllowed,
+  artifactVersionsResponse,
+  responseForRouteHelperError,
+} from "./-http.js";
 
 export type ArtifactVersionsExecutor = (
   networkManifestUrl: string,
@@ -12,12 +17,7 @@ const runArtifactVersionsFromAssets: ArtifactVersionsExecutor = async (
   networkManifestUrl,
   placesManifestUrl,
 ) => {
-  const { env } = await import("cloudflare:workers");
-  return ApplicationRuntime.runArtifactVersions(
-    networkManifestUrl,
-    placesManifestUrl,
-    env.ASSETS.fetch.bind(env.ASSETS),
-  );
+  return ApplicationRuntime.runArtifactVersions(networkManifestUrl, placesManifestUrl, fetchAsset);
 };
 
 export const handleArtifactVersionsRequest = async (
@@ -34,5 +34,10 @@ export const handleArtifactVersionsRequest = async (
 };
 
 export const Route = createFileRoute("/api/artifact-versions")({
-  server: { handlers: { GET: ({ request }) => handleArtifactVersionsRequest(request) } },
+  server: {
+    handlers: {
+      ANY: () => methodNotAllowed("GET"),
+      GET: ({ request }) => handleArtifactVersionsRequest(request),
+    },
+  },
 });

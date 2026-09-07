@@ -5,8 +5,7 @@ import { Effect, Schema } from "effect";
 import {
   type AreaPlace,
   type LandmarkPlace,
-  type PassengerPlace,
-  type PassengerPlaceId,
+  PassengerPlace,
   PassengerPlaceArtifact,
 } from "../../domain/place/index.js";
 import { OsmPlacesDecodeError, OsmPlacesValidationError } from "./errors.js";
@@ -15,7 +14,7 @@ import { OsmPlaceExtract, type OsmPlaceFeature } from "./raw.js";
 export const PLACE_COMPILER_VERSION = "1";
 
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
-const asPlaceId = (value: string) => value as PassengerPlaceId;
+type PassengerPlaceInput = Schema.Codec.Encoded<typeof PassengerPlace>;
 
 const stableStringify = (value: unknown, pretty = false, indent = 0): string => {
   const pad = pretty ? "\n" + "  ".repeat(indent) : "";
@@ -43,11 +42,11 @@ const osmRecordId = (feature: OsmPlaceFeature) => `osm:${feature.osmType}:${feat
 const placeIdFor = (kind: "area" | "landmark", feature: OsmPlaceFeature) =>
   `place:${kind}:${feature.osmType}:${feature.osmId}`;
 
-const comparePlaces = (left: PassengerPlace, right: PassengerPlace) =>
+const comparePlaces = (left: PassengerPlaceInput, right: PassengerPlaceInput) =>
   left.id.localeCompare(right.id);
 
 export interface ClassificationDecision {
-  readonly place: PassengerPlace | undefined;
+  readonly place: PassengerPlaceInput | undefined;
   readonly sourceClassification: string;
   readonly rejectionReason: string | undefined;
 }
@@ -269,10 +268,10 @@ export const classifyFeature = (
     return {
       place: {
         _tag: "Area",
-        id: asPlaceId(placeIdFor("area", feature)),
+        id: placeIdFor("area", feature),
         ...common,
         areaKind,
-      } as unknown as PassengerPlace,
+      },
       sourceClassification,
       rejectionReason: undefined,
     };
@@ -283,10 +282,10 @@ export const classifyFeature = (
     return {
       place: {
         _tag: "Landmark",
-        id: asPlaceId(placeIdFor("landmark", feature)),
+        id: placeIdFor("landmark", feature),
         ...common,
         landmarkKind,
-      } as unknown as PassengerPlace,
+      },
       sourceClassification,
       rejectionReason: undefined,
     };
@@ -348,7 +347,7 @@ export const compileOsmPlaces = Effect.fn("OsmPlaces.compile")(function* (
     missingField: {},
   };
 
-  const bySourceId = new Map<string, PassengerPlace>();
+  const bySourceId = new Map<string, PassengerPlaceInput>();
 
   for (const [index, feature] of extract.features.entries()) {
     if (feature.municipality === undefined) bump(audit.missingField, "municipality");

@@ -40,11 +40,16 @@ const productionFetch: typeof globalThis.fetch = async (input) => {
 
 describe("route-helper production composition", () => {
   it("loads production artifacts and rejects fixture place versions in production layer", async () => {
+    const loaded: Array<string> = [];
+    const countedFetch: typeof fetch = async (input, init) => {
+      loaded.push(String(input));
+      return productionFetch(input, init);
+    };
     const runtime = ManagedRuntime.make(
       ApplicationRuntime.helperLayerWith({
         networkManifestUrl,
         placesManifestUrl,
-        fetch: productionFetch,
+        fetch: countedFetch,
       }),
     );
     const versions = await runtime.runPromise(
@@ -63,6 +68,8 @@ describe("route-helper production composition", () => {
     expect(versions.placesArtifactChecksum).toBe(
       "1ef43a076ad143b3efb6e172afb54e615279d40cb45a5476adc6f525912ce007",
     );
+    expect(loaded).toHaveLength(5);
+    expect(new Set(loaded).size).toBe(5);
     await runtime.dispose();
   }, 120_000);
 
@@ -174,7 +181,7 @@ describe("route-helper production composition", () => {
     const result = await runtime.runPromise(
       Effect.gen(function* () {
         const query = yield* RouteHelperQuery.Service;
-        return yield* query.guide({
+        const request = {
           origin: {
             placeId: "place:x",
             displayLabel: "X",
@@ -191,7 +198,16 @@ describe("route-helper production composition", () => {
           destinationCandidates: [{ transitPlaceId: "tp:missing-2", primaryName: "Y" }],
           networkArtifactVersion: "bus-old",
           placesArtifactVersion: "places-old",
+        };
+        const stale = yield* query.guide(request);
+        const current = yield* query.versions();
+        const relabeled = yield* query.guide({
+          ...request,
+          networkArtifactVersion: current.networkArtifactVersion,
+          placesArtifactVersion: current.placesArtifactVersion,
         });
+        expect(relabeled._tag).toBe("StaleSelection");
+        return stale;
       }),
     );
     expect(result._tag).toBe("StaleSelection");

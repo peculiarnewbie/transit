@@ -1,7 +1,12 @@
 import { createFileRoute } from "@tanstack/solid-router";
 
+import { fetchAsset } from "./-assets.js";
 import { ApplicationRuntime } from "../../runtime/application.js";
+import { JourneyRequest } from "../../runtime/api-contracts.js";
 import {
+  methodNotAllowed,
+  decodeRequest,
+  isJsonRequest,
   errorResponse,
   journeyResponse,
   readBoundedJson,
@@ -15,18 +20,17 @@ export type JourneyExecutor = (
 ) => Promise<Awaited<ReturnType<typeof ApplicationRuntime.runJourneys>>>;
 
 const runJourneysFromAssets: JourneyExecutor = async (manifestUrl, input) => {
-  const { env } = await import("cloudflare:workers");
-  return ApplicationRuntime.runJourneys(manifestUrl, input, env.ASSETS.fetch.bind(env.ASSETS));
+  return ApplicationRuntime.runJourneys(manifestUrl, input, fetchAsset);
 };
 
 export const handleJourneyRequest = async (
   request: Request,
   execute: JourneyExecutor = runJourneysFromAssets,
 ) => {
-  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json"))
+  if (!isJsonRequest(request))
     return errorResponse(415, "INVALID_REQUEST", "Send the request as application/json.");
   try {
-    const input = await readBoundedJson(request);
+    const input = await decodeRequest(JourneyRequest, await readBoundedJson(request));
     const manifestUrl = new URL("/artifacts/active.json", request.url).href;
     return await journeyResponse(await execute(manifestUrl, input));
   } catch (error) {
@@ -37,5 +41,10 @@ export const handleJourneyRequest = async (
 };
 
 export const Route = createFileRoute("/api/journeys")({
-  server: { handlers: { POST: ({ request }) => handleJourneyRequest(request) } },
+  server: {
+    handlers: {
+      ANY: () => methodNotAllowed("POST"),
+      POST: ({ request }) => handleJourneyRequest(request),
+    },
+  },
 });

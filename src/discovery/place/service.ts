@@ -4,7 +4,8 @@ import {
   type MatchEvidence,
   type PassengerPlace,
   type PassengerPlaceArtifact,
-  type PassengerPlaceId,
+  PassengerPlaceId,
+  PlaceSourceRecordId,
   type PassengerPlaceSearchResult,
   PassengerPlaceArtifact as PassengerPlaceArtifactSchema,
   decodePassengerPlaceArtifact,
@@ -101,41 +102,67 @@ interface RankedHit {
   readonly placeId: string;
 }
 
-const scorePlace = (input: {
-  readonly place: PassengerPlace;
-  readonly queryNormalized: string;
-  readonly queryTokens: ReadonlyArray<string>;
-  readonly bias?: { readonly latitude: number; readonly longitude: number };
-}): RankedHit | undefined => {
-  const { place, queryNormalized, queryTokens, bias } = input;
-  if (queryNormalized === "") return undefined;
-
+const indexPlace = (place: PassengerPlace) => {
   const primary = normalizeSearchText(place.primaryName);
-  const primaryCompact = compactSearchText(primary);
-  const queryCompact = compactSearchText(queryNormalized);
+  const primaryTokens = tokenize(primary);
   const localityNormalized = normalizeSearchText(
     [place.locality.municipality, place.locality.adminDistrict, place.locality.neighbourhood]
       .filter((value): value is string => value !== undefined)
       .join(" "),
   );
-  const localityTokens = new Set(tokenize(localityNormalized));
-  const aliasNormalized = place.aliases.map((alias) => ({
-    alias,
-    normalized: normalizeSearchText(alias),
-    compact: compactSearchText(normalizeSearchText(alias)),
-  }));
+  return {
+    place,
+    primary,
+    primaryCompact: compactSearchText(primary),
+    primaryTokens,
+    primaryTokenSet: new Set(primaryTokens),
+    rawFolded: place.primaryName.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase(),
+    localityTokens: new Set(tokenize(localityNormalized)),
+    aliasNormalized: place.aliases.map((alias) => {
+      const normalized = normalizeSearchText(alias);
+      const tokens = tokenize(normalized);
+      return {
+        alias,
+        normalized,
+        compact: compactSearchText(normalized),
+        tokens,
+        tokenSet: new Set([...tokens, normalized]),
+      };
+    }),
+  };
+};
+
+type IndexedPlace = ReturnType<typeof indexPlace>;
+
+const scorePlace = (input: {
+  readonly indexed: IndexedPlace;
+  readonly queryNormalized: string;
+  readonly queryCompact: string;
+  readonly queryTokens: ReadonlyArray<string>;
+  readonly bias?: { readonly latitude: number; readonly longitude: number };
+}): RankedHit | undefined => {
+  const { indexed, queryNormalized, queryCompact, queryTokens, bias } = input;
+  if (queryNormalized === "") return undefined;
+  const {
+    place,
+    primary,
+    primaryCompact,
+    primaryTokens,
+    primaryTokenSet,
+    rawFolded,
+    localityTokens,
+    aliasNormalized,
+  } = indexed;
 
   const evidence: MatchEvidence[] = [];
   let score = 0;
   let matchedAlias: string | undefined;
   let displayLabel = place.primaryName;
 
-  const tokensMatchName = (nameNormalized: string) => {
-    const nameTokens = tokenize(nameNormalized);
-    const nameTokenSet = new Set(nameTokens);
-    if (tokensAreOrderedPrefixes(queryTokens, nameTokens)) return "prefix";
+  const tokensMatchName = () => {
+    if (tokensAreOrderedPrefixes(queryTokens, primaryTokens)) return "prefix";
     const leftover = queryTokens.filter(
-      (token) => !nameTokenSet.has(token) && !localityTokens.has(token),
+      (token) => !primaryTokenSet.has(token) && !localityTokens.has(token),
     );
     const covered = queryTokens.length - leftover.length;
     if (leftover.length === 0 && covered > 0) return "all";
@@ -179,15 +206,14 @@ const scorePlace = (input: {
         displayLabel = aliasPrefix.alias;
         score += 650;
       } else if (queryTokens.length > 0) {
-        const primaryMatch = tokensMatchName(primary);
+        const primaryMatch = tokensMatchName();
         if (primaryMatch !== undefined) {
           evidence.push({ _tag: "Token", tokens: [...queryTokens] });
           score += (primaryMatch === "prefix" ? 500 : 420) + queryTokens.length * 20;
         } else {
           for (const entry of aliasNormalized) {
             // Initialism or short alias plus locality tokens: "UI Depok", "JIS Jakarta".
-            const aliasTokens = new Set(tokenize(entry.normalized));
-            aliasTokens.add(entry.normalized);
+            const aliasTokens = entry.tokenSet;
             const leftover = queryTokens.filter(
               (token) => !aliasTokens.has(token) && !localityTokens.has(token),
             );
@@ -201,7 +227,7 @@ const scorePlace = (input: {
               score += 460 + queryTokens.length * 20;
               break;
             }
-            if (tokensAreOrderedPrefixes(queryTokens, tokenize(entry.normalized))) {
+            if (tokensAreOrderedPrefixes(queryTokens, entry.tokens)) {
               evidence.push({ _tag: "Token", tokens: [...queryTokens] });
               matchedAlias = entry.alias;
               displayLabel = entry.alias;
@@ -215,7 +241,6 @@ const scorePlace = (input: {
   }
 
   // Abbreviation evidence when normalization changed the surface form.
-  const rawFolded = place.primaryName.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
   if (score > 0 && rawFolded !== primary && primary.includes(queryNormalized)) {
     evidence.push({
       _tag: "Abbreviation",
@@ -283,7 +308,7 @@ const transitPlaceAsPassenger = (
   retrievedAt: string,
 ): PassengerPlace => ({
   _tag: "TransitPlaceReference",
-  id: `place:transit-ref:${place.id}` as PassengerPlaceId,
+  id: PassengerPlaceId.make(`place:transit-ref:${place.id}`),
   primaryName: place.primaryName,
   aliases: [...new Set([...place.aliases, ...generatePassengerAliases(place.primaryName)])].sort(
     (a, b) => a.localeCompare(b),
@@ -293,7 +318,7 @@ const transitPlaceAsPassenger = (
   sourceRefs: [
     {
       system: "transit-place",
-      recordId: place.id as never,
+      recordId: PlaceSourceRecordId.make(place.id),
       retrievedAt: DateTime.makeUnsafe(retrievedAt),
       source: artifactVersion,
       classification: place.groupingEvidence._tag,
@@ -325,16 +350,19 @@ export const make = Effect.fn("PassengerPlaceDiscovery.make")(function* (options
   const geographicPlaces = artifact.places.filter(
     (place) => place._tag !== "TransitPlaceReference",
   );
+  const transitIndex = options.transitIndex;
   const transitPlaces =
-    options.transitIndex === undefined
+    transitIndex === undefined
       ? artifact.places.filter((place) => place._tag === "TransitPlaceReference")
-      : Object.values(options.transitIndex.placesById).map((place) =>
-          transitPlaceAsPassenger(place, options.transitIndex!.sourceArtifactVersion, retrievedAt),
+      : Object.values(transitIndex.placesById).map((place) =>
+          transitPlaceAsPassenger(place, transitIndex.sourceArtifactVersion, retrievedAt),
         );
 
   // Index transit places once at primary search level (Plan 013 grouping preserved).
   const places: ReadonlyArray<PassengerPlace> = [...geographicPlaces, ...transitPlaces];
   const placesById = new Map(places.map((place) => [place.id, place]));
+  // Artifact data is immutable for this layer: normalize and tokenize once.
+  const searchIndex = places.map(indexPlace);
 
   const search = Effect.fn("PassengerPlaceDiscovery.search")(function* (input: unknown) {
     const query = yield* Schema.decodeUnknownEffect(PlaceSearchQuery)(input).pipe(
@@ -350,9 +378,11 @@ export const make = Effect.fn("PassengerPlaceDiscovery.make")(function* (options
 
     const collectHits = (normalized: string, tokens: ReadonlyArray<string>) => {
       const hits: RankedHit[] = [];
-      for (const place of places) {
+      const queryCompact = compactSearchText(normalized);
+      for (const indexed of searchIndex) {
         const hit = scorePlace({
-          place,
+          indexed,
+          queryCompact,
           queryNormalized: normalized,
           queryTokens: tokens,
           bias: query.biasCoordinate,

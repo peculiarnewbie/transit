@@ -400,3 +400,80 @@ describe("bus vertical slice", () => {
     expect(first.geometry.length).toBeGreaterThan(1);
   });
 });
+
+describe("application runtime pool", () => {
+  it("shares concurrent acquisition and isolates manifest and fetch configuration", async () => {
+    const loaded: Array<string> = [];
+    const fetcher = artifactFetch(loaded);
+    const runtime = ApplicationRuntime.makeRuntime();
+    try {
+      const services = await runtime.runPromise(
+        Effect.gen(function* () {
+          const pool = yield* ApplicationRuntime.RuntimePool;
+          return yield* Effect.all(
+            [
+              pool.routeQuery({ manifestUrl, fetch: fetcher }),
+              pool.routeQuery({ manifestUrl, fetch: fetcher }),
+            ],
+            { concurrency: 2 },
+          );
+        }),
+      );
+      expect(services[0]).toBe(services[1]);
+      expect(loaded).toHaveLength(3);
+      const otherLoads: Array<string> = [];
+      const other = await runtime.runPromise(
+        Effect.gen(function* () {
+          const pool = yield* ApplicationRuntime.RuntimePool;
+          return yield* pool.routeQuery({ manifestUrl, fetch: artifactFetch(otherLoads) });
+        }),
+      );
+      expect(other).not.toBe(services[0]);
+      expect(otherLoads).toHaveLength(3);
+      const alternateManifestUrl = `${baseUrl}alternate.json`;
+      const byUrl: typeof fetch = async (input) =>
+        String(input) === alternateManifestUrl ? new Response(manifest) : fetcher(input);
+      const contexts = await runtime.runPromise(
+        Effect.gen(function* () {
+          const pool = yield* ApplicationRuntime.RuntimePool;
+          return [
+            yield* pool.routeQuery({ manifestUrl, fetch: byUrl }),
+            yield* pool.routeQuery({ manifestUrl: alternateManifestUrl, fetch: byUrl }),
+          ];
+        }),
+      );
+      expect(contexts[0]).not.toBe(contexts[1]);
+    } finally {
+      await runtime.dispose();
+    }
+  });
+
+  it("recovers from failed artifact acquisition on the next request", async () => {
+    let failed = false;
+    const fetcher = artifactFetch([]);
+    const transientFetch: typeof fetch = async (input) => {
+      if (!failed) {
+        failed = true;
+        return new Response("unavailable", { status: 503 });
+      }
+      return fetcher(input);
+    };
+    const runtime = ApplicationRuntime.makeRuntime();
+    const query = Effect.gen(function* () {
+      const pool = yield* ApplicationRuntime.RuntimePool;
+      return yield* pool.routeQuery({ manifestUrl, fetch: transientFetch });
+    });
+    try {
+      await expect(runtime.runPromise(query)).rejects.toMatchObject({
+        _tag: "ArtifactStore.LoadError",
+      });
+      const service = await runtime.runPromise(query);
+      const response = await runtime.runPromise(
+        service.searchStops({ query: "Bundaran", limit: 2 }),
+      );
+      expect(response.stops.length).toBeGreaterThan(0);
+    } finally {
+      await runtime.dispose();
+    }
+  });
+});

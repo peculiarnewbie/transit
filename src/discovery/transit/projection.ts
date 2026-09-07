@@ -404,15 +404,16 @@ export const project = Effect.fn("TransitPlaceProjection.project")(function* (
   }
 
   const placesById: Record<string, TransitPlace> = {};
-  const placeIdByStopId: Record<string, string> = {};
+  const placeIdByStopId: Record<string, TransitPlaceId> = {};
   for (const place of places.sort((left, right) => left.id.localeCompare(right.id))) {
     placesById[place.id] = place;
     for (const stopId of place.memberStopIds) {
-      if (placeIdByStopId[stopId] !== undefined) {
+      const existingPlaceId = placeIdByStopId[stopId];
+      if (existingPlaceId !== undefined) {
         return yield* Effect.fail(
           new DuplicateMembership({
             stopId,
-            placeIds: [placeIdByStopId[stopId] as never, place.id],
+            placeIds: [existingPlaceId, place.id],
           }),
         );
       }

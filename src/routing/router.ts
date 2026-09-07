@@ -35,8 +35,8 @@ const validateLockedLegs = Effect.fn("Router.validateLockedLegs")(function* (
     if (leg === undefined) continue;
     if (leg.arrivalSeconds < leg.departureSeconds)
       return yield* Effect.fail(invalid(`Locked leg ${position} arrives before it departs`));
-    const pattern = index.snapshot.patterns.find((candidate) => candidate.id === leg.patternId);
-    const trip = index.snapshot.trips.find((candidate) => candidate.id === leg.tripId);
+    const pattern = index.patternsById.get(leg.patternId);
+    const trip = index.tripsById.get(leg.tripId);
     if (pattern === undefined || trip === undefined)
       return yield* Effect.fail(
         invalid(`Locked leg ${position} references a missing trip or pattern`),
@@ -48,34 +48,40 @@ const validateLockedLegs = Effect.fn("Router.validateLockedLegs")(function* (
       return yield* Effect.fail(
         invalid(`Locked leg ${position} has inconsistent route references`),
       );
-    const fromIndex = pattern.stopIds.indexOf(leg.fromStopId);
-    const toIndex = pattern.stopIds.indexOf(leg.toStopId);
-    if (fromIndex < 0 || toIndex <= fromIndex)
-      return yield* Effect.fail(invalid(`Locked leg ${position} does not follow its pattern`));
     if (trip.availability._tag !== "Scheduled")
       return yield* Effect.fail(invalid(`Locked leg ${position} has no verifiable stop times`));
-    const fromTime = trip.availability.stopTimes[fromIndex];
-    const toTime = trip.availability.stopTimes[toIndex];
-    if (fromTime === undefined || toTime === undefined)
-      return yield* Effect.fail(invalid(`Locked leg ${position} has incomplete stop times`));
-    const departureShift = leg.departureSeconds - fromTime.departureSeconds;
-    const arrivalShift = leg.arrivalSeconds - toTime.arrivalSeconds;
-    if (departureShift !== arrivalShift)
-      return yield* Effect.fail(invalid(`Locked leg ${position} times do not match the trip`));
-    if (trip.availability.frequencyWindows.length === 0 && departureShift !== 0)
-      return yield* Effect.fail(invalid(`Locked leg ${position} changes a scheduled trip time`));
-    if (trip.availability.frequencyWindows.length > 0) {
-      const first = trip.availability.stopTimes[0];
-      const runStart = first === undefined ? -1 : first.departureSeconds + departureShift;
-      const matchesWindow = trip.availability.frequencyWindows.some(
-        (window) =>
-          runStart >= window.startSeconds &&
-          runStart < window.endSeconds &&
-          (runStart - window.startSeconds) % window.headwaySeconds === 0,
+    const { stopTimes, frequencyWindows } = trip.availability;
+    // Loop patterns can visit a stop more than once. Match the ordered stop
+    // occurrences and their times together instead of taking the first IDs.
+    const matches = stopTimes.some((fromTime, fromIndex) => {
+      if (fromTime.stopId !== leg.fromStopId || fromTime.pickupPolicy === "Forbidden") return false;
+      return stopTimes.some((toTime, toIndex) => {
+        if (
+          toIndex <= fromIndex ||
+          toTime.stopId !== leg.toStopId ||
+          toTime.dropOffPolicy === "Forbidden"
+        )
+          return false;
+        const departureShift = leg.departureSeconds - fromTime.departureSeconds;
+        if (departureShift !== leg.arrivalSeconds - toTime.arrivalSeconds) return false;
+        if (frequencyWindows.length === 0) return departureShift === 0;
+        const first = stopTimes[0];
+        if (first === undefined) return false;
+        const runStart = first.departureSeconds + departureShift;
+        return frequencyWindows.some(
+          (window) =>
+            runStart >= window.startSeconds &&
+            runStart < window.endSeconds &&
+            (runStart - window.startSeconds) % window.headwaySeconds === 0,
+        );
+      });
+    });
+    if (!matches)
+      return yield* Effect.fail(
+        invalid(`Locked leg ${position} does not match a boardable trip segment`),
       );
-      if (!matchesWindow)
-        return yield* Effect.fail(invalid(`Locked leg ${position} is not a frequency departure`));
-    }
+    if (leg.geometryId !== undefined && leg.geometryId !== pattern.geometryId)
+      return yield* Effect.fail(invalid(`Locked leg ${position} has inconsistent geometry`));
     const previous = legs[position - 1];
     if (
       previous !== undefined &&

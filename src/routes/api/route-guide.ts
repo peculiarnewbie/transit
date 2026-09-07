@@ -1,7 +1,12 @@
 import { createFileRoute } from "@tanstack/solid-router";
 
+import { fetchAsset } from "./-assets.js";
 import { ApplicationRuntime } from "../../runtime/application.js";
+import { RouteGuideRequest } from "../../runtime/route-helper-contracts.js";
 import {
+  methodNotAllowed,
+  decodeRequest,
+  isJsonRequest,
   readBoundedJson,
   RequestBodyError,
   responseForRouteHelperError,
@@ -20,27 +25,21 @@ const runRouteGuideFromAssets: RouteGuideExecutor = async (
   placesManifestUrl,
   input,
 ) => {
-  const { env } = await import("cloudflare:workers");
-  return ApplicationRuntime.runRouteGuide(
-    networkManifestUrl,
-    placesManifestUrl,
-    input,
-    env.ASSETS.fetch.bind(env.ASSETS),
-  );
+  return ApplicationRuntime.runRouteGuide(networkManifestUrl, placesManifestUrl, input, fetchAsset);
 };
 
 export const handleRouteGuideRequest = async (
   request: Request,
   execute: RouteGuideExecutor = runRouteGuideFromAssets,
 ) => {
-  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json"))
+  if (!isJsonRequest(request))
     return routeHelperErrorResponse(
       415,
       "INVALID_REQUEST",
       "Send the request as application/json.",
     );
   try {
-    const input = await readBoundedJson(request, 65_536);
+    const input = await decodeRequest(RouteGuideRequest, await readBoundedJson(request, 65_536));
     const networkManifestUrl = new URL("/artifacts/active.json", request.url).href;
     const placesManifestUrl = new URL("/artifacts/places/active.json", request.url).href;
     return await routeGuideResponse(await execute(networkManifestUrl, placesManifestUrl, input));
@@ -52,5 +51,10 @@ export const handleRouteGuideRequest = async (
 };
 
 export const Route = createFileRoute("/api/route-guide")({
-  server: { handlers: { POST: ({ request }) => handleRouteGuideRequest(request) } },
+  server: {
+    handlers: {
+      ANY: () => methodNotAllowed("POST"),
+      POST: ({ request }) => handleRouteGuideRequest(request),
+    },
+  },
 });

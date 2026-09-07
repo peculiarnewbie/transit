@@ -237,7 +237,7 @@ const transitStopCount = (
   fromStopId: StopId,
   toStopId: StopId,
 ) => {
-  const pattern = index.snapshot.patterns.find((candidate) => candidate.id === patternId);
+  const pattern = index.patternsById.get(patternId);
   if (pattern === undefined) return 1;
   return Math.max(1, pattern.stopIds.lastIndexOf(toStopId) - pattern.stopIds.indexOf(fromStopId));
 };
@@ -266,9 +266,9 @@ const nearestCoordinateIndex = (
 };
 
 const patternRangeForLeg = (index: RoutingIndex.Interface, leg: RoutingTransitLeg) => {
-  const pattern = index.snapshot.patterns.find((candidate) => candidate.id === leg.patternId);
+  const pattern = index.patternsById.get(leg.patternId);
   if (pattern === undefined) return undefined;
-  const trip = index.snapshot.trips.find((candidate) => candidate.id === leg.tripId);
+  const trip = index.tripsById.get(leg.tripId);
   const legDuration = leg.arrivalSeconds - leg.departureSeconds;
   let bestRange:
     | { readonly from: number; readonly to: number; readonly difference: number }
@@ -358,7 +358,7 @@ const mapJourney = (
         minutes: Math.ceil(leg.durationSeconds / 60),
         meters: Math.round(leg.durationSeconds * 1.35),
       };
-    const route = index.snapshot.routes.find((candidate) => candidate.id === leg.routeId);
+    const route = index.routesById.get(leg.routeId);
     const line = route?.shortName || route?.longName || leg.routeId;
     lineNames.push(line);
     return {

@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as ApiArtifactVersionsRouteImport } from './routes/api/artifact-versions'
 import { Route as ApiJourneysRouteImport } from './routes/api/journeys'
 import { Route as ApiNearbyTransitRouteImport } from './routes/api/nearby-transit'
@@ -20,6 +21,11 @@ import { Route as ApiStopsRouteImport } from './routes/api/stops'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSplatRoute = ApiSplatRouteImport.update({
+  id: '/api/$',
+  path: '/api/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiArtifactVersionsRoute = ApiArtifactVersionsRouteImport.update({
@@ -55,6 +61,7 @@ const ApiStopsRoute = ApiStopsRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/$': typeof ApiSplatRoute
   '/api/artifact-versions': typeof ApiArtifactVersionsRoute
   '/api/journeys': typeof ApiJourneysRoute
   '/api/nearby-transit': typeof ApiNearbyTransitRoute
@@ -64,6 +71,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/$': typeof ApiSplatRoute
   '/api/artifact-versions': typeof ApiArtifactVersionsRoute
   '/api/journeys': typeof ApiJourneysRoute
   '/api/nearby-transit': typeof ApiNearbyTransitRoute
@@ -74,6 +82,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/$': typeof ApiSplatRoute
   '/api/artifact-versions': typeof ApiArtifactVersionsRoute
   '/api/journeys': typeof ApiJourneysRoute
   '/api/nearby-transit': typeof ApiNearbyTransitRoute
@@ -85,6 +94,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/api/$'
     | '/api/artifact-versions'
     | '/api/journeys'
     | '/api/nearby-transit'
@@ -94,6 +104,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/api/$'
     | '/api/artifact-versions'
     | '/api/journeys'
     | '/api/nearby-transit'
@@ -103,6 +114,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/api/$'
     | '/api/artifact-versions'
     | '/api/journeys'
     | '/api/nearby-transit'
@@ -113,6 +125,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiSplatRoute: typeof ApiSplatRoute
   ApiArtifactVersionsRoute: typeof ApiArtifactVersionsRoute
   ApiJourneysRoute: typeof ApiJourneysRoute
   ApiNearbyTransitRoute: typeof ApiNearbyTransitRoute
@@ -128,6 +141,13 @@ declare module '@tanstack/solid-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/$': {
+      id: '/api/$'
+      path: '/api/$'
+      fullPath: '/api/$'
+      preLoaderRoute: typeof ApiSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/artifact-versions': {
@@ -177,6 +197,7 @@ declare module '@tanstack/solid-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiSplatRoute: ApiSplatRoute,
   ApiArtifactVersionsRoute: ApiArtifactVersionsRoute,
   ApiJourneysRoute: ApiJourneysRoute,
   ApiNearbyTransitRoute: ApiNearbyTransitRoute,

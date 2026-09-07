@@ -47,6 +47,14 @@ export interface GuidePattern {
   readonly direction: SelectedDirectionLabel;
   readonly evidence: PatternDirectionEvidence;
   readonly collapsedTripCount: number;
+  /** Geographic distance profile, precomputed for O(1) leg costs. */
+  readonly cumulativeDistanceMeters: ReadonlyArray<number>;
+  readonly cumulativeUnknownDistanceCount: ReadonlyArray<number>;
+}
+
+export interface BoardingOccurrence {
+  readonly pattern: GuidePattern;
+  readonly sequence: number;
 }
 
 export interface TransferEdge {
@@ -93,6 +101,7 @@ export interface GuideGraph {
   readonly placesById: ReadonlyMap<string, TransitPlace>;
   readonly patterns: ReadonlyArray<GuidePattern>;
   readonly patternsByStopId: ReadonlyMap<string, ReadonlyArray<GuidePattern>>;
+  readonly boardingOccurrencesByStopId: ReadonlyMap<string, ReadonlyArray<BoardingOccurrence>>;
   readonly boardableRouteIdsByStopId: ReadonlyMap<string, ReadonlySet<string>>;
   readonly alightableRouteIdsByStopId: ReadonlyMap<string, ReadonlySet<string>>;
   readonly predecessorRouteIdsByRouteId: ReadonlyMap<string, ReadonlySet<string>>;
@@ -149,6 +158,7 @@ const pushMap = <K, V>(map: Map<K, Array<V>>, key: K, value: V): void => {
 };
 
 const buildSiblingIndex = (stops: ReadonlyArray<Stop>) => {
+  const stopsById = new Map(stops.map((stop) => [stop.id, stop]));
   const childrenByParent = new Map<string, Array<StopId>>();
   for (const stop of stops) {
     if (stop.parentStopId === undefined) continue;
@@ -161,7 +171,7 @@ const buildSiblingIndex = (stops: ReadonlyArray<Stop>) => {
     if (stop.parentStopId !== undefined) {
       for (const child of childrenByParent.get(stop.parentStopId) ?? []) siblings.add(child);
       siblings.add(stop.parentStopId);
-      const parent = stops.find((candidate) => candidate.id === stop.parentStopId);
+      const parent = stopsById.get(stop.parentStopId);
       if (parent?.parentStopId !== undefined) {
         for (const child of childrenByParent.get(parent.parentStopId) ?? []) siblings.add(child);
       }
@@ -189,6 +199,30 @@ const stopDistanceMeters = (left: Stop, right: Stop): number | undefined => {
     Math.sin(latitudeDelta / 2) ** 2 +
     Math.cos(latitudeLeft) * Math.cos(latitudeRight) * Math.sin(longitudeDelta / 2) ** 2;
   return 6_371_000 * 2 * Math.asin(Math.min(1, Math.sqrt(haversine)));
+};
+
+const cumulativePatternDistanceMeters = (
+  stopIds: ReadonlyArray<StopId>,
+  stopsById: ReadonlyMap<string, Stop>,
+): {
+  readonly distanceMeters: ReadonlyArray<number>;
+  readonly unknownDistanceCount: ReadonlyArray<number>;
+} => {
+  const distanceMeters: Array<number> = [0];
+  const unknownDistanceCount: Array<number> = [0];
+  for (let sequence = 1; sequence < stopIds.length; sequence += 1) {
+    const previous = stopsById.get(stopIds[sequence - 1]!);
+    const current = stopsById.get(stopIds[sequence]!);
+    const distance =
+      previous === undefined || current === undefined
+        ? undefined
+        : stopDistanceMeters(previous, current);
+    distanceMeters.push(distanceMeters[sequence - 1]! + (distance ?? 0));
+    unknownDistanceCount.push(
+      unknownDistanceCount[sequence - 1]! + (distance === undefined ? 1 : 0),
+    );
+  }
+  return { distanceMeters, unknownDistanceCount };
 };
 
 const walkingCellKey = (latitude: number, longitude: number) =>
@@ -421,6 +455,7 @@ export const compileGuideGraph = Effect.fn("RouteGuide.compileGuideGraph")(funct
       continue;
     }
 
+    const distanceProfile = cumulativePatternDistanceMeters(pattern.stopIds, stopsById);
     const guidePattern: GuidePattern = {
       patternId: pattern.id,
       routeId: pattern.routeId,
@@ -431,12 +466,15 @@ export const compileGuideGraph = Effect.fn("RouteGuide.compileGuideGraph")(funct
       direction,
       evidence,
       collapsedTripCount: Math.max(1, trips.length),
+      cumulativeDistanceMeters: distanceProfile.distanceMeters,
+      cumulativeUnknownDistanceCount: distanceProfile.unknownDistanceCount,
     };
     seenSequences.set(key, guidePattern);
     guidePatterns.push(guidePattern);
   }
 
   const patternsByStopId = new Map<string, Array<GuidePattern>>();
+  const boardingOccurrencesByStopId = new Map<string, Array<BoardingOccurrence>>();
   const boardableRouteIdsByStopId = new Map<string, Set<string>>();
   const alightableRouteIdsByStopId = new Map<string, Set<string>>();
   for (const pattern of guidePatterns) {
@@ -444,6 +482,7 @@ export const compileGuideGraph = Effect.fn("RouteGuide.compileGuideGraph")(funct
     for (let sequence = 0; sequence < pattern.stopIds.length; sequence += 1) {
       const stopId = pattern.stopIds[sequence]!;
       if (canBoard(pattern, sequence)) {
+        pushMap(boardingOccurrencesByStopId, stopId, { pattern, sequence });
         const routes = boardableRouteIdsByStopId.get(stopId) ?? new Set<string>();
         routes.add(pattern.routeId);
         boardableRouteIdsByStopId.set(stopId, routes);
@@ -492,6 +531,7 @@ export const compileGuideGraph = Effect.fn("RouteGuide.compileGuideGraph")(funct
     placesById: new Map(Object.entries(places.placesById)),
     patterns: guidePatterns,
     patternsByStopId,
+    boardingOccurrencesByStopId,
     boardableRouteIdsByStopId,
     alightableRouteIdsByStopId,
     predecessorRouteIdsByRouteId,

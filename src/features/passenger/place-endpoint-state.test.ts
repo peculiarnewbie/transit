@@ -7,6 +7,8 @@ import type {
 } from "../../runtime/route-helper-contracts.js";
 import {
   candidatesForEndpoint,
+  resolveEndpointNearby,
+  invalidateEndpointVersion,
   editEndpointText,
   reverseEndpoints,
   selectPlaceResult,
@@ -179,8 +181,46 @@ describe("place endpoint state", () => {
     expect(request?.destinationCandidates.map((candidate) => candidate.transitPlaceId)).toEqual([
       "tp:b",
     ]);
+    expect(request?.maximumAlternatives).toBe(4);
     expect(request === undefined ? undefined : guideRequestKeyFor(request)).toBe(
       request === undefined ? undefined : guideRequestKeyFor({ ...request }),
     );
   });
+});
+
+it("does not apply an old nearby response after the same place was reselected", () => {
+  const previous = selectPlaceResult(placeResult, "places-v1");
+  const current = selectPlaceResult(placeResult, "places-v1");
+  if (previous.selected === undefined) throw new Error("Missing selection");
+  const response = {
+    _tag: "Choices" as const,
+    placesArtifactVersion: "places-v1",
+    networkArtifactVersion: "network-v1",
+    choices: [choice("tp:a", "A", 20)],
+  };
+  expect(resolveEndpointNearby(current, previous.selected, response)).toBe(current);
+  expect(resolveEndpointNearby(previous, previous.selected, response).nearby._tag).toBe("Ready");
+});
+
+it("preserves text while invalidating selections from an older artifact", () => {
+  const endpoint = selectPlaceResult(placeResult, "places-v1");
+  expect(invalidateEndpointVersion(endpoint, "places-v1")).toBe(endpoint);
+  expect(invalidateEndpointVersion(endpoint, "places-v2")).toEqual({
+    typedText: "Menteng",
+    nearby: { _tag: "Idle" },
+  });
+});
+
+it("rejects stale selected-place versions even when request metadata is current", () => {
+  const endpoint = {
+    ...selectPlaceResult(placeResult, "places-v1"),
+    nearby: { _tag: "Ready" as const, choices: [choice("tp:a", "A", 0)] },
+  };
+  const versions = {
+    networkArtifactVersion: "network-v2",
+    placesArtifactVersion: "places-v2",
+  } as ArtifactVersionsResponse;
+  expect(
+    routeGuideRequestFor({ origin: endpoint, destination: endpoint }, versions),
+  ).toBeUndefined();
 });

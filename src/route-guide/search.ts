@@ -4,7 +4,6 @@ import type { StopId } from "../domain/transit/ids.js";
 import type { TransitPlaceId } from "../discovery/transit/ids.js";
 import {
   canAlight,
-  canBoard,
   type GuideGraph,
   type GuidePattern,
   placeIdForStop,
@@ -12,6 +11,7 @@ import {
 } from "./graph.js";
 import { GuideAlternativeId } from "./ids.js";
 import {
+  GuideSearchExceeded,
   type GuideAlternative,
   type GuideMetrics,
   type InterchangeableRideStep,
@@ -24,6 +24,9 @@ import {
   type TransferInstruction,
   type TransitPlaceCandidate,
 } from "./model.js";
+import { compareAlternatives, selectPassengerAlternatives } from "./itinerary-policy.js";
+
+export { compareAlternatives } from "./itinerary-policy.js";
 
 export interface RawRideLeg {
   readonly pattern: GuidePattern;
@@ -31,7 +34,6 @@ export interface RawRideLeg {
   readonly boardSequence: number;
   readonly alightStopId: StopId;
   readonly alightSequence: number;
-  readonly intermediateStopIds: ReadonlyArray<StopId>;
 }
 
 export interface RawPath {
@@ -55,7 +57,16 @@ interface SearchState {
   readonly legs: ReadonlyArray<RawRideLeg>;
   readonly transferEdges: ReadonlyArray<TransferEdge>;
   readonly boardedRouteIds: ReadonlyArray<string>;
+  /** Place sequence already traversed, with adjacent duplicates collapsed. */
+  readonly visitedPlaceIds: ReadonlyArray<string>;
+  readonly riddenStopCount: number;
+  readonly riddenDistanceMeters: number | undefined;
+  readonly straightLineWalkDistanceMeters: number;
+  readonly transferHubPenalty: number;
 }
+
+const intermediateStopIdsForLeg = (leg: RawRideLeg): ReadonlyArray<StopId> =>
+  leg.pattern.stopIds.slice(leg.boardSequence + 1, leg.alightSequence);
 
 const compareLineNames = (left: string, right: string) => {
   const leftNum = Number.parseInt(left, 10);
@@ -87,7 +98,7 @@ const intermediatePlacesForLeg = (graph: GuideGraph, leg: RawRideLeg) => {
   const seen = new Set<string>();
   const boardPlaceId = placeIdForStop(graph, leg.boardStopId);
   const alightPlaceId = placeIdForStop(graph, leg.alightStopId);
-  for (const stopId of leg.intermediateStopIds) {
+  for (const stopId of intermediateStopIdsForLeg(leg)) {
     const placeId = placeIdForStop(graph, stopId);
     const place = placeId === undefined ? undefined : graph.placesById.get(placeId);
     if (placeId === undefined || place === undefined) continue;
@@ -157,37 +168,28 @@ const straightLineWalkFor = (
   return { from, to, distanceMeters: edge.evidence.distanceMeters };
 };
 
-const stopToStopDistanceMeters = (
-  graph: GuideGraph,
-  leftStopId: StopId,
-  rightStopId: StopId,
-): number | undefined => {
-  const left = graph.stopsById.get(leftStopId);
-  const right = graph.stopsById.get(rightStopId);
-  if (left?.location._tag !== "Placed" || right?.location._tag !== "Placed") return undefined;
-  const radians = (degrees: number) => (degrees * Math.PI) / 180;
-  const latitudeDelta = radians(right.location.latitude - left.location.latitude);
-  const longitudeDelta = radians(right.location.longitude - left.location.longitude);
-  const latitudeLeft = radians(left.location.latitude);
-  const latitudeRight = radians(right.location.latitude);
-  const haversine =
-    Math.sin(latitudeDelta / 2) ** 2 +
-    Math.cos(latitudeLeft) * Math.cos(latitudeRight) * Math.sin(longitudeDelta / 2) ** 2;
-  return 6_371_000 * 2 * Math.asin(Math.min(1, Math.sqrt(haversine)));
+const rideDistanceMeters = (leg: RawRideLeg): number | undefined => {
+  const boardDistance = leg.pattern.cumulativeDistanceMeters[leg.boardSequence];
+  const alightDistance = leg.pattern.cumulativeDistanceMeters[leg.alightSequence];
+  const boardUnknown = leg.pattern.cumulativeUnknownDistanceCount[leg.boardSequence];
+  const alightUnknown = leg.pattern.cumulativeUnknownDistanceCount[leg.alightSequence];
+  if (
+    boardDistance === undefined ||
+    alightDistance === undefined ||
+    boardUnknown === undefined ||
+    alightUnknown === undefined ||
+    alightUnknown > boardUnknown
+  )
+    return undefined;
+  return alightDistance - boardDistance;
 };
 
-const journeyDistanceMeters = (graph: GuideGraph, path: RawPath): number | undefined => {
+const journeyDistanceMeters = (path: RawPath): number | undefined => {
   let distanceMeters = 0;
   for (const leg of path.legs) {
-    for (let sequence = leg.boardSequence; sequence < leg.alightSequence; sequence += 1) {
-      const distance = stopToStopDistanceMeters(
-        graph,
-        leg.pattern.stopIds[sequence]!,
-        leg.pattern.stopIds[sequence + 1]!,
-      );
-      if (distance === undefined) return undefined;
-      distanceMeters += distance;
-    }
+    const distance = rideDistanceMeters(leg);
+    if (distance === undefined) return undefined;
+    distanceMeters += distance;
   }
   for (const edge of [path.originWalk, ...path.transferEdges, path.destinationWalk]) {
     if (edge !== undefined && isStraightLineWalk(edge))
@@ -205,13 +207,24 @@ const straightLineWalkDistanceMeters = (path: RawPath): number =>
     0,
   );
 
+const transferHubPenaltyForStop = (graph: GuideGraph, stopId: StopId): number => {
+  const placeId = placeIdForStop(graph, stopId);
+  const place = placeId === undefined ? undefined : graph.placesById.get(placeId);
+  return Math.max(0, 50 - (place?.servedRouteIds.length ?? 0));
+};
+
+const transferHubPenaltyForPath = (graph: GuideGraph, path: RawPath): number =>
+  path.legs
+    .slice(0, -1)
+    .reduce((penalty, leg) => penalty + transferHubPenaltyForStop(graph, leg.alightStopId), 0);
+
 const metricsFor = (
   graph: GuideGraph,
   path: RawPath,
   rideSteps: ReadonlyArray<InterchangeableRideStep>,
 ): GuideMetrics => {
   const intermediateStopCount = path.legs.reduce(
-    (sum, leg) => sum + leg.intermediateStopIds.length,
+    (sum, leg) => sum + (leg.alightSequence - leg.boardSequence - 1),
     0,
   );
   const directionAmbiguityCount = rideSteps.reduce(
@@ -225,19 +238,13 @@ const metricsFor = (
     0,
   );
   const routeComplexity = rideSteps.reduce((sum, step) => sum + step.lineOptions.length, 0);
-  let transferHubStrength = 0;
-  for (let index = 0; index < rideSteps.length - 1; index += 1) {
-    const placeId = rideSteps[index]!.alighting.transitPlaceId;
-    const place = graph.placesById.get(placeId);
-    transferHubStrength += place?.servedRouteIds.length ?? 0;
-  }
-  const transferHubPenalty = Math.max(0, 50 - transferHubStrength);
+  const transferHubPenalty = transferHubPenaltyForPath(graph, path);
   const variantLinePenalty = rideSteps.reduce(
     (sum, step) =>
       sum + step.lineOptions.filter((option) => /[A-Za-z]$/.test(option.passengerLineName)).length,
     0,
   );
-  const journeyDistance = journeyDistanceMeters(graph, path);
+  const journeyDistance = journeyDistanceMeters(path);
   const straightLineWalkDistance = straightLineWalkDistanceMeters(path);
   return {
     transferCount: Math.max(0, rideSteps.length - 1),
@@ -260,47 +267,15 @@ const metricsFor = (
   };
 };
 
-/** Lexicographic passenger ranking. No fictional minutes. */
-export const compareAlternatives = (left: GuideAlternative, right: GuideAlternative): number =>
-  left.metrics.transferCount - right.metrics.transferCount ||
-  left.metrics.boardingCount - right.metrics.boardingCount ||
-  (left.metrics.journeyDistanceMeters ?? Number.MAX_SAFE_INTEGER) -
-    (right.metrics.journeyDistanceMeters ?? Number.MAX_SAFE_INTEGER) ||
-  left.metrics.intermediateStopCount - right.metrics.intermediateStopCount ||
-  left.metrics.routeComplexity - right.metrics.routeComplexity ||
-  left.metrics.transferHubPenalty - right.metrics.transferHubPenalty ||
-  left.metrics.variantLinePenalty - right.metrics.variantLinePenalty ||
-  (left.metrics.originCandidateDistanceMeters ?? 0) -
-    (right.metrics.originCandidateDistanceMeters ?? 0) ||
-  (left.metrics.destinationCandidateDistanceMeters ?? 0) -
-    (right.metrics.destinationCandidateDistanceMeters ?? 0) ||
-  left.metrics.directionAmbiguityCount - right.metrics.directionAmbiguityCount ||
-  left.id.localeCompare(right.id);
-
 /** Reject a pattern that passes the boarding or destination complex before the stated alighting. */
 const loopsBackPastRideBoundary = (graph: GuideGraph, leg: RawRideLeg): boolean => {
   const boardPlaceId = placeIdForStop(graph, leg.boardStopId);
   const alightPlaceId = placeIdForStop(graph, leg.alightStopId);
-  return leg.intermediateStopIds.some((stopId) => {
+  return intermediateStopIdsForLeg(leg).some((stopId) => {
     const placeId = placeIdForStop(graph, stopId);
     return placeId !== undefined && (placeId === boardPlaceId || placeId === alightPlaceId);
   });
 };
-
-/** Keep the shortest range when one line has multiple published variants for the same action. */
-const sameRouteAction = (graph: GuideGraph, candidate: RawPath, alternative: RawPath) =>
-  candidate.legs.length === alternative.legs.length &&
-  walkingPathKey(candidate) === walkingPathKey(alternative) &&
-  candidate.legs.every((candidateLeg, index) => {
-    const alternativeLeg = alternative.legs[index];
-    return (
-      alternativeLeg !== undefined &&
-      candidateLeg.pattern.routeId === alternativeLeg.pattern.routeId &&
-      candidateLeg.boardStopId === alternativeLeg.boardStopId &&
-      placeIdForStop(graph, candidateLeg.alightStopId) ===
-        placeIdForStop(graph, alternativeLeg.alightStopId)
-    );
-  });
 
 const transferEdgeKey = (edge: TransferEdge | undefined) =>
   edge === undefined
@@ -315,42 +290,6 @@ const walkingPathKey = (path: RawPath) =>
     .map(transferEdgeKey)
     .join("|");
 
-const withoutLongerSameRoutePaths = (graph: GuideGraph, paths: ReadonlyArray<RawPath>) =>
-  paths.filter((alternative) => {
-    const alternativeDistance = journeyDistanceMeters(graph, alternative);
-    return !paths.some((candidate) => {
-      if (!sameRouteAction(graph, candidate, alternative)) return false;
-      const candidateDistance = journeyDistanceMeters(graph, candidate);
-      return (
-        candidateDistance !== undefined &&
-        alternativeDistance !== undefined &&
-        candidateDistance < alternativeDistance
-      );
-    });
-  });
-
-/**
- * Several nearby boarding members can produce the same line-and-direction
- * decision, especially when straight-line access is available. Retain the
- * first ranked representative before applying the result cap so those copies
- * cannot hide a distinct transfer strategy.
- */
-const distinctPassengerActions = (alternatives: ReadonlyArray<GuideAlternative>) => {
-  const seen = new Set<string>();
-  return alternatives.filter((alternative) => {
-    const key = JSON.stringify(
-      alternative.rideSteps.map((step) =>
-        step.lineOptions
-          .map((option) => `${option.passengerLineName}:${option.directionLabel}`)
-          .sort(),
-      ),
-    );
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-};
-
 const stablePathId = (path: RawPath): string => {
   const legKey = path.legs
     .map(
@@ -360,6 +299,21 @@ const stablePathId = (path: RawPath): string => {
     .join("|");
   return `guide:${path.originPlaceId}>${path.destinationPlaceId}:${walkingPathKey(path)}:${legKey}`;
 };
+
+const riddenStopCount = (path: RawPath): number =>
+  path.legs.reduce((total, leg) => total + leg.alightSequence - leg.boardSequence, 0);
+
+/** Pick the best concrete path when several paths form one passenger action. */
+const compareEquivalentPaths = (graph: GuideGraph, left: RawPath, right: RawPath): number =>
+  straightLineWalkDistanceMeters(left) - straightLineWalkDistanceMeters(right) ||
+  (left.originDistance ?? 0) +
+    (left.destinationDistance ?? 0) -
+    ((right.originDistance ?? 0) + (right.destinationDistance ?? 0)) ||
+  transferHubPenaltyForPath(graph, left) - transferHubPenaltyForPath(graph, right) ||
+  (journeyDistanceMeters(left) ?? Number.MAX_SAFE_INTEGER) -
+    (journeyDistanceMeters(right) ?? Number.MAX_SAFE_INTEGER) ||
+  riddenStopCount(left) - riddenStopCount(right) ||
+  stablePathId(left).localeCompare(stablePathId(right));
 
 const groupingKeyForLeg = (
   leg: RawRideLeg,
@@ -371,18 +325,19 @@ const groupingKeyForLeg = (
   const nextBoard =
     next === undefined
       ? "FINISH"
-      : `${placeIdForStop(graph, next.boardStopId) ?? next.boardStopId}|${next.pattern.routeId}`;
+      : `${placeIdForStop(graph, next.boardStopId) ?? next.boardStopId}|${next.pattern.passengerLineName
+          .trim()
+          .toLocaleLowerCase("en")}`;
   // Boarding member must match; alighting is place-level so sibling platforms
-  // (e.g. 9/9A at Grogol Reformasi) can form one interchangeable step. The
-  // range keeps distinct routes separate; variants of one route are collapsed
-  // before this grouping step.
-  const span = leg.alightSequence - leg.boardSequence;
-  return `${leg.boardStopId}|${boardPlace}|${alightPlace}|${span}|${nextBoard}`;
+  // (e.g. 9/9A at Grogol Reformasi) can form one interchangeable step. Routes
+  // may have different intermediate stops and therefore different spans while
+  // still asking the passenger to perform exactly the same action.
+  return `${leg.boardStopId}|${boardPlace}|${alightPlace}|${nextBoard}`;
 };
 
 /**
- * Group interchangeable line options when board member, alight place/member,
- * route span, and next action match. Intermediate stops may differ per option.
+ * Group interchangeable line options when board member, alight place, and next
+ * action match. Intermediate stops and route spans may differ per option.
  */
 export const groupInterchangeablePaths = (
   graph: GuideGraph,
@@ -401,28 +356,32 @@ export const groupInterchangeablePaths = (
 
   const alternatives: Array<GuideAlternative> = [];
   for (const group of bySignature.values()) {
-    const representative = group[0];
+    const rankedGroup = [...group].sort((left, right) =>
+      compareEquivalentPaths(graph, left, right),
+    );
+    const representative = rankedGroup[0];
     if (representative === undefined) continue;
 
     const rideSteps: Array<InterchangeableRideStep> = [];
     const transfers: Array<TransferInstruction> = [];
 
     for (let legIndex = 0; legIndex < representative.legs.length; legIndex += 1) {
-      const optionsByRoute = new Map<string, LineOption>();
-      for (const path of group) {
+      const optionsByPassengerLine = new Map<string, LineOption>();
+      for (const path of rankedGroup) {
         const leg = path.legs[legIndex];
         if (leg === undefined) continue;
         const option = toLineOption(graph, leg);
-        const existing = optionsByRoute.get(option.routeId);
+        const passengerLineKey = option.passengerLineName.trim().toLocaleLowerCase("en");
+        const existing = optionsByPassengerLine.get(passengerLineKey);
         if (
           existing === undefined ||
           (existing.directionLabelAuthority !== "Authoritative" &&
             option.directionLabelAuthority === "Authoritative")
         ) {
-          optionsByRoute.set(option.routeId, option);
+          optionsByPassengerLine.set(passengerLineKey, option);
         }
       }
-      const lineOptions = [...optionsByRoute.values()].sort(
+      const lineOptions = [...optionsByPassengerLine.values()].sort(
         (left, right) =>
           compareLineNames(left.passengerLineName, right.passengerLineName) ||
           left.routeId.localeCompare(right.routeId),
@@ -446,14 +405,14 @@ export const groupInterchangeablePaths = (
         if (leave === undefined || boardNext === undefined) continue;
         const nextNames = [
           ...new Set(
-            group
+            rankedGroup
               .map((path) => path.legs[legIndex + 1]?.pattern.passengerLineName)
               .filter((name): name is string => name !== undefined),
           ),
         ].sort(compareLineNames);
         const nextDirections = [
           ...new Set(
-            group
+            rankedGroup
               .map((path) => path.legs[legIndex + 1]?.pattern.direction.label)
               .filter((label): label is string => label !== undefined),
           ),
@@ -510,41 +469,38 @@ export const groupInterchangeablePaths = (
   return alternatives.sort(compareAlternatives);
 };
 
-const expandRidesFromStop = (
+function* expandRidesFromStop(
   graph: GuideGraph,
   stopId: StopId,
   excludeRouteIds: ReadonlySet<string>,
   allowedRouteIds: ReadonlySet<string>,
   alightTargets: ReadonlySet<string>,
-): ReadonlyArray<RawRideLeg> => {
-  const patterns = graph.patternsByStopId.get(stopId) ?? [];
-  const rides: Array<RawRideLeg> = [];
-  for (const pattern of patterns) {
+): Generator<RawRideLeg> {
+  const occurrences = graph.boardingOccurrencesByStopId.get(stopId) ?? [];
+  for (const { pattern, sequence: boardSequence } of occurrences) {
     if (excludeRouteIds.has(pattern.routeId) || !allowedRouteIds.has(pattern.routeId)) continue;
-    for (let boardSequence = 0; boardSequence < pattern.stopIds.length; boardSequence += 1) {
-      if (pattern.stopIds[boardSequence] !== stopId) continue;
-      if (!canBoard(pattern, boardSequence)) continue;
-      for (
-        let alightSequence = boardSequence + 1;
-        alightSequence < pattern.stopIds.length;
-        alightSequence += 1
-      ) {
-        if (!canAlight(pattern, alightSequence)) continue;
-        const alightStopId = pattern.stopIds[alightSequence]!;
-        if (!alightTargets.has(alightStopId)) continue;
-        rides.push({
-          pattern,
-          boardStopId: stopId,
-          boardSequence,
-          alightStopId,
-          alightSequence,
-          intermediateStopIds: pattern.stopIds.slice(boardSequence + 1, alightSequence),
-        });
-      }
+    // A static guide cannot tell the passenger to wait for the second visit
+    // of an indistinguishable stop on a circuit. The first occurrence is the
+    // only defensible boarding position without timetable/trip-instance data.
+    if (pattern.stopIds.slice(0, boardSequence).includes(stopId)) continue;
+    for (
+      let alightSequence = boardSequence + 1;
+      alightSequence < pattern.stopIds.length;
+      alightSequence += 1
+    ) {
+      if (!canAlight(pattern, alightSequence)) continue;
+      const alightStopId = pattern.stopIds[alightSequence]!;
+      if (!alightTargets.has(alightStopId)) continue;
+      yield {
+        pattern,
+        boardStopId: stopId,
+        boardSequence,
+        alightStopId,
+        alightSequence,
+      };
     }
   }
-  return rides;
-};
+}
 
 const routeSearchBounds = (
   graph: GuideGraph,
@@ -613,11 +569,75 @@ const memberStopIdsForPlaces = (
       });
     }
   }
-  return members.sort((left, right) => left.stopId.localeCompare(right.stopId));
+  return members.sort(
+    (left, right) =>
+      (left.distance ?? 0) - (right.distance ?? 0) || left.stopId.localeCompare(right.stopId),
+  );
 };
 
 const stateKey = (state: SearchState): string =>
-  `${state.originPlaceId}|${transferEdgeKey(state.originWalk)}|${state.stopId}|${state.transfersUsed}|${state.straightLineWalksUsed}|${state.boardedRouteIds.join(",")}`;
+  `${state.stopId}|${state.straightLineWalksUsed}|${state.boardedRouteIds.join(",")}`;
+
+const stableLegSequence = (legs: ReadonlyArray<RawRideLeg>): string =>
+  legs
+    .map(
+      (leg) =>
+        `${leg.pattern.routeId}:${leg.pattern.patternId}@${leg.boardSequence}>${leg.alightSequence}`,
+    )
+    .join("|");
+
+/** Compare passenger labels at the same stop with the same route history. */
+const compareEquivalentStates = (left: SearchState, right: SearchState): number =>
+  left.straightLineWalkDistanceMeters - right.straightLineWalkDistanceMeters ||
+  (left.originDistance ?? 0) - (right.originDistance ?? 0) ||
+  left.transferHubPenalty - right.transferHubPenalty ||
+  (left.riddenDistanceMeters ?? Number.MAX_SAFE_INTEGER) -
+    (right.riddenDistanceMeters ?? Number.MAX_SAFE_INTEGER) ||
+  left.riddenStopCount - right.riddenStopCount ||
+  left.originPlaceId.localeCompare(right.originPlaceId) ||
+  transferEdgeKey(left.originWalk).localeCompare(transferEdgeKey(right.originWalk)) ||
+  stableLegSequence(left.legs).localeCompare(stableLegSequence(right.legs));
+
+const routeSequenceKey = (path: RawPath): string =>
+  path.legs.map((leg) => leg.pattern.routeId).join(">");
+
+const placeSequenceForRide = (graph: GuideGraph, ride: RawRideLeg): ReadonlyArray<string> => {
+  const places: Array<string> = [];
+  for (let sequence = ride.boardSequence; sequence <= ride.alightSequence; sequence += 1) {
+    const placeId = placeIdForStop(graph, ride.pattern.stopIds[sequence]!);
+    if (placeId !== undefined && places.at(-1) !== placeId) places.push(placeId);
+  }
+  return places;
+};
+
+/**
+ * Extend a simple passenger path. Revisiting a non-adjacent transit place is a
+ * cycle; with non-negative boarding and walking burden it can never improve a
+ * time-independent guide.
+ */
+const extendVisitedPlaces = (
+  graph: GuideGraph,
+  state: SearchState,
+  ride: RawRideLeg,
+  transfer: TransferEdge | undefined,
+): ReadonlyArray<string> | undefined => {
+  const visited = [...state.visitedPlaceIds];
+  const seen = new Set(visited);
+  const extension: Array<string> = [];
+  if (transfer !== undefined) {
+    const transferPlace = placeIdForStop(graph, transfer.toStopId);
+    if (transferPlace !== undefined) extension.push(transferPlace);
+  }
+  extension.push(...placeSequenceForRide(graph, ride));
+
+  for (const placeId of extension) {
+    if (visited.at(-1) === placeId) continue;
+    if (seen.has(placeId)) return undefined;
+    seen.add(placeId);
+    visited.push(placeId);
+  }
+  return visited;
+};
 
 export const searchGuidePaths = Effect.fn("RouteGuide.searchGuidePaths")(function* (
   graph: GuideGraph,
@@ -669,12 +689,64 @@ export const searchGuidePaths = Effect.fn("RouteGuide.searchGuidePaths")(functio
 
   const queue: Array<SearchState> = [];
   let queueIndex = 0;
-  const bestAt = new Map<string, number>();
+  let enqueuedStates = 0;
   let expandedStates = 0;
-  const foundPaths: Array<RawPath> = [];
+  let budgetExceeded = false;
+  const bestAt = new Map<string, SearchState>();
+  const foundPaths = new Map<string, RawPath>();
+  const maximumFoundPaths = Math.max(256, query.maximumAlternatives * 64);
+
+  const enqueue = (candidate: SearchState): void => {
+    const key = stateKey(candidate);
+    const current = bestAt.get(key);
+    if (current !== undefined && compareEquivalentStates(current, candidate) <= 0) return;
+    // Bound generated work, not only dequeued work. The old late check allowed
+    // millions of pending full-path states to exhaust the Worker heap.
+    if (enqueuedStates >= query.maximumExpandedStates) {
+      budgetExceeded = true;
+      return;
+    }
+    bestAt.set(key, candidate);
+    queue.push(candidate);
+    enqueuedStates += 1;
+  };
+
+  const retainFoundPath = (candidate: RawPath): void => {
+    const key = routeSequenceKey(candidate);
+    const current = foundPaths.get(key);
+    if (current !== undefined) {
+      if (compareEquivalentPaths(graph, candidate, current) < 0) foundPaths.set(key, candidate);
+      return;
+    }
+    if (foundPaths.size < maximumFoundPaths) {
+      foundPaths.set(key, candidate);
+      return;
+    }
+    let worst: { key: string; path: RawPath } | undefined;
+    for (const [retainedKey, path] of foundPaths) {
+      if (
+        worst === undefined ||
+        path.legs.length > worst.path.legs.length ||
+        (path.legs.length === worst.path.legs.length &&
+          compareEquivalentPaths(graph, path, worst.path) > 0)
+      ) {
+        worst = { key: retainedKey, path };
+      }
+    }
+    if (
+      worst !== undefined &&
+      (candidate.legs.length < worst.path.legs.length ||
+        (candidate.legs.length === worst.path.legs.length &&
+          compareEquivalentPaths(graph, candidate, worst.path) < 0))
+    ) {
+      foundPaths.delete(worst.key);
+      foundPaths.set(key, candidate);
+    }
+  };
 
   for (const origin of originMembers) {
-    queue.push({
+    const originPlaceId = placeIdForStop(graph, origin.stopId) ?? origin.placeId;
+    enqueue({
       stopId: origin.stopId,
       originPlaceId: origin.placeId,
       ...(origin.distance === undefined ? {} : { originDistance: origin.distance }),
@@ -683,10 +755,16 @@ export const searchGuidePaths = Effect.fn("RouteGuide.searchGuidePaths")(functio
       legs: [],
       transferEdges: [],
       boardedRouteIds: [],
+      visitedPlaceIds: [originPlaceId],
+      riddenStopCount: 0,
+      riddenDistanceMeters: 0,
+      straightLineWalkDistanceMeters: 0,
+      transferHubPenalty: 0,
     });
     for (const edge of graph.transferEdgesFrom.get(origin.stopId) ?? []) {
       if (!isStraightLineWalk(edge)) continue;
-      queue.push({
+      const walkedPlaceId = placeIdForStop(graph, edge.toStopId);
+      enqueue({
         stopId: edge.toStopId,
         originPlaceId: origin.placeId,
         ...(origin.distance === undefined ? {} : { originDistance: origin.distance }),
@@ -696,40 +774,48 @@ export const searchGuidePaths = Effect.fn("RouteGuide.searchGuidePaths")(functio
         legs: [],
         transferEdges: [],
         boardedRouteIds: [],
+        visitedPlaceIds:
+          walkedPlaceId === undefined || walkedPlaceId === originPlaceId
+            ? [originPlaceId]
+            : [originPlaceId, walkedPlaceId],
+        riddenStopCount: 0,
+        riddenDistanceMeters: 0,
+        straightLineWalkDistanceMeters: edge.evidence.distanceMeters,
+        transferHubPenalty: 0,
       });
     }
   }
 
-  // Path discovery is breadth-first, so a very small cap can let one noisy
-  // platform family crowd out a geographically different interchange.
-  const maximumFoundPaths = Math.max(2_048, query.maximumAlternatives * 256);
-  while (queueIndex < queue.length) {
+  while (queueIndex < queue.length && expandedStates < query.maximumExpandedStates) {
     const state = queue[queueIndex++]!;
+    if (bestAt.get(stateKey(state)) !== state) continue;
     expandedStates += 1;
-    if (expandedStates > query.maximumExpandedStates) break;
 
+    let reachedDestination = false;
     if (state.legs.length > 0) {
-      const dest = destinationPlaceByStop.get(state.stopId);
-      if (dest !== undefined) {
-        foundPaths.push({
+      const destination = destinationPlaceByStop.get(state.stopId);
+      if (destination !== undefined) {
+        retainFoundPath({
           originPlaceId: state.originPlaceId,
-          destinationPlaceId: dest.placeId,
+          destinationPlaceId: destination.placeId,
           ...(state.originDistance === undefined ? {} : { originDistance: state.originDistance }),
-          ...(destinationDistanceByPlace.has(dest.placeId)
-            ? { destinationDistance: destinationDistanceByPlace.get(dest.placeId) }
+          ...(destinationDistanceByPlace.has(destination.placeId)
+            ? { destinationDistance: destinationDistanceByPlace.get(destination.placeId) }
             : {}),
           ...(state.originWalk === undefined ? {} : { originWalk: state.originWalk }),
           legs: state.legs,
           transferEdges: state.transferEdges,
         });
-        if (foundPaths.length >= maximumFoundPaths) break;
+        reachedDestination = true;
       }
 
       for (const edge of graph.transferEdgesFrom.get(state.stopId) ?? []) {
         if (!isStraightLineWalk(edge)) continue;
         const walkedDestination = destinationPlaceByStop.get(edge.toStopId);
         if (walkedDestination === undefined) continue;
-        foundPaths.push({
+        const walkedPlaceId = placeIdForStop(graph, edge.toStopId);
+        if (walkedPlaceId !== undefined && state.visitedPlaceIds.includes(walkedPlaceId)) continue;
+        retainFoundPath({
           originPlaceId: state.originPlaceId,
           destinationPlaceId: walkedDestination.placeId,
           ...(state.originDistance === undefined ? {} : { originDistance: state.originDistance }),
@@ -741,17 +827,18 @@ export const searchGuidePaths = Effect.fn("RouteGuide.searchGuidePaths")(functio
           legs: state.legs,
           transferEdges: state.transferEdges,
         });
-        if (foundPaths.length >= maximumFoundPaths) break;
+        reachedDestination = true;
       }
-      if (foundPaths.length >= maximumFoundPaths) break;
+      // Once the passenger is at the destination (or its disclosed connector),
+      // boarding another bus is strictly worse and creates detour itineraries.
+      if (reachedDestination) continue;
     }
 
-    const key = stateKey(state);
-    const prior = bestAt.get(key);
-    if (prior !== undefined && prior <= state.transfersUsed && state.legs.length > 0) continue;
-    bestAt.set(key, state.transfersUsed);
-
     if (state.legs.length >= query.maximumTransfers + 1) continue;
+    if (enqueuedStates >= query.maximumExpandedStates) {
+      budgetExceeded = true;
+      continue;
+    }
 
     if (state.legs.length === 0) {
       const allowedRoutes = allowedRoutesByTransfersRemaining[query.maximumTransfers]!;
@@ -763,7 +850,10 @@ export const searchGuidePaths = Effect.fn("RouteGuide.searchGuidePaths")(functio
         allowedRoutes,
         targets,
       )) {
-        queue.push({
+        const visitedPlaceIds = extendVisitedPlaces(graph, state, ride, undefined);
+        if (visitedPlaceIds === undefined) continue;
+        const riddenDistanceMeters = rideDistanceMeters(ride);
+        enqueue({
           stopId: ride.alightStopId,
           originPlaceId: state.originPlaceId,
           ...(state.originDistance === undefined ? {} : { originDistance: state.originDistance }),
@@ -773,6 +863,11 @@ export const searchGuidePaths = Effect.fn("RouteGuide.searchGuidePaths")(functio
           legs: [ride],
           transferEdges: [],
           boardedRouteIds: [ride.pattern.routeId],
+          visitedPlaceIds,
+          riddenStopCount: ride.alightSequence - ride.boardSequence,
+          riddenDistanceMeters,
+          straightLineWalkDistanceMeters: state.straightLineWalkDistanceMeters,
+          transferHubPenalty: state.transferHubPenalty,
         });
       }
       continue;
@@ -784,9 +879,11 @@ export const searchGuidePaths = Effect.fn("RouteGuide.searchGuidePaths")(functio
     const nextTargets = alightTargetsByTransfersRemaining[remainingTransfers]!;
     const allowedRoutes = allowedRoutesByTransfersRemaining[remainingTransfers]!;
     const excludeRoutes = new Set(state.boardedRouteIds);
+    const boardedLineNames = new Set(
+      state.legs.map((leg) => leg.pattern.passengerLineName.trim().toLocaleLowerCase("en")),
+    );
     const edges = graph.transferEdgesFrom.get(state.stopId) ?? [];
 
-    // Prefer continuing after alighting: require a route change via transfer edges.
     for (const edge of edges) {
       if (isStraightLineWalk(edge) && state.straightLineWalksUsed >= 1) continue;
       for (const ride of expandRidesFromStop(
@@ -796,7 +893,13 @@ export const searchGuidePaths = Effect.fn("RouteGuide.searchGuidePaths")(functio
         allowedRoutes,
         nextTargets,
       )) {
-        queue.push({
+        if (boardedLineNames.has(ride.pattern.passengerLineName.trim().toLocaleLowerCase("en")))
+          continue;
+        const visitedPlaceIds = extendVisitedPlaces(graph, state, ride, edge);
+        if (visitedPlaceIds === undefined) continue;
+        const transferWalkDistance = isStraightLineWalk(edge) ? edge.evidence.distanceMeters : 0;
+        const rideDistance = rideDistanceMeters(ride);
+        enqueue({
           stopId: ride.alightStopId,
           originPlaceId: state.originPlaceId,
           ...(state.originDistance === undefined ? {} : { originDistance: state.originDistance }),
@@ -806,12 +909,29 @@ export const searchGuidePaths = Effect.fn("RouteGuide.searchGuidePaths")(functio
           legs: [...state.legs, ride],
           transferEdges: [...state.transferEdges, edge],
           boardedRouteIds: [...state.boardedRouteIds, ride.pattern.routeId],
+          visitedPlaceIds,
+          riddenStopCount: state.riddenStopCount + ride.alightSequence - ride.boardSequence,
+          riddenDistanceMeters:
+            state.riddenDistanceMeters === undefined || rideDistance === undefined
+              ? undefined
+              : state.riddenDistanceMeters + rideDistance,
+          straightLineWalkDistanceMeters:
+            state.straightLineWalkDistanceMeters + transferWalkDistance,
+          transferHubPenalty:
+            state.transferHubPenalty + transferHubPenaltyForStop(graph, state.stopId),
         });
       }
     }
   }
 
-  if (foundPaths.length === 0) {
+  if (foundPaths.size === 0) {
+    if (budgetExceeded)
+      return yield* Effect.fail(
+        new GuideSearchExceeded({
+          reason: "Search budget exhausted before an actionable guide could be established",
+          expandedStates,
+        }),
+      );
     return yield* Effect.succeed({
       _tag: "NoTopologicalRoute" as const,
       originPlaceIds: query.origins.map((candidate) => candidate.transitPlaceId),
@@ -821,29 +941,22 @@ export const searchGuidePaths = Effect.fn("RouteGuide.searchGuidePaths")(functio
     } satisfies RouteGuideResult);
   }
 
-  const unique = new Map<string, RawPath>();
-  for (const path of foundPaths) {
-    const key = stablePathId(path);
-    if (!unique.has(key)) unique.set(key, path);
-  }
-
-  const rideablePaths = [...unique.values()].filter((path) =>
-    path.legs.every((leg) => !loopsBackPastRideBoundary(graph, leg)),
+  const rideablePaths = [...foundPaths.values()].filter(
+    (path) =>
+      path.legs.every((leg) => !loopsBackPastRideBoundary(graph, leg)) &&
+      path.legs.every((leg) => leg.pattern.direction.authority !== "Ambiguous"),
   );
-  const actionable = groupInterchangeablePaths(
-    graph,
-    withoutLongerSameRoutePaths(graph, rideablePaths),
-  ).filter((alternative) =>
-    alternative.rideSteps.every((step) =>
-      step.lineOptions.every((option) => option.directionLabelAuthority !== "Ambiguous"),
-    ),
-  );
-  // Exact duplicate routes and longer variants of the same passenger action
-  // have already been collapsed above. Keep the remaining line/transfer
-  // strategies so a faster direct bus does not erase valid alternatives.
-  const alternatives = distinctPassengerActions(actionable).slice(0, query.maximumAlternatives);
+  const actionable = groupInterchangeablePaths(graph, rideablePaths);
+  const alternatives = selectPassengerAlternatives(actionable, query.maximumAlternatives);
 
   if (alternatives.length === 0) {
+    if (budgetExceeded)
+      return yield* Effect.fail(
+        new GuideSearchExceeded({
+          reason: "Search budget exhausted before an actionable guide could be established",
+          expandedStates,
+        }),
+      );
     return yield* Effect.succeed({
       _tag: "NoTopologicalRoute" as const,
       originPlaceIds: query.origins.map((candidate) => candidate.transitPlaceId),

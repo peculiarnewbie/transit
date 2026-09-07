@@ -1,7 +1,13 @@
 import { createFileRoute } from "@tanstack/solid-router";
 
+import { PlaceSearchRequest } from "../../runtime/route-helper-contracts.js";
+import { fetchAsset } from "./-assets.js";
 import { ApplicationRuntime } from "../../runtime/application.js";
 import {
+  methodNotAllowed,
+  coordinateParameters,
+  decodeRequest,
+  numberParameter,
   placeSearchResponse,
   RequestBodyError,
   responseForRouteHelperError,
@@ -19,16 +25,13 @@ const runPlaceSearchFromAssets: PlaceSearchExecutor = async (
   placesManifestUrl,
   input,
 ) => {
-  const { env } = await import("cloudflare:workers");
   return ApplicationRuntime.runPlaceSearch(
     networkManifestUrl,
     placesManifestUrl,
     input,
-    env.ASSETS.fetch.bind(env.ASSETS),
+    fetchAsset,
   );
 };
-
-const numberParameter = (value: string | null) => (value === null ? undefined : Number(value));
 
 export const handlePlaceSearchRequest = async (
   request: Request,
@@ -39,18 +42,15 @@ export const handlePlaceSearchRequest = async (
     const text = url.searchParams.get("q") ?? "";
     if (text.length > 80)
       return routeHelperErrorResponse(400, "INVALID_REQUEST", "Search text is too long.");
-    const latitude = numberParameter(url.searchParams.get("lat"));
-    const longitude = numberParameter(url.searchParams.get("lng"));
-    const biasCoordinate =
-      latitude === undefined || longitude === undefined ? undefined : { latitude, longitude };
-    const input = {
+    const biasCoordinate = coordinateParameters(url.searchParams);
+    const input = await decodeRequest(PlaceSearchRequest, {
       text,
-      limit: numberParameter(url.searchParams.get("limit")) ?? 8,
+      limit: numberParameter(url.searchParams, "limit") ?? 8,
       ...(biasCoordinate === undefined ? {} : { biasCoordinate }),
       ...(url.searchParams.has("artifact")
         ? { artifactVersion: url.searchParams.get("artifact") ?? "" }
         : {}),
-    };
+    });
     const networkManifestUrl = new URL("/artifacts/active.json", request.url).href;
     const placesManifestUrl = new URL("/artifacts/places/active.json", request.url).href;
     return await placeSearchResponse(await execute(networkManifestUrl, placesManifestUrl, input));
@@ -62,5 +62,10 @@ export const handlePlaceSearchRequest = async (
 };
 
 export const Route = createFileRoute("/api/places")({
-  server: { handlers: { GET: ({ request }) => handlePlaceSearchRequest(request) } },
+  server: {
+    handlers: {
+      ANY: () => methodNotAllowed("GET"),
+      GET: ({ request }) => handlePlaceSearchRequest(request),
+    },
+  },
 });

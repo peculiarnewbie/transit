@@ -50,3 +50,31 @@ describe("offline passenger place search", () => {
     expect(mergePlaceResults([local], [server])).toEqual([server]);
   });
 });
+
+it("retries after a failed index load and shares concurrent successful loads", async () => {
+  let calls = 0;
+  const fetcher: typeof fetch = async () =>
+    ++calls === 1 ? new Response("unavailable", { status: 503 }) : Response.json(index);
+  const search = createOfflinePlaceSearch(fetcher, undefined);
+  await expect(search.search("grog")).rejects.toThrow();
+  const results = await Promise.all([search.search("grog"), search.search("grog")]);
+  expect(results.map((result) => result._tag)).toEqual(["Matches", "Matches"]);
+  expect(calls).toBe(2);
+});
+
+it.each([
+  null,
+  { ...index, entries: [null] },
+  {
+    ...index,
+    entries: [
+      {
+        ...index.entries[0],
+        representativeLocation: { _tag: "Placed", latitude: 91, longitude: 0 },
+      },
+    ],
+  },
+])("rejects malformed persisted index entries", async (body) => {
+  const search = createOfflinePlaceSearch(async () => Response.json(body), undefined);
+  await expect(search.search("grog")).rejects.toThrow();
+});
