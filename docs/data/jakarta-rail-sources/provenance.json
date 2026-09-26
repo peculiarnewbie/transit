@@ -1,0 +1,74 @@
+{
+  "retrievedOn": "2026-09-26",
+  "purpose": "Research snapshots and unreviewed coordinate candidates; not a current operational network.",
+  "source": "https://gis-dpmptsp.jakarta.go.id/arcgis/rest/services/Hosted/Transportasi_Umum_Jakarta_v2/FeatureServer/0/query?where=kelas+LIKE+%27STASIUN%25%27&outFields=%2A&outSR=4326&f=geojson",
+  "sourceMetadata": "https://gis-dpmptsp.jakarta.go.id/arcgis/rest/services/Hosted/Transportasi_Umum_Jakarta_v2/FeatureServer/0?f=pjson",
+  "sourceLicense": "Not specified in layer metadata; copyrightText is empty. Public access is not an explicit reuse license.",
+  "coordinateReferenceSystem": "EPSG:4326",
+  "coordinateSource": "geometry.coordinates, requested with outSR=4326; do not use the zero-valued latitude/longitude properties.",
+  "sourceFeatureCount": 110,
+  "candidateCount": 74,
+  "sourceClassCounts": {
+    "STASIUN LRT - JABODEBEK": 10,
+    "STASIUN LRT - RENCANA": 22,
+    "STASIUN MRT - FASE 1": 13,
+    "STASIUN KRL": 45,
+    "STASIUN LRT - FASE 1": 6,
+    "STASIUN MRT - RENCANA": 12,
+    "STASIUN KA BANDARA": 1,
+    "STASIUN UTAMA": 1
+  },
+  "sha256": {
+    "dki-stations-2026-09-26.geojson": "a048d4b74187052e41c6e5cef3715947069a26351cf1fbce8377d74da64edcc8",
+    "coordinate-candidates.csv": "c0858cf8bac6e58b6f750d01adf4b3abb8812866aafe34a835129f96f17a9f3d",
+    "lrt-jabodebek-stations.json": "737eb2aa5c45d391dacb4b73650e7a2e6f32cd11817eecb7859f0916de971734"
+  },
+  "lrtScheduleHtmlSha256": "291e8375e76abe7c5086aa2cf50862579a4dfc70a1ccfa2c2350eb216cab6daa",
+  "liveEndpointChecks": [
+    {
+      "key": "gis-metadata",
+      "url": "https://gis-dpmptsp.jakarta.go.id/arcgis/rest/services/Hosted/Transportasi_Umum_Jakarta_v2/FeatureServer/0?f=pjson",
+      "status": 200,
+      "bytes": 27538
+    },
+    {
+      "key": "gis-stations",
+      "url": "https://gis-dpmptsp.jakarta.go.id/arcgis/rest/services/Hosted/Transportasi_Umum_Jakarta_v2/FeatureServer/0/query?where=kelas+LIKE+%27STASIUN%25%27&outFields=%2A&outSR=4326&f=geojson",
+      "status": 200,
+      "bytes": 44930
+    },
+    {
+      "key": "krl-stations",
+      "url": "https://kci.id/api/krl/stations",
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "key": "mrt-stations",
+      "url": "https://beweb-dev.jakartamrt.co.id/middleware/api/datum?fields%5B%5D=id&fields%5B%5D=slug&fields%5B%5D=name&fields%5B%5D=object&filters%5Bfield%5D%5Bslug%5D=stasiun&locale=id",
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "key": "lrt-jabodebek",
+      "url": "https://lrtjabodebek.kai.id/jadwal-keberangkatan",
+      "status": 200,
+      "bytes": 3819124
+    },
+    {
+      "key": "lrt-cawang",
+      "url": "https://lrtjabodebek.kai.id/stations/cawang",
+      "status": 200,
+      "bytes": 163836
+    },
+    {
+      "key": "lrt-jakarta",
+      "url": "https://www.lrtjakarta.co.id/peta.html",
+      "error": "HTTP Error 403: Forbidden"
+    }
+  ],
+  "otherChecks": {
+    "krl-www": "403",
+    "mrt-legacy": "403",
+    "overpass-api.de GET and POST": "406",
+    "overpass.kumi.systems POST": "504"
+  }
+}

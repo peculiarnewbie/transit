@@ -1,0 +1,3065 @@
+{
+  "license": "ODbL-1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "licenseUrl": "https://www.openstreetmap.org/copyright",
+  "retrievedOn": "2026-09-26",
+  "nodes": [
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 204526024,
+      "lat": -6.4480084,
+      "lon": 106.8026147,
+      "timestamp": "2026-06-27T15:29:14Z",
+      "version": 23,
+      "tags": {
+        "name": "Citayam",
+        "name:th": "จีตายัม",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "B22",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 316744644,
+      "lat": -6.2587964,
+      "lon": 107.0564382,
+      "timestamp": "2026-09-04T15:38:14Z",
+      "version": 13,
+      "tags": {
+        "name": "Tambun",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C23",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 318857039,
+      "lat": -6.1864157,
+      "lon": 106.8510519,
+      "timestamp": "2024-03-19T13:45:00Z",
+      "version": 16,
+      "tags": {
+        "name": "Gang Sentiong",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C03",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 329967062,
+      "lat": -6.2150754,
+      "lon": 106.871941,
+      "timestamp": "2026-09-02T17:19:21Z",
+      "version": 13,
+      "tags": {
+        "local_ref": "1",
+        "name": "Jatinegara",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C15",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 1228345121,
+      "lat": -6.4607829,
+      "lon": 106.824296,
+      "timestamp": "2026-06-27T15:29:14Z",
+      "version": 9,
+      "tags": {
+        "alt_name": "Stasiun Pondok Rajeg",
+        "ele": "121",
+        "name": "Pondok Rajeg",
+        "name:th": "ปนดกราเจ็ก",
+        "network": "KAI Commuter",
+        "network:wikidata": "Q12501611",
+        "operator": "PT Kereta Commuter Indonesia",
+        "operator:wikidata": "Q12501611",
+        "public_transport": "station",
+        "railway": "station",
+        "railway:ref": "PDRG",
+        "train": "yes",
+        "wikidata": "Q19741208",
+        "wikipedia": "id:Stasiun Pondok Rajeg"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 1642327827,
+      "lat": -6.4028409,
+      "lon": 106.8176172,
+      "timestamp": "2026-06-27T15:29:14Z",
+      "version": 5,
+      "tags": {
+        "name": "Depok",
+        "name:th": "เดปก",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "B21",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 2021064080,
+      "lat": -6.2134066,
+      "lon": 106.9006416,
+      "timestamp": "2024-08-26T09:10:29Z",
+      "version": 7,
+      "tags": {
+        "name": "Klender",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C16",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 2368183709,
+      "lat": -6.2094714,
+      "lon": 106.8494362,
+      "timestamp": "2026-09-01T15:27:05Z",
+      "version": 7,
+      "tags": {
+        "name": "Manggarai",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C13",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 2368199320,
+      "lat": -6.2113964,
+      "lon": 106.8508608,
+      "timestamp": "2026-09-01T15:27:05Z",
+      "version": 8,
+      "tags": {
+        "name": "Manggarai",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C13",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 3377672086,
+      "lat": -6.3077088,
+      "lon": 106.8390196,
+      "timestamp": "2026-06-27T15:18:29Z",
+      "version": 7,
+      "tags": {
+        "name": "Tanjung Barat",
+        "name:th": "ตันจุงบารัต",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "B15",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 3447333713,
+      "lat": -6.3390846,
+      "lon": 106.8343445,
+      "timestamp": "2026-06-27T15:22:01Z",
+      "version": 5,
+      "tags": {
+        "name": "Universitas Pancasila",
+        "name:th": "มหาวิทยาลัยปันจาซีลา",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "B17",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 3447333744,
+      "lat": -6.3588043,
+      "lon": 106.831633,
+      "timestamp": "2026-06-27T15:22:56Z",
+      "version": 6,
+      "tags": {
+        "name": "Universitas Indonesia",
+        "name:th": "มหาวิทยาลัยอินโดนีเซีย",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "B18",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 3469731308,
+      "lat": -6.2352392,
+      "lon": 106.9971281,
+      "timestamp": "2026-09-03T17:49:10Z",
+      "version": 10,
+      "tags": {
+        "name": "Bekasi",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C21",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 3724063566,
+      "lat": -6.1372943,
+      "lon": 106.8160713,
+      "timestamp": "2026-06-27T15:33:23Z",
+      "version": 4,
+      "tags": {
+        "name": "Jakarta Kota",
+        "name:th": "จาการ์ตาโกตา",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "TP01",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 3813364256,
+      "lat": -6.3705054,
+      "lon": 106.831632,
+      "timestamp": "2026-06-27T15:25:03Z",
+      "version": 4,
+      "tags": {
+        "name": "Pondok Cina",
+        "name:th": "ปนดกจีนา",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "B19",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 3863039605,
+      "lat": -6.202636,
+      "lon": 106.8243353,
+      "timestamp": "2026-06-27T15:06:07Z",
+      "version": 10,
+      "tags": {
+        "name": "Sudirman",
+        "name:th": "ซูดีร์มัน",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C11a;A02",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 3863047777,
+      "lat": -6.2026049,
+      "lon": 106.8243422,
+      "timestamp": "2026-06-27T15:06:07Z",
+      "version": 9,
+      "tags": {
+        "name": "Sudirman",
+        "name:th": "ซูดีร์มัน",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C11a;A02",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 3863090394,
+      "lat": -6.1594361,
+      "lon": 106.8275032,
+      "timestamp": "2024-08-26T13:49:22Z",
+      "version": 7,
+      "tags": {
+        "name": "Sawah Besar",
+        "name:ja": "サワブサール",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "B04",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 3863495014,
+      "lat": -6.1839042,
+      "lon": 106.8106768,
+      "timestamp": "2025-06-29T18:37:56Z",
+      "version": 7,
+      "tags": {
+        "name": "Tanah Abang",
+        "network": "KAI",
+        "operator": "Kereta Api Indonesia",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "THB",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 3863495024,
+      "lat": -6.186527,
+      "lon": 106.8107942,
+      "timestamp": "2025-06-29T12:06:50Z",
+      "version": 6,
+      "tags": {
+        "name": "Tanah Abang",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "THB",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 3863495300,
+      "lat": -6.2062224,
+      "lon": 106.7980546,
+      "timestamp": "2024-08-29T09:19:53Z",
+      "version": 4,
+      "tags": {
+        "name": "Palmerah",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 3865048772,
+      "lat": -6.217489,
+      "lon": 106.9392621,
+      "timestamp": "2024-03-19T09:23:22Z",
+      "version": 6,
+      "tags": {
+        "name": "Klender Baru",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C18",
+        "source": "HOT_InAWARESurvey_2017",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 3865048818,
+      "lat": -6.2238316,
+      "lon": 106.9788886,
+      "timestamp": "2024-08-26T08:46:55Z",
+      "version": 6,
+      "tags": {
+        "name": "Kranji",
+        "network": "KAI Commuter",
+        "operator": "Kereta Api Indonesia",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C20",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 3866795813,
+      "lat": -6.3299806,
+      "lon": 106.6181652,
+      "timestamp": "2025-05-26T17:01:56Z",
+      "version": 4,
+      "tags": {
+        "name": "Cicayur",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 3869816738,
+      "lat": -6.338796,
+      "lon": 106.4929563,
+      "timestamp": "2025-05-26T15:47:40Z",
+      "version": 3,
+      "tags": {
+        "name": "Daru",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 3869818282,
+      "lat": -6.3370744,
+      "lon": 106.4921372,
+      "timestamp": "2025-05-26T15:47:40Z",
+      "version": 3,
+      "tags": {
+        "name": "Daru",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 3869818667,
+      "lat": -6.3318303,
+      "lon": 106.3949324,
+      "timestamp": "2025-05-26T07:21:09Z",
+      "version": 3,
+      "tags": {
+        "name": "Maja",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 4542730150,
+      "lat": -6.1463115,
+      "lon": 106.8371821,
+      "timestamp": "2024-07-07T02:51:28Z",
+      "version": 7,
+      "tags": {
+        "name": "Rajawali",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C06",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 4919247182,
+      "lat": -6.1727569,
+      "lon": 106.8440952,
+      "timestamp": "2024-03-19T13:45:00Z",
+      "version": 6,
+      "tags": {
+        "name": "Pasar Senen",
+        "network": "KAI Commuter",
+        "operator": "Kereta Api Indonesia",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C04",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 4919287671,
+      "lat": -6.1444256,
+      "lon": 106.8366149,
+      "timestamp": "2024-08-26T11:42:37Z",
+      "version": 5,
+      "tags": {
+        "name": "Rajawali",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C06",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 4919856117,
+      "lat": -6.1544368,
+      "lon": 106.8013553,
+      "timestamp": "2024-08-29T10:17:56Z",
+      "version": 7,
+      "tags": {
+        "name": "Duri",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C09",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 5310717729,
+      "lat": -6.2763321,
+      "lon": 106.7452082,
+      "timestamp": "2025-05-27T12:23:56Z",
+      "version": 5,
+      "tags": {
+        "name": "Pondok Ranji",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "R04",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 5459506704,
+      "lat": -6.3155065,
+      "lon": 106.6750473,
+      "timestamp": "2025-05-27T09:06:51Z",
+      "version": 3,
+      "tags": {
+        "local_ref": "1",
+        "name": "Rawa Buntu",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "R07",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 5459506705,
+      "lat": -6.3145503,
+      "lon": 106.6767836,
+      "timestamp": "2025-05-27T09:06:51Z",
+      "version": 3,
+      "tags": {
+        "local_ref": "2",
+        "name": "Rawa Buntu",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "R07",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 5579655825,
+      "lat": -6.1319879,
+      "lon": 106.8272872,
+      "timestamp": "2024-03-19T13:45:00Z",
+      "version": 6,
+      "tags": {
+        "name": "Kampung Bandan",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C07",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 5851242578,
+      "lat": -6.1581842,
+      "lon": 106.7545627,
+      "timestamp": "2024-02-14T16:33:06Z",
+      "version": 3,
+      "tags": {
+        "name": "Taman Kota",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "T04",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 5851244021,
+      "lat": -6.1724069,
+      "lon": 106.6639437,
+      "timestamp": "2024-02-14T16:33:06Z",
+      "version": 5,
+      "tags": {
+        "name": "Batu Ceper",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "T09",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 5851244028,
+      "lat": -6.1697901,
+      "lon": 106.6802736,
+      "timestamp": "2024-02-14T16:33:06Z",
+      "version": 4,
+      "tags": {
+        "name": "Poris",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "T08",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 5929740979,
+      "lat": -6.127855,
+      "lon": 106.846456,
+      "timestamp": "2024-02-11T23:47:08Z",
+      "version": 4,
+      "tags": {
+        "name": "Ancol",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "TP03",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 5998660780,
+      "lat": -6.1825903,
+      "lon": 106.8106528,
+      "timestamp": "2025-06-29T18:37:56Z",
+      "version": 8,
+      "tags": {
+        "name": "Tanah Abang",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C10",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 7071978905,
+      "lat": -6.2153263,
+      "lon": 106.9214031,
+      "timestamp": "2024-08-26T09:10:29Z",
+      "version": 5,
+      "tags": {
+        "name": "Buaran",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C17",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 7116275930,
+      "lat": -6.2147454,
+      "lon": 106.8695263,
+      "timestamp": "2024-09-05T21:37:24Z",
+      "version": 8,
+      "tags": {
+        "local_ref": "7",
+        "name": "Jatinegara",
+        "network": "KAI",
+        "operator": "Kereta Api Indonesia",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "JNG",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 7249140955,
+      "lat": -6.3249543,
+      "lon": 106.6405909,
+      "timestamp": "2025-05-26T17:01:56Z",
+      "version": 4,
+      "tags": {
+        "name": "Cisauk",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "R09",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 7563303020,
+      "lat": -6.1845591,
+      "lon": 106.8324223,
+      "timestamp": "2026-04-26T03:49:16Z",
+      "version": 4,
+      "tags": {
+        "name": "Gondangdia",
+        "name:ja": "ゴンダンディア",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "B07",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 7620049371,
+      "lat": -6.215015,
+      "lon": 106.8692758,
+      "timestamp": "2026-09-02T17:19:21Z",
+      "version": 7,
+      "tags": {
+        "local_ref": "2",
+        "name": "Jatinegara",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C15",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 7620049375,
+      "lat": -6.2147965,
+      "lon": 106.8719991,
+      "timestamp": "2026-09-02T17:19:21Z",
+      "version": 8,
+      "tags": {
+        "local_ref": "6",
+        "name": "Jatinegara",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C15",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 7764938190,
+      "lat": -6.2775918,
+      "lon": 106.7435652,
+      "timestamp": "2025-05-27T12:23:56Z",
+      "version": 5,
+      "tags": {
+        "name": "Pondok Ranji",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "R04",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 8213948759,
+      "lat": -6.2534094,
+      "lon": 106.8559751,
+      "timestamp": "2024-08-26T15:33:21Z",
+      "version": 5,
+      "tags": {
+        "name": "Duren Kalibata",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "B12",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 8431213256,
+      "lat": -6.2132396,
+      "lon": 106.8986471,
+      "timestamp": "2024-08-26T09:10:29Z",
+      "version": 5,
+      "tags": {
+        "name": "Klender",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C16",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 8433553111,
+      "lat": -6.2157285,
+      "lon": 106.9236358,
+      "timestamp": "2024-10-11T06:07:44Z",
+      "version": 5,
+      "tags": {
+        "name": "Buaran",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C17",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 8433579817,
+      "lat": -6.2178838,
+      "lon": 106.9417608,
+      "timestamp": "2024-11-05T03:54:37Z",
+      "version": 4,
+      "tags": {
+        "name": "Klender Baru",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C18",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 8433579851,
+      "lat": -6.2251357,
+      "lon": 106.9807465,
+      "timestamp": "2024-08-26T08:46:55Z",
+      "version": 5,
+      "tags": {
+        "name": "Kranji",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C20",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 8433579909,
+      "lat": -6.2472592,
+      "lon": 107.0192177,
+      "timestamp": "2026-09-04T13:42:46Z",
+      "version": 6,
+      "tags": {
+        "name": "Bekasi Timur",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C22",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 9207879490,
+      "lat": -6.5942921,
+      "lon": 106.7907907,
+      "timestamp": "2026-06-27T15:31:58Z",
+      "version": 3,
+      "tags": {
+        "name": "Bogor",
+        "name:th": "โบโกร์",
+        "network": "KAI Commuter",
+        "operator": "PT Kereta Api Indonesia",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "B26",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 9216905717,
+      "lat": -6.3530751,
+      "lon": 106.2531322,
+      "timestamp": "2026-06-22T23:15:29Z",
+      "version": 5,
+      "tags": {
+        "name": "Rangkasbitung",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 9654944261,
+      "lat": -6.3275269,
+      "lon": 106.4620439,
+      "timestamp": "2025-05-26T15:47:40Z",
+      "version": 4,
+      "tags": {
+        "name": "Tenjo",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 9654944262,
+      "lat": -6.3268782,
+      "lon": 106.4607973,
+      "timestamp": "2025-05-26T15:47:40Z",
+      "version": 4,
+      "tags": {
+        "name": "Tenjo",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 9939917857,
+      "lat": -6.2121326,
+      "lon": 106.8608794,
+      "timestamp": "2026-09-02T17:19:21Z",
+      "version": 5,
+      "tags": {
+        "name": "Matraman",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C14",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 9939917858,
+      "lat": -6.212894,
+      "lon": 106.8589052,
+      "timestamp": "2026-09-01T15:27:05Z",
+      "version": 5,
+      "tags": {
+        "name": "Matraman",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10067186905,
+      "lat": -6.5298871,
+      "lon": 106.8007697,
+      "timestamp": "2026-06-27T15:31:58Z",
+      "version": 3,
+      "tags": {
+        "name": "Cilebut",
+        "name:th": "จีเลอบุต",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "B24",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10067186907,
+      "lat": -6.4919607,
+      "lon": 106.795098,
+      "timestamp": "2026-06-27T15:31:58Z",
+      "version": 3,
+      "tags": {
+        "name": "Bojonggede",
+        "name:th": "โบจงเกอเด",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "B23",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10067186915,
+      "lat": -6.3903704,
+      "lon": 106.8220638,
+      "timestamp": "2026-06-27T15:25:03Z",
+      "version": 3,
+      "tags": {
+        "name": "Depok Baru",
+        "name:th": "เดปกบารู",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "B20",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10067200221,
+      "lat": -6.3292054,
+      "lon": 106.8341645,
+      "timestamp": "2026-06-27T15:20:01Z",
+      "version": 3,
+      "tags": {
+        "name": "Lenteng Agung",
+        "name:th": "เล็นเต็งอากุง",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "B16",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10067200223,
+      "lat": -6.2814981,
+      "lon": 106.845189,
+      "timestamp": "2026-06-27T15:17:34Z",
+      "version": 5,
+      "tags": {
+        "name": "Pasar Minggu",
+        "name:th": "ปาซาร์มิงกู",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "B14",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10067200225,
+      "lat": -6.262404,
+      "lon": 106.8519772,
+      "timestamp": "2026-06-27T15:14:28Z",
+      "version": 3,
+      "tags": {
+        "name": "Pasar Minggu Baru",
+        "name:th": "ปาซาร์มิงกูบารู",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10067200226,
+      "lat": -6.2409702,
+      "lon": 106.8586715,
+      "timestamp": "2024-08-26T15:33:21Z",
+      "version": 3,
+      "tags": {
+        "name": "Cawang",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "B11",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10067200228,
+      "lat": -6.2259283,
+      "lon": 106.8584314,
+      "timestamp": "2026-09-01T20:01:55Z",
+      "version": 5,
+      "tags": {
+        "name": "Tebet",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "B10",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804213,
+      "lat": -6.2013528,
+      "lon": 106.8186815,
+      "timestamp": "2025-09-14T08:52:45Z",
+      "version": 7,
+      "tags": {
+        "name": "BNI City",
+        "network": "KAI Bandara",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "A02a;C11",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804214,
+      "lat": -6.2018331,
+      "lon": 106.8207409,
+      "timestamp": "2025-09-14T08:52:45Z",
+      "version": 7,
+      "tags": {
+        "name": "BNI City",
+        "network": "KAI Bandara",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "A02a;C11",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804276,
+      "lat": -6.1848067,
+      "lon": 106.8108592,
+      "timestamp": "2025-06-29T18:37:56Z",
+      "version": 8,
+      "tags": {
+        "name": "Tanah Abang",
+        "network": "KAI",
+        "operator": "Kereta Api Indonesia",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C10",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804279,
+      "lat": -6.1458393,
+      "lon": 106.8007363,
+      "timestamp": "2024-03-19T13:45:00Z",
+      "version": 4,
+      "tags": {
+        "name": "Angke",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C08",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804280,
+      "lat": -6.1327011,
+      "lon": 106.8289307,
+      "timestamp": "2024-03-19T13:45:00Z",
+      "version": 4,
+      "tags": {
+        "name": "Kampung Bandan",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C07",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804287,
+      "lat": -6.1607633,
+      "lon": 106.8412461,
+      "timestamp": "2026-06-27T15:06:07Z",
+      "version": 5,
+      "tags": {
+        "name": "Kemayoran",
+        "name:th": "เกอมาโยรัน",
+        "network": "KAI Commuter",
+        "operator": "KAI",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C05",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804288,
+      "lat": -6.1625539,
+      "lon": 106.8417414,
+      "timestamp": "2026-06-27T15:06:07Z",
+      "version": 5,
+      "tags": {
+        "name": "Kemayoran",
+        "name:th": "เกอมาโยรัน",
+        "network": "KAI Commuter",
+        "operator": "KAI",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C05",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804289,
+      "lat": -6.1852414,
+      "lon": 106.8501981,
+      "timestamp": "2024-08-26T10:07:57Z",
+      "version": 4,
+      "tags": {
+        "name": "Gang Sentiong",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C03",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804308,
+      "lat": -6.192261,
+      "lon": 106.8554903,
+      "timestamp": "2024-08-26T09:52:22Z",
+      "version": 5,
+      "tags": {
+        "name": "Kramat",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C02",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804309,
+      "lat": -6.194051,
+      "lon": 106.8567943,
+      "timestamp": "2024-08-26T09:52:22Z",
+      "version": 3,
+      "tags": {
+        "name": "Kramat",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C02",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804311,
+      "lat": -6.2085627,
+      "lon": 106.8622121,
+      "timestamp": "2024-08-26T09:52:22Z",
+      "version": 4,
+      "tags": {
+        "name": "Pondok Jati",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C01",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804313,
+      "lat": -6.2105049,
+      "lon": 106.862761,
+      "timestamp": "2026-09-03T15:29:15Z",
+      "version": 5,
+      "tags": {
+        "name": "Pondok Jati",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C01",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804317,
+      "lat": -6.2463154,
+      "lon": 107.0169761,
+      "timestamp": "2026-09-04T13:42:46Z",
+      "version": 5,
+      "tags": {
+        "name": "Bekasi Timur",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C22",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804321,
+      "lat": -6.2190888,
+      "lon": 106.9520607,
+      "timestamp": "2024-08-26T08:46:55Z",
+      "version": 4,
+      "tags": {
+        "name": "Cakung",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C19",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804322,
+      "lat": -6.2193777,
+      "lon": 106.9542687,
+      "timestamp": "2024-08-26T08:46:55Z",
+      "version": 3,
+      "tags": {
+        "name": "Cakung",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C19",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804523,
+      "lat": -6.2581289,
+      "lon": 107.0543826,
+      "timestamp": "2026-09-04T15:38:14Z",
+      "version": 5,
+      "tags": {
+        "name": "Tambun",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C23",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804532,
+      "lat": -6.2573045,
+      "lon": 107.1123971,
+      "timestamp": "2026-09-04T17:50:28Z",
+      "version": 7,
+      "tags": {
+        "name": "Metland Telagamurni",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C25",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804533,
+      "lat": -6.2576096,
+      "lon": 107.1102351,
+      "timestamp": "2025-03-16T09:34:22Z",
+      "version": 5,
+      "tags": {
+        "name": "Metland Telagamurni",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C25",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804534,
+      "lat": -6.2555849,
+      "lon": 107.1457478,
+      "timestamp": "2025-01-27T02:51:49Z",
+      "version": 8,
+      "tags": {
+        "name": "Cikarang",
+        "name:ja": "チカラン",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C26",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804537,
+      "lat": -6.2082024,
+      "lon": 106.7971063,
+      "timestamp": "2025-06-11T03:11:23Z",
+      "version": 4,
+      "tags": {
+        "name": "Palmerah",
+        "name:zh-Hant": "紅牌",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804538,
+      "lat": -6.2359947,
+      "lon": 106.7829591,
+      "timestamp": "2024-08-29T09:19:53Z",
+      "version": 3,
+      "tags": {
+        "name": "Kebayoran",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804539,
+      "lat": -6.2378425,
+      "lon": 106.7822802,
+      "timestamp": "2024-08-29T09:19:53Z",
+      "version": 3,
+      "tags": {
+        "name": "Kebayoran",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804542,
+      "lat": -6.2897484,
+      "lon": 106.7274854,
+      "timestamp": "2025-05-27T09:06:51Z",
+      "version": 2,
+      "tags": {
+        "name": "Jurangmangu",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "R05",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804543,
+      "lat": -6.2885283,
+      "lon": 106.7292619,
+      "timestamp": "2025-05-27T09:06:51Z",
+      "version": 2,
+      "tags": {
+        "name": "Jurangmangu",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "R05",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804544,
+      "lat": -6.2972742,
+      "lon": 106.7118672,
+      "timestamp": "2025-05-27T09:06:51Z",
+      "version": 2,
+      "tags": {
+        "name": "Sudimara",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "R06",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804545,
+      "lat": -6.2962511,
+      "lon": 106.7137361,
+      "timestamp": "2025-05-27T09:06:51Z",
+      "version": 2,
+      "tags": {
+        "name": "Sudimara",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "R06",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804547,
+      "lat": -6.32018,
+      "lon": 106.6666299,
+      "timestamp": "2025-05-27T09:06:51Z",
+      "version": 3,
+      "tags": {
+        "name": "Serpong",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "R08",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804548,
+      "lat": -6.3201457,
+      "lon": 106.6647456,
+      "timestamp": "2025-05-27T09:06:51Z",
+      "version": 3,
+      "tags": {
+        "name": "Serpong",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "R08",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804549,
+      "lat": -6.3240322,
+      "lon": 106.6424646,
+      "timestamp": "2025-05-26T17:01:56Z",
+      "version": 4,
+      "tags": {
+        "name": "Cisauk",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "R09",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804550,
+      "lat": -6.329233,
+      "lon": 106.6201894,
+      "timestamp": "2025-05-26T17:01:56Z",
+      "version": 2,
+      "tags": {
+        "name": "Cicayur",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804551,
+      "lat": -6.3442507,
+      "lon": 106.568689,
+      "timestamp": "2025-05-26T15:47:40Z",
+      "version": 2,
+      "tags": {
+        "name": "Parungpanjang",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804552,
+      "lat": -6.3443931,
+      "lon": 106.5702988,
+      "timestamp": "2025-05-26T15:47:40Z",
+      "version": 2,
+      "tags": {
+        "name": "Parungpanjang",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804553,
+      "lat": -6.3548449,
+      "lon": 106.5105045,
+      "timestamp": "2025-05-26T15:47:40Z",
+      "version": 2,
+      "tags": {
+        "name": "Cilejit",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804554,
+      "lat": -6.3536625,
+      "lon": 106.5087629,
+      "timestamp": "2025-05-26T15:47:40Z",
+      "version": 2,
+      "tags": {
+        "name": "Cilejit",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804555,
+      "lat": -6.3284495,
+      "lon": 106.4350892,
+      "timestamp": "2024-02-28T11:54:39Z",
+      "version": 2,
+      "tags": {
+        "name": "Tigaraksa",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804556,
+      "lat": -6.3292162,
+      "lon": 106.4330918,
+      "timestamp": "2025-05-26T15:47:40Z",
+      "version": 3,
+      "tags": {
+        "name": "Tigaraksa",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804557,
+      "lat": -6.3356502,
+      "lon": 106.4125404,
+      "timestamp": "2025-05-26T07:21:09Z",
+      "version": 2,
+      "tags": {
+        "name": "Cikoya",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804559,
+      "lat": -6.3326947,
+      "lon": 106.3969176,
+      "timestamp": "2025-05-26T07:21:09Z",
+      "version": 2,
+      "tags": {
+        "name": "Maja",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804560,
+      "lat": -6.3350982,
+      "lon": 106.331842,
+      "timestamp": "2025-05-26T07:21:09Z",
+      "version": 2,
+      "tags": {
+        "name": "Citeras",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312804561,
+      "lat": -6.3348861,
+      "lon": 106.3339336,
+      "timestamp": "2025-05-26T07:21:09Z",
+      "version": 2,
+      "tags": {
+        "name": "Citeras",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312951248,
+      "lat": -6.1565236,
+      "lon": 106.8012402,
+      "timestamp": "2024-08-29T10:17:56Z",
+      "version": 4,
+      "tags": {
+        "name": "Duri",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "T01",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10312951267,
+      "lat": -6.1435409,
+      "lon": 106.8006901,
+      "timestamp": "2024-08-29T15:12:25Z",
+      "version": 4,
+      "tags": {
+        "name": "Angke",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C08",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10313753457,
+      "lat": -6.209264,
+      "lon": 106.8489045,
+      "timestamp": "2026-09-01T20:01:55Z",
+      "version": 3,
+      "tags": {
+        "name": "Manggarai",
+        "network": "KAI Commuter",
+        "operator": "Kereta Api Indonesia",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "B09",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10313773732,
+      "lat": -6.1566058,
+      "lon": 106.801416,
+      "timestamp": "2024-08-29T10:17:56Z",
+      "version": 4,
+      "tags": {
+        "name": "Duri",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C09",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 10314092545,
+      "lat": -6.2369502,
+      "lon": 106.9997824,
+      "timestamp": "2026-09-03T17:49:10Z",
+      "version": 7,
+      "tags": {
+        "name": "Bekasi",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C21",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 11280915275,
+      "lat": -6.1488189,
+      "lon": 106.8268464,
+      "timestamp": "2023-12-26T16:00:57Z",
+      "version": 2,
+      "tags": {
+        "name": "Mangga Besar",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "B03",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 11435363610,
+      "lat": -6.2555519,
+      "lon": 107.1457636,
+      "timestamp": "2024-08-25T19:11:38Z",
+      "version": 3,
+      "tags": {
+        "name": "Cikarang",
+        "name:ja": "チカラン",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C26",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 11455798862,
+      "lat": -6.1373978,
+      "lon": 106.8161055,
+      "timestamp": "2026-06-27T15:33:23Z",
+      "version": 3,
+      "tags": {
+        "name": "Jakarta Kota",
+        "name:th": "จาการ์ตาโกตา",
+        "network": "KAI Commuter",
+        "operator": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "B01",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 11455798863,
+      "lat": -6.1407275,
+      "lon": 106.8228148,
+      "timestamp": "2024-08-26T11:42:37Z",
+      "version": 2,
+      "tags": {
+        "name": "Jayakarta",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "B02",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 11455860169,
+      "lat": -6.1651514,
+      "lon": 106.8301552,
+      "timestamp": "2024-01-31T09:35:31Z",
+      "version": 2,
+      "tags": {
+        "name": "Juanda",
+        "name:ja": "ジュアンダ",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "B05",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 11455860177,
+      "lat": -6.1974189,
+      "lon": 106.8404322,
+      "timestamp": "2024-08-26T15:33:21Z",
+      "version": 2,
+      "tags": {
+        "name": "Cikini",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "B08",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 11612184556,
+      "lat": -6.4641866,
+      "lon": 106.8520415,
+      "timestamp": "2026-06-27T15:29:14Z",
+      "version": 2,
+      "tags": {
+        "name": "Cibinong",
+        "name:th": "จีบีนง",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "b02",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 11612184559,
+      "lat": -6.4668163,
+      "lon": 106.9055193,
+      "timestamp": "2026-06-27T15:29:14Z",
+      "version": 2,
+      "tags": {
+        "name": "Nambo",
+        "name:th": "นัมโบ",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "b04",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 11612191151,
+      "lat": -6.1328911,
+      "lon": 106.8287448,
+      "timestamp": "2024-02-11T23:47:08Z",
+      "version": 1,
+      "tags": {
+        "name": "Kampung Bandan",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "TP02",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 11612191162,
+      "lat": -6.1106006,
+      "lon": 106.8814496,
+      "timestamp": "2026-06-27T15:37:16Z",
+      "version": 2,
+      "tags": {
+        "name": "Tanjung Priuk",
+        "name:th": "ตันจุงปรียก",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "TP05",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 11612644502,
+      "lat": -6.1619976,
+      "lon": 106.7872681,
+      "timestamp": "2025-02-19T12:58:24Z",
+      "version": 2,
+      "tags": {
+        "name": "Grogol",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "T02",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 11612644512,
+      "lat": -6.1611889,
+      "lon": 106.7715864,
+      "timestamp": "2024-02-12T05:28:15Z",
+      "version": 1,
+      "tags": {
+        "name": "Pesing",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "T03",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 11623547243,
+      "lat": -6.1605372,
+      "lon": 106.7350302,
+      "timestamp": "2024-02-14T16:33:06Z",
+      "version": 1,
+      "tags": {
+        "name": "Bojong Indah",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "T05",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 11623547249,
+      "lat": -6.1627563,
+      "lon": 106.7227805,
+      "timestamp": "2025-04-29T13:10:34Z",
+      "version": 3,
+      "tags": {
+        "local_ref": "2",
+        "name": "Rawa Buaya",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "T06/A04",
+        "side": "right",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 11623566196,
+      "lat": -6.1661506,
+      "lon": 106.7025108,
+      "timestamp": "2024-02-14T16:33:06Z",
+      "version": 1,
+      "tags": {
+        "name": "Kalideres",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "T07",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 11623566247,
+      "lat": -6.1752995,
+      "lon": 106.645729,
+      "timestamp": "2024-02-14T16:33:06Z",
+      "version": 1,
+      "tags": {
+        "name": "Tanah Tinggi",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "T10",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 11623566250,
+      "lat": -6.1768139,
+      "lon": 106.6307174,
+      "timestamp": "2024-02-14T16:33:06Z",
+      "version": 1,
+      "tags": {
+        "name": "Tangerang",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "T11",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 11741981518,
+      "lat": -6.261559,
+      "lon": 107.0856538,
+      "timestamp": "2026-09-04T19:10:09Z",
+      "version": 2,
+      "tags": {
+        "name": "Cibitung",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C24",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 11741981519,
+      "lat": -6.2618631,
+      "lon": 107.083237,
+      "timestamp": "2026-09-04T19:10:09Z",
+      "version": 2,
+      "tags": {
+        "name": "Cibitung",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "C24",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 12066633420,
+      "lat": -6.35271,
+      "lon": 106.2506735,
+      "timestamp": "2026-06-22T23:15:29Z",
+      "version": 3,
+      "tags": {
+        "name": "Rangkasbitung",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 13507290039,
+      "lat": -6.3347636,
+      "lon": 106.6077383,
+      "timestamp": "2026-01-28T18:33:29Z",
+      "version": 1,
+      "tags": {
+        "name": "Jatake",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "R11",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "krl",
+      "type": "node",
+      "id": 13507290040,
+      "lat": -6.3351923,
+      "lon": 106.6055569,
+      "timestamp": "2026-01-28T18:33:29Z",
+      "version": 1,
+      "tags": {
+        "name": "Jatake",
+        "network": "KAI Commuter",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "R11",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "lrt-jabodebek",
+      "type": "node",
+      "id": 4909917394,
+      "lat": -6.2529685,
+      "lon": 106.9904133,
+      "timestamp": "2026-09-15T08:46:44Z",
+      "version": 6,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Bekasi Barat",
+        "public_transport": "stop_position",
+        "railway": "stop"
+      }
+    },
+    {
+      "system": "lrt-jabodebek",
+      "type": "node",
+      "id": 9124369263,
+      "lat": -6.2093428,
+      "lon": 106.830218,
+      "timestamp": "2026-06-18T19:02:09Z",
+      "version": 3,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Setiabudi",
+        "public_transport": "stop_position",
+        "railway": "stop"
+      }
+    },
+    {
+      "system": "lrt-jabodebek",
+      "type": "node",
+      "id": 9124369397,
+      "lat": -6.2434643,
+      "lon": 106.8639697,
+      "timestamp": "2025-04-23T02:21:47Z",
+      "version": 4,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Ciliwung",
+        "public_transport": "stop_position",
+        "railway": "stop"
+      }
+    },
+    {
+      "system": "lrt-jabodebek",
+      "type": "node",
+      "id": 11040189468,
+      "lat": -6.3738957,
+      "lon": 106.8956519,
+      "timestamp": "2025-06-04T15:08:55Z",
+      "version": 2,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Harjamukti",
+        "public_transport": "stop_position",
+        "railway": "stop"
+      }
+    },
+    {
+      "system": "lrt-jabodebek",
+      "type": "node",
+      "id": 11040189470,
+      "lat": -6.3237685,
+      "lon": 106.8866163,
+      "timestamp": "2026-02-16T19:13:14Z",
+      "version": 4,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Ciracas",
+        "public_transport": "stop_position",
+        "railway": "stop"
+      }
+    },
+    {
+      "system": "lrt-jabodebek",
+      "type": "node",
+      "id": 11040189486,
+      "lat": -6.3095525,
+      "lon": 106.8843581,
+      "timestamp": "2025-02-11T07:47:52Z",
+      "version": 3,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Kampung Rambutan",
+        "public_transport": "stop_position",
+        "railway": "stop"
+      }
+    },
+    {
+      "system": "lrt-jabodebek",
+      "type": "node",
+      "id": 11040189488,
+      "lat": -6.2929106,
+      "lon": 106.8805429,
+      "timestamp": "2026-02-16T19:13:14Z",
+      "version": 3,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Taman Mini",
+        "public_transport": "stop_position",
+        "railway": "stop"
+      }
+    },
+    {
+      "system": "lrt-jabodebek",
+      "type": "node",
+      "id": 11040189489,
+      "lat": -6.2641263,
+      "lon": 107.0216652,
+      "timestamp": "2023-11-14T08:07:56Z",
+      "version": 2,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Jatimulya",
+        "public_transport": "stop_position",
+        "railway": "stop"
+      }
+    },
+    {
+      "system": "lrt-jabodebek",
+      "type": "node",
+      "id": 11040189491,
+      "lat": -6.2546804,
+      "lon": 106.9631801,
+      "timestamp": "2026-02-08T12:38:00Z",
+      "version": 3,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Cikunir 2",
+        "public_transport": "stop_position",
+        "railway": "stop"
+      }
+    },
+    {
+      "system": "lrt-jabodebek",
+      "type": "node",
+      "id": 11040189493,
+      "lat": -6.2566172,
+      "lon": 106.9518542,
+      "timestamp": "2025-01-07T03:41:33Z",
+      "version": 4,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Cikunir 1",
+        "public_transport": "stop_position",
+        "railway": "stop"
+      }
+    },
+    {
+      "system": "lrt-jabodebek",
+      "type": "node",
+      "id": 11040189495,
+      "lat": -6.2577426,
+      "lon": 106.9279154,
+      "timestamp": "2026-02-08T12:38:00Z",
+      "version": 5,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Jatibening Baru",
+        "public_transport": "stop_position",
+        "railway": "stop"
+      }
+    },
+    {
+      "system": "lrt-jabodebek",
+      "type": "node",
+      "id": 11040189497,
+      "lat": -6.2458773,
+      "lon": 106.8872969,
+      "timestamp": "2025-02-07T06:29:13Z",
+      "version": 3,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Halim",
+        "public_transport": "stop_position",
+        "railway": "stop"
+      }
+    },
+    {
+      "system": "lrt-jabodebek",
+      "type": "node",
+      "id": 11040189499,
+      "lat": -6.2048511,
+      "lon": 106.8255247,
+      "timestamp": "2026-06-27T15:06:07Z",
+      "version": 5,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Dukuh Atas Bank Syariah Indonesia",
+        "name:th": "ดูกุฮ์อาตัซ",
+        "old_name": "Dukuh Atas",
+        "public_transport": "stop_position",
+        "railway": "stop"
+      }
+    },
+    {
+      "system": "lrt-jabodebek",
+      "type": "node",
+      "id": 11040189501,
+      "lat": -6.2216446,
+      "lon": 106.83222,
+      "timestamp": "2023-07-11T18:10:35Z",
+      "version": 1,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Rasuna Said",
+        "public_transport": "stop_position",
+        "railway": "stop"
+      }
+    },
+    {
+      "system": "lrt-jabodebek",
+      "type": "node",
+      "id": 11040189504,
+      "lat": -6.2287874,
+      "lon": 106.8331817,
+      "timestamp": "2024-02-13T21:59:22Z",
+      "version": 2,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Kuningan",
+        "public_transport": "stop_position",
+        "railway": "stop"
+      }
+    },
+    {
+      "system": "lrt-jabodebek",
+      "type": "node",
+      "id": 11040204405,
+      "lat": -6.242158,
+      "lon": 106.8385133,
+      "timestamp": "2026-08-30T19:25:25Z",
+      "version": 6,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Pancoran",
+        "public_transport": "stop_position",
+        "railway": "stop"
+      }
+    },
+    {
+      "system": "lrt-jabodebek",
+      "type": "node",
+      "id": 11040204408,
+      "lat": -6.2434874,
+      "lon": 106.857072,
+      "timestamp": "2026-08-30T19:25:25Z",
+      "version": 4,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Cikoko",
+        "public_transport": "stop_position",
+        "railway": "stop"
+      }
+    },
+    {
+      "system": "lrt-jabodebek",
+      "type": "node",
+      "id": 11040204410,
+      "lat": -6.245926,
+      "lon": 106.8712235,
+      "timestamp": "2025-03-04T04:36:06Z",
+      "version": 2,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Cawang",
+        "public_transport": "stop_position",
+        "railway": "stop"
+      }
+    },
+    {
+      "system": "lrt-jakarta",
+      "type": "node",
+      "id": 6196137576,
+      "lat": -6.1923177,
+      "lon": 106.891173,
+      "timestamp": "2026-08-05T04:22:57Z",
+      "version": 6,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Velodrome",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "lrt-jakarta",
+      "type": "node",
+      "id": 6196137578,
+      "lat": -6.1837401,
+      "lon": 106.8913085,
+      "timestamp": "2026-08-05T04:22:57Z",
+      "version": 5,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Equestrian",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "lrt-jakarta",
+      "type": "node",
+      "id": 6196137581,
+      "lat": -6.1773887,
+      "lon": 106.8933292,
+      "timestamp": "2026-08-05T04:22:57Z",
+      "version": 4,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Pulomas",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "lrt-jakarta",
+      "type": "node",
+      "id": 6196137582,
+      "lat": -6.1596233,
+      "lon": 106.9058583,
+      "timestamp": "2026-08-05T04:22:57Z",
+      "version": 5,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Boulevard Utara Summarecon Mall",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "S-02",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "lrt-jakarta",
+      "type": "node",
+      "id": 6196137584,
+      "lat": -6.1694141,
+      "lon": 106.8997119,
+      "timestamp": "2026-08-05T04:22:57Z",
+      "version": 5,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Boulevard Selatan",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "lrt-jakarta",
+      "type": "node",
+      "id": 11630425911,
+      "lat": -6.15743,
+      "lon": 106.9142841,
+      "timestamp": "2026-09-15T09:14:38Z",
+      "version": 5,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Kelapa Gading",
+        "old_name": "Pegangsaan Dua",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "lrt-jakarta",
+      "type": "node",
+      "id": 14073320424,
+      "lat": -6.1930793,
+      "lon": 106.882179,
+      "timestamp": "2026-09-10T11:22:32Z",
+      "version": 3,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Rawamangun",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "S07",
+        "train": "yes"
+      }
+    },
+    {
+      "system": "lrt-jakarta",
+      "type": "node",
+      "id": 14074121187,
+      "lat": -6.1919948,
+      "lon": 106.8707091,
+      "timestamp": "2026-09-10T11:22:32Z",
+      "version": 2,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Pramuka",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "S08"
+      }
+    },
+    {
+      "system": "lrt-jakarta",
+      "type": "node",
+      "id": 14074121194,
+      "lat": -6.1951413,
+      "lon": 106.8598505,
+      "timestamp": "2026-09-16T12:37:14Z",
+      "version": 4,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Matraman",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "S09"
+      }
+    },
+    {
+      "system": "lrt-jakarta",
+      "type": "node",
+      "id": 14122057557,
+      "lat": -6.208564,
+      "lon": 106.8454986,
+      "timestamp": "2026-09-10T11:22:32Z",
+      "version": 2,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Manggarai",
+        "network": "LRT Jakarta",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "S11"
+      }
+    },
+    {
+      "system": "lrt-jakarta",
+      "type": "node",
+      "id": 14169508507,
+      "lat": -6.2022315,
+      "lon": 106.8500067,
+      "timestamp": "2026-09-10T11:22:32Z",
+      "version": 1,
+      "tags": {
+        "light_rail": "yes",
+        "name": "Proklamasi",
+        "network": "LRT Jakarta",
+        "operator": "LRT Jakarta",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "S10"
+      }
+    },
+    {
+      "system": "mrt",
+      "type": "node",
+      "id": 5015723484,
+      "lat": -6.2783724,
+      "lon": 106.7973416,
+      "timestamp": "2026-06-27T15:06:07Z",
+      "version": 9,
+      "tags": {
+        "name": "Cipete Raya TUKU",
+        "name:th": "จีเปเต",
+        "network": "MRT Jakarta",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "subway": "yes"
+      }
+    },
+    {
+      "system": "mrt",
+      "type": "node",
+      "id": 5850566188,
+      "lat": -6.2008018,
+      "lon": 106.8228278,
+      "timestamp": "2026-06-27T15:06:07Z",
+      "version": 9,
+      "tags": {
+        "alt_name": "Stasiun Dukuh Atas",
+        "name": "Dukuh Atas BNI",
+        "name:th": "ดูกุฮ์อาตัซ",
+        "network": "MRT Jakarta",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "2",
+        "subway": "yes"
+      }
+    },
+    {
+      "system": "mrt",
+      "type": "node",
+      "id": 6124539277,
+      "lat": -6.209095,
+      "lon": 106.8217621,
+      "timestamp": "2026-06-27T15:06:07Z",
+      "version": 8,
+      "tags": {
+        "name": "Setiabudi Astra",
+        "name:th": "เซอตียาบูดี",
+        "network": "MRT Jakarta",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "2",
+        "subway": "yes"
+      }
+    },
+    {
+      "system": "mrt",
+      "type": "node",
+      "id": 6195583567,
+      "lat": -6.1918487,
+      "lon": 106.8230619,
+      "timestamp": "2026-06-27T15:06:07Z",
+      "version": 10,
+      "tags": {
+        "name": "Bundaran HI Bank Jakarta",
+        "name:th": "บันดารัน",
+        "network": "MRT Jakarta",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "2",
+        "subway": "yes"
+      }
+    },
+    {
+      "system": "mrt",
+      "type": "node",
+      "id": 6195583569,
+      "lat": -6.2150625,
+      "lon": 106.817995,
+      "timestamp": "2026-06-27T15:06:07Z",
+      "version": 6,
+      "tags": {
+        "name": "Bendungan Hilir",
+        "name:th": "เบินดูงันฮีลีร์",
+        "network": "MRT Jakarta",
+        "note": "tidak perlu menambahkan naming rights",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "2",
+        "subway": "yes"
+      }
+    },
+    {
+      "system": "mrt",
+      "type": "node",
+      "id": 6195583570,
+      "lat": -6.2224417,
+      "lon": 106.8086648,
+      "timestamp": "2026-06-27T15:06:07Z",
+      "version": 9,
+      "tags": {
+        "alt_name": "Stasiun Istora",
+        "name": "Istora Mandiri",
+        "name:th": "อิสโตรา",
+        "network": "MRT Jakarta",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "2",
+        "subway": "yes"
+      }
+    },
+    {
+      "system": "mrt",
+      "type": "node",
+      "id": 6195583571,
+      "lat": -6.2267836,
+      "lon": 106.8025236,
+      "timestamp": "2026-06-27T15:06:07Z",
+      "version": 11,
+      "tags": {
+        "name": "Senayan Mastercard",
+        "name:th": "เซอนายัน",
+        "network": "MRT Jakarta",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "2",
+        "subway": "yes"
+      }
+    },
+    {
+      "system": "mrt",
+      "type": "node",
+      "id": 6195583573,
+      "lat": -6.2387709,
+      "lon": 106.7984696,
+      "timestamp": "2026-06-27T15:06:07Z",
+      "version": 8,
+      "tags": {
+        "alt_name": "Sisingamangaraja",
+        "name": "ASEAN Headquarters",
+        "name:th": "สำนักงานเลขาธิการอาเซียน",
+        "network": "MRT Jakarta",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "2",
+        "subway": "yes"
+      }
+    },
+    {
+      "system": "mrt",
+      "type": "node",
+      "id": 6195584486,
+      "lat": -6.2444226,
+      "lon": 106.7982388,
+      "timestamp": "2026-06-27T15:06:07Z",
+      "version": 7,
+      "tags": {
+        "name": "Blok M BCA",
+        "name:th": "บลกเอ็ม",
+        "network": "MRT Jakarta",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "3",
+        "subway": "yes"
+      }
+    },
+    {
+      "system": "mrt",
+      "type": "node",
+      "id": 6195584499,
+      "lat": -6.2557872,
+      "lon": 106.7971718,
+      "timestamp": "2026-06-27T15:06:07Z",
+      "version": 6,
+      "tags": {
+        "name": "Blok A VISA",
+        "name:th": "บลกอา",
+        "network": "MRT Jakarta",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "subway": "yes"
+      }
+    },
+    {
+      "system": "mrt",
+      "type": "node",
+      "id": 6195584505,
+      "lat": -6.2666958,
+      "lon": 106.7973445,
+      "timestamp": "2026-06-27T15:06:07Z",
+      "version": 4,
+      "tags": {
+        "name": "Haji Nawi",
+        "name:th": "ฮาจีนาวี",
+        "network": "MRT Jakarta",
+        "note": "tidak perlu menambahkan naming rights",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "subway": "yes"
+      }
+    },
+    {
+      "system": "mrt",
+      "type": "node",
+      "id": 6195584511,
+      "lat": -6.2924711,
+      "lon": 106.7924632,
+      "timestamp": "2026-06-27T14:45:09Z",
+      "version": 6,
+      "tags": {
+        "name": "Fatmawati Indomaret",
+        "name:th": "ฟัตมาวาตี",
+        "network": "MRT Jakarta",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "subway": "yes"
+      }
+    },
+    {
+      "system": "mrt",
+      "type": "node",
+      "id": 6195584521,
+      "lat": -6.2892957,
+      "lon": 106.7749323,
+      "timestamp": "2026-06-27T14:44:21Z",
+      "version": 7,
+      "tags": {
+        "name": "Lebak Bulus Bank Syariah Indonesia",
+        "name:th": "เลอบักบูลุซ",
+        "network": "MRT Jakarta",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "subway": "yes"
+      }
+    }
+  ]
+}

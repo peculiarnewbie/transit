@@ -1,0 +1,189 @@
+{
+  "retrievedOn": "2026-09-26",
+  "coordinateLicense": "ODbL-1.0",
+  "coordinateAttribution": "\u00a9 OpenStreetMap contributors",
+  "operatorSource": "https://lrtjabodebek.kai.id/jadwal-keberangkatan",
+  "notes": "Aliases reconcile observed source labels, not proof of current sponsor names. Coordinates are track stop positions, not entrances.",
+  "stations": [
+    {
+      "operatorId": "dukuh-atas-bni",
+      "operatorName": "Dukuh Atas BNI",
+      "osmName": "Dukuh Atas Bank Syariah Indonesia",
+      "osmNodeId": 11040189499,
+      "longitude": 106.8255247,
+      "latitude": -6.2048511,
+      "matchBasis": "explicit-name-alias",
+      "reviewStatus": "candidate-name-match; positional and entrance review pending"
+    },
+    {
+      "operatorId": "setiabudi",
+      "operatorName": "Setiabudi",
+      "osmName": "Setiabudi",
+      "osmNodeId": 9124369263,
+      "longitude": 106.830218,
+      "latitude": -6.2093428,
+      "matchBasis": "exact-name",
+      "reviewStatus": "candidate-name-match; positional and entrance review pending"
+    },
+    {
+      "operatorId": "rasuna-said",
+      "operatorName": "Rasuna Said",
+      "osmName": "Rasuna Said",
+      "osmNodeId": 11040189501,
+      "longitude": 106.83222,
+      "latitude": -6.2216446,
+      "matchBasis": "exact-name",
+      "reviewStatus": "candidate-name-match; positional and entrance review pending"
+    },
+    {
+      "operatorId": "kuningan",
+      "operatorName": "Kuningan",
+      "osmName": "Kuningan",
+      "osmNodeId": 11040189504,
+      "longitude": 106.8331817,
+      "latitude": -6.2287874,
+      "matchBasis": "exact-name",
+      "reviewStatus": "candidate-name-match; positional and entrance review pending"
+    },
+    {
+      "operatorId": "pancoran-bank-bjb",
+      "operatorName": "Pancoran bank bjb",
+      "osmName": "Pancoran",
+      "osmNodeId": 11040204405,
+      "longitude": 106.8385133,
+      "latitude": -6.242158,
+      "matchBasis": "explicit-name-alias",
+      "reviewStatus": "candidate-name-match; positional and entrance review pending"
+    },
+    {
+      "operatorId": "cikoko",
+      "operatorName": "Cikoko",
+      "osmName": "Cikoko",
+      "osmNodeId": 11040204408,
+      "longitude": 106.857072,
+      "latitude": -6.2434874,
+      "matchBasis": "exact-name",
+      "reviewStatus": "candidate-name-match; positional and entrance review pending"
+    },
+    {
+      "operatorId": "ciliwung",
+      "operatorName": "Ciliwung",
+      "osmName": "Ciliwung",
+      "osmNodeId": 9124369397,
+      "longitude": 106.8639697,
+      "latitude": -6.2434643,
+      "matchBasis": "exact-name",
+      "reviewStatus": "candidate-name-match; positional and entrance review pending"
+    },
+    {
+      "operatorId": "cawang",
+      "operatorName": "Cawang",
+      "osmName": "Cawang",
+      "osmNodeId": 11040204410,
+      "longitude": 106.8712235,
+      "latitude": -6.245926,
+      "matchBasis": "exact-name",
+      "reviewStatus": "candidate-name-match; positional and entrance review pending"
+    },
+    {
+      "operatorId": "halim",
+      "operatorName": "Halim",
+      "osmName": "Halim",
+      "osmNodeId": 11040189497,
+      "longitude": 106.8872969,
+      "latitude": -6.2458773,
+      "matchBasis": "exact-name",
+      "reviewStatus": "candidate-name-match; positional and entrance review pending"
+    },
+    {
+      "operatorId": "jati-bening-baru",
+      "operatorName": "Jati Bening Baru",
+      "osmName": "Jatibening Baru",
+      "osmNodeId": 11040189495,
+      "longitude": 106.9279154,
+      "latitude": -6.2577426,
+      "matchBasis": "explicit-name-alias",
+      "reviewStatus": "candidate-name-match; positional and entrance review pending"
+    },
+    {
+      "operatorId": "cikunir-1",
+      "operatorName": "Cikunir 1",
+      "osmName": "Cikunir 1",
+      "osmNodeId": 11040189493,
+      "longitude": 106.9518542,
+      "latitude": -6.2566172,
+      "matchBasis": "exact-name",
+      "reviewStatus": "candidate-name-match; positional and entrance review pending"
+    },
+    {
+      "operatorId": "cikunir-2",
+      "operatorName": "Cikunir 2",
+      "osmName": "Cikunir 2",
+      "osmNodeId": 11040189491,
+      "longitude": 106.9631801,
+      "latitude": -6.2546804,
+      "matchBasis": "exact-name",
+      "reviewStatus": "candidate-name-match; positional and entrance review pending"
+    },
+    {
+      "operatorId": "bekasi-barat",
+      "operatorName": "Bekasi Barat",
+      "osmName": "Bekasi Barat",
+      "osmNodeId": 4909917394,
+      "longitude": 106.9904133,
+      "latitude": -6.2529685,
+      "matchBasis": "exact-name",
+      "reviewStatus": "candidate-name-match; positional and entrance review pending"
+    },
+    {
+      "operatorId": "jati-mulya",
+      "operatorName": "Jati Mulya",
+      "osmName": "Jatimulya",
+      "osmNodeId": 11040189489,
+      "longitude": 107.0216652,
+      "latitude": -6.2641263,
+      "matchBasis": "explicit-name-alias",
+      "reviewStatus": "candidate-name-match; positional and entrance review pending"
+    },
+    {
+      "operatorId": "harjamukti",
+      "operatorName": "Harjamukti",
+      "osmName": "Harjamukti",
+      "osmNodeId": 11040189468,
+      "longitude": 106.8956519,
+      "latitude": -6.3738957,
+      "matchBasis": "exact-name",
+      "reviewStatus": "candidate-name-match; positional and entrance review pending"
+    },
+    {
+      "operatorId": "kampung-rambutan",
+      "operatorName": "Kampung Rambutan",
+      "osmName": "Kampung Rambutan",
+      "osmNodeId": 11040189486,
+      "longitude": 106.8843581,
+      "latitude": -6.3095525,
+      "matchBasis": "exact-name",
+      "reviewStatus": "candidate-name-match; positional and entrance review pending"
+    },
+    {
+      "operatorId": "ciracas",
+      "operatorName": "Ciracas",
+      "osmName": "Ciracas",
+      "osmNodeId": 11040189470,
+      "longitude": 106.8866163,
+      "latitude": -6.3237685,
+      "matchBasis": "exact-name",
+      "reviewStatus": "candidate-name-match; positional and entrance review pending"
+    },
+    {
+      "operatorId": "taman-mini",
+      "operatorName": "Taman Mini",
+      "osmName": "Taman Mini",
+      "osmNodeId": 11040189488,
+      "longitude": 106.8805429,
+      "latitude": -6.2929106,
+      "matchBasis": "exact-name",
+      "reviewStatus": "candidate-name-match; positional and entrance review pending"
+    }
+  ]
+}

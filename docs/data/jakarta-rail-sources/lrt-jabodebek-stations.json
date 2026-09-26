@@ -1,0 +1,79 @@
+{
+  "source": "https://lrtjabodebek.kai.id/jadwal-keberangkatan",
+  "retrievedOn": "2026-09-26",
+  "extraction": "Station tab IDs and labels, in source display order; not route order.",
+  "stations": [
+    {
+      "id": "dukuh-atas-bni",
+      "name": "Dukuh Atas BNI"
+    },
+    {
+      "id": "setiabudi",
+      "name": "Setiabudi"
+    },
+    {
+      "id": "rasuna-said",
+      "name": "Rasuna Said"
+    },
+    {
+      "id": "kuningan",
+      "name": "Kuningan"
+    },
+    {
+      "id": "pancoran-bank-bjb",
+      "name": "Pancoran bank bjb"
+    },
+    {
+      "id": "cikoko",
+      "name": "Cikoko"
+    },
+    {
+      "id": "ciliwung",
+      "name": "Ciliwung"
+    },
+    {
+      "id": "cawang",
+      "name": "Cawang"
+    },
+    {
+      "id": "halim",
+      "name": "Halim"
+    },
+    {
+      "id": "jati-bening-baru",
+      "name": "Jati Bening Baru"
+    },
+    {
+      "id": "cikunir-1",
+      "name": "Cikunir 1"
+    },
+    {
+      "id": "cikunir-2",
+      "name": "Cikunir 2"
+    },
+    {
+      "id": "bekasi-barat",
+      "name": "Bekasi Barat"
+    },
+    {
+      "id": "jati-mulya",
+      "name": "Jati Mulya"
+    },
+    {
+      "id": "harjamukti",
+      "name": "Harjamukti"
+    },
+    {
+      "id": "kampung-rambutan",
+      "name": "Kampung Rambutan"
+    },
+    {
+      "id": "ciracas",
+      "name": "Ciracas"
+    },
+    {
+      "id": "taman-mini",
+      "name": "Taman Mini"
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "license": "ODbL-1.0",
+  "attribution": "\u00a9 OpenStreetMap contributors",
+  "licenseUrl": "https://www.openstreetmap.org/copyright",
+  "retrievedOn": "2026-09-26",
+  "candidateCountsBySystem": {
+    "krl": 83,
+    "mrt": 13,
+    "lrt-jakarta": 11,
+    "lrt-jabodebek": 18
+  },
+  "candidateCount": 125,
+  "distinctStopNodeCount": 176,
+  "routePatternCount": 12,
+  "trackSegmentCount": 873,
+  "selection": "Group exact names within each system; choose lowest node ID as reproducible point representative; retain alternative node IDs. Mostly track stop positions, not entrances.",
+  "sources": [
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16877212/full.json",
+      "localRawPath": "var/transit/research/jakarta-rail-2026-09-26/osm/16877212.json",
+      "sha256": "08943e12f6c27b7f7a872a2bd40a1563a6f9a7b7833c0fd9e49df134bdce2e27",
+      "relationVersion": 26,
+      "relationUpdatedAt": "2026-09-01T20:01:55Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16877213/full.json",
+      "localRawPath": "var/transit/research/jakarta-rail-2026-09-26/osm/16877213.json",
+      "sha256": "8e9a55f509079d92d5184067336f16bdbf888046ab429fc5d10e06a7dbb822ff",
+      "relationVersion": 24,
+      "relationUpdatedAt": "2026-09-01T20:01:55Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17193463/full.json",
+      "localRawPath": "var/transit/research/jakarta-rail-2026-09-26/osm/17193463.json",
+      "sha256": "49c979d9560e50b6877e4b2c8dc2432824cca7717efbb40bd02dc5f9f2efaf0d",
+      "relationVersion": 13,
+      "relationUpdatedAt": "2026-04-13T09:10:32Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17193008/full.json",
+      "localRawPath": "var/transit/research/jakarta-rail-2026-09-26/osm/17193008.json",
+      "sha256": "d2ad1ca23b1592d9347fbcb40c43eef896bc5b50b1b44aa799842ac2dc56f715",
+      "relationVersion": 7,
+      "relationUpdatedAt": "2024-08-26T11:42:37Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/15094545/full.json",
+      "localRawPath": "var/transit/research/jakarta-rail-2026-09-26/osm/15094545.json",
+      "sha256": "ecadf2a4eb866d2bb77b4dd2eca740407eb5ca0a25fa120956060fb3be5d85ca",
+      "relationVersion": 64,
+      "relationUpdatedAt": "2026-09-04T19:10:09Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/2922163/full.json",
+      "localRawPath": "var/transit/research/jakarta-rail-2026-09-26/osm/2922163.json",
+      "sha256": "84694d135e9322838c3af390f2d66a8b04c8d12b79c0a70b79e00ecebe03d791",
+      "relationVersion": 124,
+      "relationUpdatedAt": "2026-09-04T19:10:09Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/2922215/full.json",
+      "localRawPath": "var/transit/research/jakarta-rail-2026-09-26/osm/2922215.json",
+      "sha256": "9405f139d61f437ac5a30b8b617ca3088afa7ebb370707ac65d4ab1e27c5e45a",
+      "relationVersion": 53,
+      "relationUpdatedAt": "2026-06-22T23:15:29Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/15094546/full.json",
+      "localRawPath": "var/transit/research/jakarta-rail-2026-09-26/osm/15094546.json",
+      "sha256": "b6914fc80b1835c549be83460d5381a604c5ebf5a4fa07cd8bf4689220b249d7",
+      "relationVersion": 23,
+      "relationUpdatedAt": "2026-06-22T23:15:29Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/9677669/full.json",
+      "localRawPath": "var/transit/research/jakarta-rail-2026-09-26/osm/9677669.json",
+      "sha256": "6cf8bc2ec0a1ba9469ca78a8eee2fa007c8bdaf74817024a1deb8d54711caa31",
+      "relationVersion": 12,
+      "relationUpdatedAt": "2025-12-17T12:30:18Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/10693160/full.json",
+      "localRawPath": "var/transit/research/jakarta-rail-2026-09-26/osm/10693160.json",
+      "sha256": "140848a8853a7416021e9df53d0889c212a1df08eef83c8e74103591a16ac9cb",
+      "relationVersion": 20,
+      "relationUpdatedAt": "2026-09-16T11:57:11Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16036440/full.json",
+      "localRawPath": "var/transit/research/jakarta-rail-2026-09-26/osm/16036440.json",
+      "sha256": "94c439469ca6a0a360151ac460569f2d4af885512f107d11a66155ceb5814a0e",
+      "relationVersion": 11,
+      "relationUpdatedAt": "2026-09-15T08:46:44Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16079479/full.json",
+      "localRawPath": "var/transit/research/jakarta-rail-2026-09-26/osm/16079479.json",
+      "sha256": "aa10480308ad197b3251dad526ea3fe70c69f067f79383dcf6398cbd043d408b",
+      "relationVersion": 8,
+      "relationUpdatedAt": "2026-09-15T08:46:44Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/node/1228345121.json",
+      "localRawPath": "var/transit/research/jakarta-rail-2026-09-26/osm/pondok-rajeg.json",
+      "sha256": "f6335bc8d1886295fcc27dc49141d707738e94aa34222a4d3025d9ea99204d82"
+    }
+  ],
+  "outputs": {
+    "osm-station-candidates.csv": "ee7363d4d06f3e515c91b795d6af6490f85f0d0ef83c0b017e42e9d9f62356e1",
+    "osm-route-patterns.json": "f21489f654ecfd3f2670442f915a4b775cdbd3ed167b9eaff24220535baefcfb",
+    "osm-track-segments.geojson": "37e06c90a70b728bcb86bad6d3b8a8ca5c18a216d972cd9f1ed9071af109a12d",
+    "osm-stop-evidence.json": "e22fa43e22d0cda16a24d7a27d8d351ff048b49878efe32a7b9a088c1727c470",
+    "lrt-jabodebek-coordinate-matches.json": "a0acd337498e61b16f32fdec969408496c0cd9ce0cb6795221aeb1608eff8669"
+  }
+}

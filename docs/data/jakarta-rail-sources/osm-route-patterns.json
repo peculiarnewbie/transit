@@ -1,0 +1,1720 @@
+{
+  "license": "ODbL-1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "licenseUrl": "https://www.openstreetmap.org/copyright",
+  "retrievedOn": "2026-09-26",
+  "status": "Unreviewed representative route patterns, not every service or direction. Repeated stops preserved.",
+  "knownGaps": [
+    "Pondok Rajeg absent from Nambo member sequence.",
+    "Cikoya absent from both selected Rangkasbitung member sequences."
+  ],
+  "routes": [
+    {
+      "system": "krl",
+      "osmRelationId": 16877212,
+      "osmVersion": 26,
+      "osmUpdatedAt": "2026-09-01T20:01:55Z",
+      "name": "Lin Bogor: Bogor → Jakarta Kota",
+      "from": "Bogor",
+      "to": "Jakarta Kota",
+      "stops": [
+        {
+          "osmNodeId": 9207879490,
+          "name": "Bogor",
+          "longitude": 106.7907907,
+          "latitude": -6.5942921,
+          "role": "stop_entry_only"
+        },
+        {
+          "osmNodeId": 10067186905,
+          "name": "Cilebut",
+          "longitude": 106.8007697,
+          "latitude": -6.5298871,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10067186907,
+          "name": "Bojonggede",
+          "longitude": 106.795098,
+          "latitude": -6.4919607,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 204526024,
+          "name": "Citayam",
+          "longitude": 106.8026147,
+          "latitude": -6.4480084,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 1642327827,
+          "name": "Depok",
+          "longitude": 106.8176172,
+          "latitude": -6.4028409,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10067186915,
+          "name": "Depok Baru",
+          "longitude": 106.8220638,
+          "latitude": -6.3903704,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3813364256,
+          "name": "Pondok Cina",
+          "longitude": 106.831632,
+          "latitude": -6.3705054,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3447333744,
+          "name": "Universitas Indonesia",
+          "longitude": 106.831633,
+          "latitude": -6.3588043,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3447333713,
+          "name": "Universitas Pancasila",
+          "longitude": 106.8343445,
+          "latitude": -6.3390846,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10067200221,
+          "name": "Lenteng Agung",
+          "longitude": 106.8341645,
+          "latitude": -6.3292054,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3377672086,
+          "name": "Tanjung Barat",
+          "longitude": 106.8390196,
+          "latitude": -6.3077088,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10067200223,
+          "name": "Pasar Minggu",
+          "longitude": 106.845189,
+          "latitude": -6.2814981,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10067200225,
+          "name": "Pasar Minggu Baru",
+          "longitude": 106.8519772,
+          "latitude": -6.262404,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 8213948759,
+          "name": "Duren Kalibata",
+          "longitude": 106.8559751,
+          "latitude": -6.2534094,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10067200226,
+          "name": "Cawang",
+          "longitude": 106.8586715,
+          "latitude": -6.2409702,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10067200228,
+          "name": "Tebet",
+          "longitude": 106.8584314,
+          "latitude": -6.2259283,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10313753457,
+          "name": "Manggarai",
+          "longitude": 106.8489045,
+          "latitude": -6.209264,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11455860177,
+          "name": "Cikini",
+          "longitude": 106.8404322,
+          "latitude": -6.1974189,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 7563303020,
+          "name": "Gondangdia",
+          "longitude": 106.8324223,
+          "latitude": -6.1845591,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11455860169,
+          "name": "Juanda",
+          "longitude": 106.8301552,
+          "latitude": -6.1651514,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3863090394,
+          "name": "Sawah Besar",
+          "longitude": 106.8275032,
+          "latitude": -6.1594361,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11280915275,
+          "name": "Mangga Besar",
+          "longitude": 106.8268464,
+          "latitude": -6.1488189,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11455798863,
+          "name": "Jayakarta",
+          "longitude": 106.8228148,
+          "latitude": -6.1407275,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11455798862,
+          "name": "Jakarta Kota",
+          "longitude": 106.8161055,
+          "latitude": -6.1373978,
+          "role": "stop_exit_only"
+        }
+      ]
+    },
+    {
+      "system": "krl",
+      "osmRelationId": 16877213,
+      "osmVersion": 24,
+      "osmUpdatedAt": "2026-09-01T20:01:55Z",
+      "name": "Bogor Line: Nambo → Jakarta Kota",
+      "from": "Nambo",
+      "to": "Jakarta Kota",
+      "stops": [
+        {
+          "osmNodeId": 11612184559,
+          "name": "Nambo",
+          "longitude": 106.9055193,
+          "latitude": -6.4668163,
+          "role": "stop_entry_only"
+        },
+        {
+          "osmNodeId": 11612184556,
+          "name": "Cibinong",
+          "longitude": 106.8520415,
+          "latitude": -6.4641866,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 204526024,
+          "name": "Citayam",
+          "longitude": 106.8026147,
+          "latitude": -6.4480084,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 1642327827,
+          "name": "Depok",
+          "longitude": 106.8176172,
+          "latitude": -6.4028409,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10067186915,
+          "name": "Depok Baru",
+          "longitude": 106.8220638,
+          "latitude": -6.3903704,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3813364256,
+          "name": "Pondok Cina",
+          "longitude": 106.831632,
+          "latitude": -6.3705054,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3447333744,
+          "name": "Universitas Indonesia",
+          "longitude": 106.831633,
+          "latitude": -6.3588043,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3447333713,
+          "name": "Universitas Pancasila",
+          "longitude": 106.8343445,
+          "latitude": -6.3390846,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10067200221,
+          "name": "Lenteng Agung",
+          "longitude": 106.8341645,
+          "latitude": -6.3292054,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3377672086,
+          "name": "Tanjung Barat",
+          "longitude": 106.8390196,
+          "latitude": -6.3077088,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10067200223,
+          "name": "Pasar Minggu",
+          "longitude": 106.845189,
+          "latitude": -6.2814981,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10067200225,
+          "name": "Pasar Minggu Baru",
+          "longitude": 106.8519772,
+          "latitude": -6.262404,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 8213948759,
+          "name": "Duren Kalibata",
+          "longitude": 106.8559751,
+          "latitude": -6.2534094,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10067200226,
+          "name": "Cawang",
+          "longitude": 106.8586715,
+          "latitude": -6.2409702,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10067200228,
+          "name": "Tebet",
+          "longitude": 106.8584314,
+          "latitude": -6.2259283,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10313753457,
+          "name": "Manggarai",
+          "longitude": 106.8489045,
+          "latitude": -6.209264,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11455860177,
+          "name": "Cikini",
+          "longitude": 106.8404322,
+          "latitude": -6.1974189,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 7563303020,
+          "name": "Gondangdia",
+          "longitude": 106.8324223,
+          "latitude": -6.1845591,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11455860169,
+          "name": "Juanda",
+          "longitude": 106.8301552,
+          "latitude": -6.1651514,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3863090394,
+          "name": "Sawah Besar",
+          "longitude": 106.8275032,
+          "latitude": -6.1594361,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11280915275,
+          "name": "Mangga Besar",
+          "longitude": 106.8268464,
+          "latitude": -6.1488189,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11455798863,
+          "name": "Jayakarta",
+          "longitude": 106.8228148,
+          "latitude": -6.1407275,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11455798862,
+          "name": "Jakarta Kota",
+          "longitude": 106.8161055,
+          "latitude": -6.1373978,
+          "role": "stop_exit_only"
+        }
+      ]
+    },
+    {
+      "system": "krl",
+      "osmRelationId": 17193463,
+      "osmVersion": 13,
+      "osmUpdatedAt": "2026-04-13T09:10:32Z",
+      "name": "Lin Tangerang: Duri → Tangerang",
+      "from": "Duri",
+      "to": "Tangerang",
+      "stops": [
+        {
+          "osmNodeId": 10312951248,
+          "name": "Duri",
+          "longitude": 106.8012402,
+          "latitude": -6.1565236,
+          "role": "stop_entry_only"
+        },
+        {
+          "osmNodeId": 11612644502,
+          "name": "Grogol",
+          "longitude": 106.7872681,
+          "latitude": -6.1619976,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11612644512,
+          "name": "Pesing",
+          "longitude": 106.7715864,
+          "latitude": -6.1611889,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 5851242578,
+          "name": "Taman Kota",
+          "longitude": 106.7545627,
+          "latitude": -6.1581842,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11623547243,
+          "name": "Bojong Indah",
+          "longitude": 106.7350302,
+          "latitude": -6.1605372,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11623547249,
+          "name": "Rawa Buaya",
+          "longitude": 106.7227805,
+          "latitude": -6.1627563,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11623566196,
+          "name": "Kalideres",
+          "longitude": 106.7025108,
+          "latitude": -6.1661506,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 5851244028,
+          "name": "Poris",
+          "longitude": 106.6802736,
+          "latitude": -6.1697901,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 5851244021,
+          "name": "Batu Ceper",
+          "longitude": 106.6639437,
+          "latitude": -6.1724069,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11623566247,
+          "name": "Tanah Tinggi",
+          "longitude": 106.645729,
+          "latitude": -6.1752995,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11623566250,
+          "name": "Tangerang",
+          "longitude": 106.6307174,
+          "latitude": -6.1768139,
+          "role": "stop_exit_only"
+        }
+      ]
+    },
+    {
+      "system": "krl",
+      "osmRelationId": 17193008,
+      "osmVersion": 7,
+      "osmUpdatedAt": "2024-08-26T11:42:37Z",
+      "name": "Lin Tanjung Priuk: Jakarta Kota → Tanjung Priuk",
+      "from": "Jakarta Kota",
+      "to": "Tanjung Priuk",
+      "stops": [
+        {
+          "osmNodeId": 3724063566,
+          "name": "Jakarta Kota",
+          "longitude": 106.8160713,
+          "latitude": -6.1372943,
+          "role": "stop_entry_only"
+        },
+        {
+          "osmNodeId": 11612191151,
+          "name": "Kampung Bandan",
+          "longitude": 106.8287448,
+          "latitude": -6.1328911,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 5929740979,
+          "name": "Ancol",
+          "longitude": 106.846456,
+          "latitude": -6.127855,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11612191162,
+          "name": "Tanjung Priuk",
+          "longitude": 106.8814496,
+          "latitude": -6.1106006,
+          "role": "stop_exit_only"
+        }
+      ]
+    },
+    {
+      "system": "krl",
+      "osmRelationId": 15094545,
+      "osmVersion": 64,
+      "osmUpdatedAt": "2026-09-04T19:10:09Z",
+      "name": "Lin Lingkar Cikarang full racket: Cikarang → Kampung Bandan via Manggarai → Cikarang",
+      "from": "Cikarang",
+      "to": "Kampung Bandan",
+      "stops": [
+        {
+          "osmNodeId": 11435363610,
+          "name": "Cikarang",
+          "longitude": 107.1457636,
+          "latitude": -6.2555519,
+          "role": "stop_entry_only"
+        },
+        {
+          "osmNodeId": 10312804533,
+          "name": "Metland Telagamurni",
+          "longitude": 107.1102351,
+          "latitude": -6.2576096,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11741981519,
+          "name": "Cibitung",
+          "longitude": 107.083237,
+          "latitude": -6.2618631,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804523,
+          "name": "Tambun",
+          "longitude": 107.0543826,
+          "latitude": -6.2581289,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804317,
+          "name": "Bekasi Timur",
+          "longitude": 107.0169761,
+          "latitude": -6.2463154,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3469731308,
+          "name": "Bekasi",
+          "longitude": 106.9971281,
+          "latitude": -6.2352392,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3865048818,
+          "name": "Kranji",
+          "longitude": 106.9788886,
+          "latitude": -6.2238316,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804321,
+          "name": "Cakung",
+          "longitude": 106.9520607,
+          "latitude": -6.2190888,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3865048772,
+          "name": "Klender Baru",
+          "longitude": 106.9392621,
+          "latitude": -6.217489,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 7071978905,
+          "name": "Buaran",
+          "longitude": 106.9214031,
+          "latitude": -6.2153263,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 8431213256,
+          "name": "Klender",
+          "longitude": 106.8986471,
+          "latitude": -6.2132396,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 7620049371,
+          "name": "Jatinegara",
+          "longitude": 106.8692758,
+          "latitude": -6.215015,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 9939917858,
+          "name": "Matraman",
+          "longitude": 106.8589052,
+          "latitude": -6.212894,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 2368183709,
+          "name": "Manggarai",
+          "longitude": 106.8494362,
+          "latitude": -6.2094714,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3863047777,
+          "name": "Sudirman",
+          "longitude": 106.8243422,
+          "latitude": -6.2026049,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804213,
+          "name": "BNI City",
+          "longitude": 106.8186815,
+          "latitude": -6.2013528,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 5998660780,
+          "name": "Tanah Abang",
+          "longitude": 106.8106528,
+          "latitude": -6.1825903,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 4919856117,
+          "name": "Duri",
+          "longitude": 106.8013553,
+          "latitude": -6.1544368,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312951267,
+          "name": "Angke",
+          "longitude": 106.8006901,
+          "latitude": -6.1435409,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804280,
+          "name": "Kampung Bandan",
+          "longitude": 106.8289307,
+          "latitude": -6.1327011,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 4542730150,
+          "name": "Rajawali",
+          "longitude": 106.8371821,
+          "latitude": -6.1463115,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804288,
+          "name": "Kemayoran",
+          "longitude": 106.8417414,
+          "latitude": -6.1625539,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 318857039,
+          "name": "Gang Sentiong",
+          "longitude": 106.8510519,
+          "latitude": -6.1864157,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804309,
+          "name": "Kramat",
+          "longitude": 106.8567943,
+          "latitude": -6.194051,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804313,
+          "name": "Pondok Jati",
+          "longitude": 106.862761,
+          "latitude": -6.2105049,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 7620049375,
+          "name": "Jatinegara",
+          "longitude": 106.8719991,
+          "latitude": -6.2147965,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 2021064080,
+          "name": "Klender",
+          "longitude": 106.9006416,
+          "latitude": -6.2134066,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 8433553111,
+          "name": "Buaran",
+          "longitude": 106.9236358,
+          "latitude": -6.2157285,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 8433579817,
+          "name": "Klender Baru",
+          "longitude": 106.9417608,
+          "latitude": -6.2178838,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804322,
+          "name": "Cakung",
+          "longitude": 106.9542687,
+          "latitude": -6.2193777,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 8433579851,
+          "name": "Kranji",
+          "longitude": 106.9807465,
+          "latitude": -6.2251357,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10314092545,
+          "name": "Bekasi",
+          "longitude": 106.9997824,
+          "latitude": -6.2369502,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 8433579909,
+          "name": "Bekasi Timur",
+          "longitude": 107.0192177,
+          "latitude": -6.2472592,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 316744644,
+          "name": "Tambun",
+          "longitude": 107.0564382,
+          "latitude": -6.2587964,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11741981518,
+          "name": "Cibitung",
+          "longitude": 107.0856538,
+          "latitude": -6.261559,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804532,
+          "name": "Metland Telagamurni",
+          "longitude": 107.1123971,
+          "latitude": -6.2573045,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804534,
+          "name": "Cikarang",
+          "longitude": 107.1457478,
+          "latitude": -6.2555849,
+          "role": "stop_exit_only"
+        }
+      ]
+    },
+    {
+      "system": "krl",
+      "osmRelationId": 2922163,
+      "osmVersion": 124,
+      "osmUpdatedAt": "2026-09-04T19:10:09Z",
+      "name": "Lin Lingkar Cikarang full racket: Cikarang → Kampung Bandan via Pasar Senen → Cikarang",
+      "from": "Cikarang",
+      "to": "Kampung Bandan",
+      "stops": [
+        {
+          "osmNodeId": 11435363610,
+          "name": "Cikarang",
+          "longitude": 107.1457636,
+          "latitude": -6.2555519,
+          "role": "stop_entry_only"
+        },
+        {
+          "osmNodeId": 10312804533,
+          "name": "Metland Telagamurni",
+          "longitude": 107.1102351,
+          "latitude": -6.2576096,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11741981519,
+          "name": "Cibitung",
+          "longitude": 107.083237,
+          "latitude": -6.2618631,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804523,
+          "name": "Tambun",
+          "longitude": 107.0543826,
+          "latitude": -6.2581289,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804317,
+          "name": "Bekasi Timur",
+          "longitude": 107.0169761,
+          "latitude": -6.2463154,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3469731308,
+          "name": "Bekasi",
+          "longitude": 106.9971281,
+          "latitude": -6.2352392,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3865048818,
+          "name": "Kranji",
+          "longitude": 106.9788886,
+          "latitude": -6.2238316,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804321,
+          "name": "Cakung",
+          "longitude": 106.9520607,
+          "latitude": -6.2190888,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3865048772,
+          "name": "Klender Baru",
+          "longitude": 106.9392621,
+          "latitude": -6.217489,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 7071978905,
+          "name": "Buaran",
+          "longitude": 106.9214031,
+          "latitude": -6.2153263,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 8431213256,
+          "name": "Klender",
+          "longitude": 106.8986471,
+          "latitude": -6.2132396,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 7116275930,
+          "name": "Jatinegara",
+          "longitude": 106.8695263,
+          "latitude": -6.2147454,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804311,
+          "name": "Pondok Jati",
+          "longitude": 106.8622121,
+          "latitude": -6.2085627,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804308,
+          "name": "Kramat",
+          "longitude": 106.8554903,
+          "latitude": -6.192261,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804289,
+          "name": "Gang Sentiong",
+          "longitude": 106.8501981,
+          "latitude": -6.1852414,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 4919247182,
+          "name": "Pasar Senen",
+          "longitude": 106.8440952,
+          "latitude": -6.1727569,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804287,
+          "name": "Kemayoran",
+          "longitude": 106.8412461,
+          "latitude": -6.1607633,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 4919287671,
+          "name": "Rajawali",
+          "longitude": 106.8366149,
+          "latitude": -6.1444256,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 5579655825,
+          "name": "Kampung Bandan",
+          "longitude": 106.8272872,
+          "latitude": -6.1319879,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804279,
+          "name": "Angke",
+          "longitude": 106.8007363,
+          "latitude": -6.1458393,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10313773732,
+          "name": "Duri",
+          "longitude": 106.801416,
+          "latitude": -6.1566058,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804276,
+          "name": "Tanah Abang",
+          "longitude": 106.8108592,
+          "latitude": -6.1848067,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804214,
+          "name": "BNI City",
+          "longitude": 106.8207409,
+          "latitude": -6.2018331,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3863039605,
+          "name": "Sudirman",
+          "longitude": 106.8243353,
+          "latitude": -6.202636,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 2368199320,
+          "name": "Manggarai",
+          "longitude": 106.8508608,
+          "latitude": -6.2113964,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 9939917857,
+          "name": "Matraman",
+          "longitude": 106.8608794,
+          "latitude": -6.2121326,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 329967062,
+          "name": "Jatinegara",
+          "longitude": 106.871941,
+          "latitude": -6.2150754,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 2021064080,
+          "name": "Klender",
+          "longitude": 106.9006416,
+          "latitude": -6.2134066,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 8433553111,
+          "name": "Buaran",
+          "longitude": 106.9236358,
+          "latitude": -6.2157285,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 8433579817,
+          "name": "Klender Baru",
+          "longitude": 106.9417608,
+          "latitude": -6.2178838,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804322,
+          "name": "Cakung",
+          "longitude": 106.9542687,
+          "latitude": -6.2193777,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 8433579851,
+          "name": "Kranji",
+          "longitude": 106.9807465,
+          "latitude": -6.2251357,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10314092545,
+          "name": "Bekasi",
+          "longitude": 106.9997824,
+          "latitude": -6.2369502,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 8433579909,
+          "name": "Bekasi Timur",
+          "longitude": 107.0192177,
+          "latitude": -6.2472592,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 316744644,
+          "name": "Tambun",
+          "longitude": 107.0564382,
+          "latitude": -6.2587964,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11741981518,
+          "name": "Cibitung",
+          "longitude": 107.0856538,
+          "latitude": -6.261559,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804532,
+          "name": "Metland Telagamurni",
+          "longitude": 107.1123971,
+          "latitude": -6.2573045,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804534,
+          "name": "Cikarang",
+          "longitude": 107.1457478,
+          "latitude": -6.2555849,
+          "role": "stop_exit_only"
+        }
+      ]
+    },
+    {
+      "system": "krl",
+      "osmRelationId": 2922215,
+      "osmVersion": 53,
+      "osmUpdatedAt": "2026-06-22T23:15:29Z",
+      "name": "Lin Rangkasbitung: Rangkasbitung → Tanah Abang",
+      "from": "Rangkasbitung",
+      "to": "Tanah Abang",
+      "stops": [
+        {
+          "osmNodeId": 9216905717,
+          "name": "Rangkasbitung",
+          "longitude": 106.2531322,
+          "latitude": -6.3530751,
+          "role": "stop_entry_only"
+        },
+        {
+          "osmNodeId": 10312804561,
+          "name": "Citeras",
+          "longitude": 106.3339336,
+          "latitude": -6.3348861,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804559,
+          "name": "Maja",
+          "longitude": 106.3969176,
+          "latitude": -6.3326947,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804555,
+          "name": "Tigaraksa",
+          "longitude": 106.4350892,
+          "latitude": -6.3284495,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 9654944261,
+          "name": "Tenjo",
+          "longitude": 106.4620439,
+          "latitude": -6.3275269,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3869816738,
+          "name": "Daru",
+          "longitude": 106.4929563,
+          "latitude": -6.338796,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804553,
+          "name": "Cilejit",
+          "longitude": 106.5105045,
+          "latitude": -6.3548449,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804552,
+          "name": "Parungpanjang",
+          "longitude": 106.5702988,
+          "latitude": -6.3443931,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 13507290039,
+          "name": "Jatake",
+          "longitude": 106.6077383,
+          "latitude": -6.3347636,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804550,
+          "name": "Cicayur",
+          "longitude": 106.6201894,
+          "latitude": -6.329233,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804549,
+          "name": "Cisauk",
+          "longitude": 106.6424646,
+          "latitude": -6.3240322,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804547,
+          "name": "Serpong",
+          "longitude": 106.6666299,
+          "latitude": -6.32018,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 5459506705,
+          "name": "Rawa Buntu",
+          "longitude": 106.6767836,
+          "latitude": -6.3145503,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804545,
+          "name": "Sudimara",
+          "longitude": 106.7137361,
+          "latitude": -6.2962511,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804543,
+          "name": "Jurangmangu",
+          "longitude": 106.7292619,
+          "latitude": -6.2885283,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 5310717729,
+          "name": "Pondok Ranji",
+          "longitude": 106.7452082,
+          "latitude": -6.2763321,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804538,
+          "name": "Kebayoran",
+          "longitude": 106.7829591,
+          "latitude": -6.2359947,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3863495300,
+          "name": "Palmerah",
+          "longitude": 106.7980546,
+          "latitude": -6.2062224,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3863495014,
+          "name": "Tanah Abang",
+          "longitude": 106.8106768,
+          "latitude": -6.1839042,
+          "role": "stop_exit_only"
+        }
+      ]
+    },
+    {
+      "system": "krl",
+      "osmRelationId": 15094546,
+      "osmVersion": 23,
+      "osmUpdatedAt": "2026-06-22T23:15:29Z",
+      "name": "Lin Rangkasbitung: Tanah Abang → Rangkasbitung",
+      "from": "Tanah Abang",
+      "to": "Rangkasbitung",
+      "stops": [
+        {
+          "osmNodeId": 3863495024,
+          "name": "Tanah Abang",
+          "longitude": 106.8107942,
+          "latitude": -6.186527,
+          "role": "stop_entry_only"
+        },
+        {
+          "osmNodeId": 10312804537,
+          "name": "Palmerah",
+          "longitude": 106.7971063,
+          "latitude": -6.2082024,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804539,
+          "name": "Kebayoran",
+          "longitude": 106.7822802,
+          "latitude": -6.2378425,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 7764938190,
+          "name": "Pondok Ranji",
+          "longitude": 106.7435652,
+          "latitude": -6.2775918,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804542,
+          "name": "Jurangmangu",
+          "longitude": 106.7274854,
+          "latitude": -6.2897484,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804544,
+          "name": "Sudimara",
+          "longitude": 106.7118672,
+          "latitude": -6.2972742,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 5459506704,
+          "name": "Rawa Buntu",
+          "longitude": 106.6750473,
+          "latitude": -6.3155065,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804548,
+          "name": "Serpong",
+          "longitude": 106.6647456,
+          "latitude": -6.3201457,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 7249140955,
+          "name": "Cisauk",
+          "longitude": 106.6405909,
+          "latitude": -6.3249543,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3866795813,
+          "name": "Cicayur",
+          "longitude": 106.6181652,
+          "latitude": -6.3299806,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 13507290040,
+          "name": "Jatake",
+          "longitude": 106.6055569,
+          "latitude": -6.3351923,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804551,
+          "name": "Parungpanjang",
+          "longitude": 106.568689,
+          "latitude": -6.3442507,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804554,
+          "name": "Cilejit",
+          "longitude": 106.5087629,
+          "latitude": -6.3536625,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3869818282,
+          "name": "Daru",
+          "longitude": 106.4921372,
+          "latitude": -6.3370744,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 9654944262,
+          "name": "Tenjo",
+          "longitude": 106.4607973,
+          "latitude": -6.3268782,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804556,
+          "name": "Tigaraksa",
+          "longitude": 106.4330918,
+          "latitude": -6.3292162,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 3869818667,
+          "name": "Maja",
+          "longitude": 106.3949324,
+          "latitude": -6.3318303,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 10312804560,
+          "name": "Citeras",
+          "longitude": 106.331842,
+          "latitude": -6.3350982,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 12066633420,
+          "name": "Rangkasbitung",
+          "longitude": 106.2506735,
+          "latitude": -6.35271,
+          "role": "stop_exit_only"
+        }
+      ]
+    },
+    {
+      "system": "mrt",
+      "osmRelationId": 9677669,
+      "osmVersion": 12,
+      "osmUpdatedAt": "2025-12-17T12:30:18Z",
+      "name": "MRT North-South Line (Lebak Bulus → Bundaran HI)",
+      "from": "Lebak Bulus Bank Syariah Indonesia",
+      "to": "Bundaran HI Bank Jakarta",
+      "stops": [
+        {
+          "osmNodeId": 6195584521,
+          "name": "Lebak Bulus Bank Syariah Indonesia",
+          "longitude": 106.7749323,
+          "latitude": -6.2892957,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 6195584511,
+          "name": "Fatmawati Indomaret",
+          "longitude": 106.7924632,
+          "latitude": -6.2924711,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 5015723484,
+          "name": "Cipete Raya TUKU",
+          "longitude": 106.7973416,
+          "latitude": -6.2783724,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 6195584505,
+          "name": "Haji Nawi",
+          "longitude": 106.7973445,
+          "latitude": -6.2666958,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 6195584499,
+          "name": "Blok A VISA",
+          "longitude": 106.7971718,
+          "latitude": -6.2557872,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 6195584486,
+          "name": "Blok M BCA",
+          "longitude": 106.7982388,
+          "latitude": -6.2444226,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 6195583573,
+          "name": "ASEAN Headquarters",
+          "longitude": 106.7984696,
+          "latitude": -6.2387709,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 6195583571,
+          "name": "Senayan Mastercard",
+          "longitude": 106.8025236,
+          "latitude": -6.2267836,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 6195583570,
+          "name": "Istora Mandiri",
+          "longitude": 106.8086648,
+          "latitude": -6.2224417,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 6195583569,
+          "name": "Bendungan Hilir",
+          "longitude": 106.817995,
+          "latitude": -6.2150625,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 6124539277,
+          "name": "Setiabudi Astra",
+          "longitude": 106.8217621,
+          "latitude": -6.209095,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 5850566188,
+          "name": "Dukuh Atas BNI",
+          "longitude": 106.8228278,
+          "latitude": -6.2008018,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 6195583567,
+          "name": "Bundaran HI Bank Jakarta",
+          "longitude": 106.8230619,
+          "latitude": -6.1918487,
+          "role": "stop"
+        }
+      ]
+    },
+    {
+      "system": "lrt-jakarta",
+      "osmRelationId": 10693160,
+      "osmVersion": 20,
+      "osmUpdatedAt": "2026-09-16T11:57:11Z",
+      "name": "Lin Selatan: Kelapa Gading → Manggarai",
+      "from": "Kelapa Gading",
+      "to": "Manggarai",
+      "stops": [
+        {
+          "osmNodeId": 11630425911,
+          "name": "Kelapa Gading",
+          "longitude": 106.9142841,
+          "latitude": -6.15743,
+          "role": "stop_entry_only"
+        },
+        {
+          "osmNodeId": 6196137582,
+          "name": "Boulevard Utara Summarecon Mall",
+          "longitude": 106.9058583,
+          "latitude": -6.1596233,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 6196137584,
+          "name": "Boulevard Selatan",
+          "longitude": 106.8997119,
+          "latitude": -6.1694141,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 6196137581,
+          "name": "Pulomas",
+          "longitude": 106.8933292,
+          "latitude": -6.1773887,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 6196137578,
+          "name": "Equestrian",
+          "longitude": 106.8913085,
+          "latitude": -6.1837401,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 6196137576,
+          "name": "Velodrome",
+          "longitude": 106.891173,
+          "latitude": -6.1923177,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 14073320424,
+          "name": "Rawamangun",
+          "longitude": 106.882179,
+          "latitude": -6.1930793,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 14074121187,
+          "name": "Pramuka",
+          "longitude": 106.8707091,
+          "latitude": -6.1919948,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 14074121194,
+          "name": "Matraman",
+          "longitude": 106.8598505,
+          "latitude": -6.1951413,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 14169508507,
+          "name": "Proklamasi",
+          "longitude": 106.8500067,
+          "latitude": -6.2022315,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 14122057557,
+          "name": "Manggarai",
+          "longitude": 106.8454986,
+          "latitude": -6.208564,
+          "role": "stop_exit_only"
+        }
+      ]
+    },
+    {
+      "system": "lrt-jabodebek",
+      "osmRelationId": 16036440,
+      "osmVersion": 11,
+      "osmUpdatedAt": "2026-09-15T08:46:44Z",
+      "name": "Cibubur Line (Dukuh Atas → Harjamukti)",
+      "from": "Dukuh Atas",
+      "to": "Harjamukti",
+      "stops": [
+        {
+          "osmNodeId": 11040189499,
+          "name": "Dukuh Atas Bank Syariah Indonesia",
+          "longitude": 106.8255247,
+          "latitude": -6.2048511,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 9124369263,
+          "name": "Setiabudi",
+          "longitude": 106.830218,
+          "latitude": -6.2093428,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11040189501,
+          "name": "Rasuna Said",
+          "longitude": 106.83222,
+          "latitude": -6.2216446,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11040189504,
+          "name": "Kuningan",
+          "longitude": 106.8331817,
+          "latitude": -6.2287874,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11040204405,
+          "name": "Pancoran",
+          "longitude": 106.8385133,
+          "latitude": -6.242158,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11040204408,
+          "name": "Cikoko",
+          "longitude": 106.857072,
+          "latitude": -6.2434874,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 9124369397,
+          "name": "Ciliwung",
+          "longitude": 106.8639697,
+          "latitude": -6.2434643,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11040204410,
+          "name": "Cawang",
+          "longitude": 106.8712235,
+          "latitude": -6.245926,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11040189488,
+          "name": "Taman Mini",
+          "longitude": 106.8805429,
+          "latitude": -6.2929106,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11040189486,
+          "name": "Kampung Rambutan",
+          "longitude": 106.8843581,
+          "latitude": -6.3095525,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11040189470,
+          "name": "Ciracas",
+          "longitude": 106.8866163,
+          "latitude": -6.3237685,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11040189468,
+          "name": "Harjamukti",
+          "longitude": 106.8956519,
+          "latitude": -6.3738957,
+          "role": "stop"
+        }
+      ]
+    },
+    {
+      "system": "lrt-jabodebek",
+      "osmRelationId": 16079479,
+      "osmVersion": 8,
+      "osmUpdatedAt": "2026-09-15T08:46:44Z",
+      "name": "Bekasi Line (Dukuh Atas → Jatimulya)",
+      "from": "Dukuh Atas",
+      "to": "Jatimulya",
+      "stops": [
+        {
+          "osmNodeId": 11040189499,
+          "name": "Dukuh Atas Bank Syariah Indonesia",
+          "longitude": 106.8255247,
+          "latitude": -6.2048511,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 9124369263,
+          "name": "Setiabudi",
+          "longitude": 106.830218,
+          "latitude": -6.2093428,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11040189501,
+          "name": "Rasuna Said",
+          "longitude": 106.83222,
+          "latitude": -6.2216446,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11040189504,
+          "name": "Kuningan",
+          "longitude": 106.8331817,
+          "latitude": -6.2287874,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11040204405,
+          "name": "Pancoran",
+          "longitude": 106.8385133,
+          "latitude": -6.242158,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11040204408,
+          "name": "Cikoko",
+          "longitude": 106.857072,
+          "latitude": -6.2434874,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 9124369397,
+          "name": "Ciliwung",
+          "longitude": 106.8639697,
+          "latitude": -6.2434643,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11040204410,
+          "name": "Cawang",
+          "longitude": 106.8712235,
+          "latitude": -6.245926,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11040189497,
+          "name": "Halim",
+          "longitude": 106.8872969,
+          "latitude": -6.2458773,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11040189495,
+          "name": "Jatibening Baru",
+          "longitude": 106.9279154,
+          "latitude": -6.2577426,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11040189493,
+          "name": "Cikunir 1",
+          "longitude": 106.9518542,
+          "latitude": -6.2566172,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11040189491,
+          "name": "Cikunir 2",
+          "longitude": 106.9631801,
+          "latitude": -6.2546804,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 4909917394,
+          "name": "Bekasi Barat",
+          "longitude": 106.9904133,
+          "latitude": -6.2529685,
+          "role": "stop"
+        },
+        {
+          "osmNodeId": 11040189489,
+          "name": "Jatimulya",
+          "longitude": 107.0216652,
+          "latitude": -6.2641263,
+          "role": "stop"
+        }
+      ]
+    }
+  ]
+}

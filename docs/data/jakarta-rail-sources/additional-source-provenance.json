@@ -1,0 +1,18 @@
+{
+  "retrievedOn": "2026-09-26",
+  "wikidata": {
+    "url": "https://query.wikidata.org/sparql?query=SELECT+%3Fitem+%3FitemLabel+%3Fcoord+WHERE+%7B+%3Fitem+wdt%3AP16+wd%3AQ20427104%3B+wdt%3AP625+%3Fcoord.+SERVICE+wikibase%3Alabel+%7B+bd%3AserviceParam+wikibase%3Alanguage+%22en%2Cid%22.+%7D%7D&format=json",
+    "license": "CC0-1.0",
+    "resultCount": 19,
+    "notes": "Includes planned Gunung Putri; Halim is a railway complex entity. Not automatically merged with OSM.",
+    "snapshot": "wikidata-jabodebek-query.json",
+    "sha256": "b962833ccc3ce99cfda3ae8166a2890f6ab32e721a5c0ef98dae081138a1c2c9"
+  },
+  "krlTimetable": {
+    "url": "https://kci.id/files/download/documents/Jadwal%20Commuter%20Line%20Jabodetabek%20-%20Februari%202026.pdf",
+    "sourceEdition": "February 2026; document title says update 25 February 2026",
+    "localRawPath": "var/transit/research/jakarta-rail-2026-09-26/krl-official-feb2026.pdf",
+    "sha256": "3bca29e4d083e8dc7112915c84d50eb2ada9722972649cd4e6f19793014fb931",
+    "status": "Downloaded historical official timetable, not verified as current."
+  }
+}
