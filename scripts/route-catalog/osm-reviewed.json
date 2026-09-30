@@ -1,0 +1,65 @@
+{
+  "retrievedOn": "2026-09-27",
+  "sourceUrl": "https://api.openstreetmap.org/api/0.6/map?bbox=106.822,-6.195,106.824,-6.192",
+  "attribution": "\u00a9 OpenStreetMap contributors",
+  "license": "https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "id": "5833636988",
+      "version": "7",
+      "latitude": "-6.1934835",
+      "longitude": "106.8228616",
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Plaza Indonesia",
+        "network": "Transjakarta",
+        "network:wikidata": "Q1671143",
+        "operator": "PT Transjakarta",
+        "public_transport": "platform",
+        "route_ref": "1N;1P;1T",
+        "shelter": "yes"
+      }
+    },
+    {
+      "id": "5833636989",
+      "version": "8",
+      "latitude": "-6.1932605",
+      "longitude": "106.8232401",
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Wisma Nusantara",
+        "network": "Transjakarta",
+        "network:wikidata": "Q1671143",
+        "operator": "PT Transjakarta",
+        "public_transport": "platform",
+        "route_ref": "1P;1N;1T",
+        "shelter": "yes"
+      }
+    },
+    {
+      "id": "11564482124",
+      "version": "8",
+      "latitude": "-6.1934397",
+      "longitude": "106.8230260",
+      "tags": {
+        "amenity": "bus_station",
+        "bus": "yes",
+        "departures_board": "realtime",
+        "highway": "bus_stop",
+        "name": "Bundaran HI ASTRA",
+        "network": "Transjakarta",
+        "network:wikidata": "Q1671143",
+        "old_name": "Bundaran HI",
+        "operator": "Transjakarta",
+        "public_transport": "platform",
+        "ref": "1-10",
+        "route_ref": "1;M1;6A;6B",
+        "shelter": "yes",
+        "wikidata": "Q19942580",
+        "wikipedia": "en:Bundaran HI ASTRA (Transjakarta)"
+      }
+    }
+  ]
+}

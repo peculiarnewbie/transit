@@ -365,9 +365,9 @@ qualification("Plan 016 route-helper release qualification", () => {
     const shellStyle = assetFiles.find((asset) => /^styles-.*\.css$/.test(asset.name));
     expect(shellStyle).toBeDefined();
     const shellCss = readFileSync(shellStyle!.path, "utf8");
-    expect(shellCss).toContain("@media (width <= 700px)");
-    expect(shellCss).toContain("max-height: min(26rem, 100dvh - 10rem)");
-    expect(shellCss).toContain("max-height: 46dvh");
+    // Side panel on wide screens, draggable bottom sheet over a full-height map on phones.
+    expect(shellCss).toContain("@media (width >= 760px)");
+    expect(shellCss).toContain("max-height: var(--sheet-max)");
     expect(shellCss).toContain("height: 100dvh");
     const lazyMapAssetsGzipBytes = assetFiles
       .filter((asset) => /MapCanvas|PassengerMap/.test(asset.name))

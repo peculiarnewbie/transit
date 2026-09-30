@@ -1,4 +1,5 @@
 import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/solid-router";
+import { onMount } from "solid-js";
 import { HydrationScript } from "solid-js/web";
 
 import styleCss from "../styles.css?url";
@@ -6,11 +7,15 @@ import styleCss from "../styles.css?url";
 export const rootHead = () => ({
   meta: [
     { name: "viewport", content: "width=device-width, initial-scale=1" },
-    { name: "color-scheme", content: "dark" },
-    { name: "theme-color", content: "#111827" },
-    { name: "description", content: "Transit worker application" },
+    { name: "color-scheme", content: "light" },
+    { name: "theme-color", content: "#ffffff" },
+    { name: "description", content: "Panduan rute bus TransJakarta" },
   ],
-  links: [{ rel: "stylesheet", href: styleCss }],
+  links: [
+    { rel: "stylesheet", href: styleCss },
+    // StyleX serves collected rules from a virtual stylesheet in development only.
+    ...(import.meta.env.DEV ? [{ rel: "stylesheet", href: "/virtual:stylex.css" }] : []),
+  ],
 });
 
 export const Route = createRootRoute({
@@ -19,8 +24,11 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
+  onMount(() => {
+    if (import.meta.env.DEV) void import("virtual:stylex:runtime");
+  });
   return (
-    <html lang="en">
+    <html lang="id">
       <head>
         <HydrationScript />
         <HeadContent />

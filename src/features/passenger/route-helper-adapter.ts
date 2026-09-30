@@ -1,22 +1,29 @@
-import { Effect, Schema } from "effect";
+import { Effect, Option, Schema } from "effect";
 
 import {
   ArtifactVersionsResponse,
   NearbyTransitResponse,
   PlaceSearchResponse,
   RouteGuideResponse,
+  RouteHelperApiError,
   type NearbyTransitRequest,
   type RouteGuideRequest,
 } from "../../runtime/route-helper-contracts.js";
 import { createOfflinePlaceSearch } from "./offline-place-search.js";
 
+const unavailableMessage = "Panduan rute sedang tidak tersedia. Coba lagi sebentar lagi.";
+const rejectedMessage = "Permintaan rute tidak dapat diproses.";
+
+/** Passenger copy for API rejections; the server's own messages are English diagnostics. */
 const errorMessage = async (response: Response): Promise<string> => {
-  if (response.status >= 500) return "Panduan rute sedang tidak tersedia. Coba lagi sebentar lagi.";
+  if (response.status >= 500) return unavailableMessage;
   try {
-    const body = (await response.json()) as { readonly error?: { readonly message?: string } };
-    return body.error?.message ?? "Permintaan rute tidak dapat diproses.";
+    const body = Schema.decodeUnknownOption(RouteHelperApiError)(await response.json());
+    return Option.isSome(body) && body.value.error.code === "INVALID_REQUEST"
+      ? "Tempat yang dipilih belum bisa dipakai. Coba pilih ulang tempatnya."
+      : rejectedMessage;
   } catch {
-    return "Permintaan rute tidak dapat diproses.";
+    return rejectedMessage;
   }
 };
 

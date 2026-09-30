@@ -1,7 +1,7 @@
 import { Cache, Effect, Exit, Schema } from "effect";
 import { GeographicBounds, PassengerPlaceId } from "../../domain/place/index.js";
 import { TransitPlaceId } from "../../discovery/transit/ids.js";
-import { Coordinate } from "../../runtime/api-contracts.js";
+import { Coordinate } from "../../runtime/coordinate.js";
 import type {
   PassengerPlaceSearchResult,
   PlaceSearchResponse,

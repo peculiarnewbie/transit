@@ -26,6 +26,7 @@ import {
   selectDirectionLabel,
   type SelectedDirectionLabel,
 } from "./direction-label.js";
+import type { GuideLineCatalog, LineProfile, StopInfrastructure } from "./line-profile.js";
 import { MalformedGuideGraph } from "./model.js";
 
 export type BoardAlightPolicy = "Allowed" | "Forbidden";
@@ -50,6 +51,24 @@ export interface GuidePattern {
   /** Geographic distance profile, precomputed for O(1) leg costs. */
   readonly cumulativeDistanceMeters: ReadonlyArray<number>;
   readonly cumulativeUnknownDistanceCount: ReadonlyArray<number>;
+  /** Out-and-back patterns: the headed-to end depends on where the passenger boards. */
+  readonly loopDirection?: LoopDirection;
+}
+
+/**
+ * TransJakarta publishes out-and-back trips as one pattern whose headsign
+ * names both ends ("Senayan BANK Jakarta dan Ragunan"). Boarding before the
+ * turnaround heads to the far end; boarding at or after it heads back.
+ */
+export interface LoopDirection {
+  readonly turnaroundSequence: number;
+  readonly outboundLabel: string;
+  readonly returnLabel: string;
+  /**
+   * Single-headsign circular patterns keep their published label except where
+   * that label names the boarding stop itself ("arah Monas" at Monas).
+   */
+  readonly onlyAtSequences?: ReadonlyArray<number>;
 }
 
 export interface BoardingOccurrence {
@@ -109,6 +128,9 @@ export interface GuideGraph {
   readonly siblingStopIdsByStopId: ReadonlyMap<string, ReadonlyArray<StopId>>;
   readonly findings: ReadonlyArray<GuideGraphValidationFinding>;
   readonly duplicateSequenceCollapseCount: number;
+  /** Empty when no route catalog was supplied; category levers then have no effect. */
+  readonly lineProfileByRouteId: ReadonlyMap<string, LineProfile>;
+  readonly stopInfrastructureById: ReadonlyMap<string, StopInfrastructure>;
 }
 
 const passengerLineName = (route: Route): string =>
@@ -188,7 +210,7 @@ const buildSiblingIndex = (stops: ReadonlyArray<Stop>) => {
 const transferAllowed = (transfer: Transfer) =>
   transfer.kind === "Recommended" || transfer.kind === "Timed" || transfer.kind === "MinimumTime";
 
-const stopDistanceMeters = (left: Stop, right: Stop): number | undefined => {
+export const stopDistanceMeters = (left: Stop, right: Stop): number | undefined => {
   if (left.location._tag !== "Placed" || right.location._tag !== "Placed") return undefined;
   const radians = (degrees: number) => (degrees * Math.PI) / 180;
   const latitudeDelta = radians(right.location.latitude - left.location.latitude);
@@ -223,6 +245,95 @@ const cumulativePatternDistanceMeters = (
     );
   }
   return { distanceMeters, unknownDistanceCount };
+};
+
+const normalizedPlaceName = (name: string): string =>
+  name
+    .toLocaleLowerCase("id")
+    .replace(/\b(term\.|terminal|stasiun|st\.|halte|sbr\.|transport hub)\s*/g, "")
+    .replace(/\s+(arah\s+\S+|\d+)$/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+
+const namesMatch = (left: string, right: string): boolean => {
+  const a = normalizedPlaceName(left);
+  const b = normalizedPlaceName(right);
+  return a !== "" && b !== "" && (a.includes(b) || b.includes(a));
+};
+
+/** Derive boarding-dependent direction labels for "A dan B" or closed-loop patterns. */
+export const loopDirectionFor = (
+  stopIds: ReadonlyArray<StopId>,
+  headsign: string,
+  stopsById: ReadonlyMap<string, Stop>,
+): LoopDirection | undefined => {
+  const stops = stopIds.map((stopId) => stopsById.get(stopId));
+  const first = stops[0];
+  const last = stops.at(-1);
+  if (first === undefined || last === undefined || stops.length < 3) return undefined;
+  const parts = headsign
+    .split(/\s+dan\s+/i)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const closedLoop = first.id === last.id || namesMatch(first.name, last.name);
+  if (parts.length < 2 && !closedLoop) return undefined;
+  const selfNamingSequences =
+    parts.length < 2
+      ? stops.flatMap((stop, index) =>
+          stop !== undefined && namesMatch(stop.name, headsign) ? [index] : [],
+        )
+      : [];
+  if (parts.length < 2 && selfNamingSequences.length === 0) return undefined;
+
+  // Usually "<turnaround> dan <start>"; fall back to the last part as the start.
+  const namedStart = parts.findIndex((part) =>
+    namesMatch(part.split(/\s+via\s+/i)[0]!, first.name),
+  );
+  // The feed writes "<turnaround> dan <start>"; abbreviations ("JIS") defeat name matching.
+  const startIndex = namedStart >= 0 ? namedStart : parts.length - 1;
+  const startPart = parts.length >= 2 ? (parts[startIndex] ?? parts.at(-1)!) : undefined;
+  const farParts = parts.length >= 2 ? parts.filter((_, index) => index !== startIndex) : [];
+
+  let turnaroundSequence = -1;
+  for (const part of farParts) {
+    const name = part.split(/\s+via\s+/i)[0]!;
+    turnaroundSequence = stops.findIndex(
+      (stop, index) =>
+        index > 0 && index < stops.length - 1 && stop !== undefined && namesMatch(stop.name, name),
+    );
+    if (turnaroundSequence > 0) break;
+  }
+  if (turnaroundSequence <= 0) {
+    // No name match: the geographically farthest stop from the start is the turnaround.
+    let farthest = -1;
+    stops.forEach((stop, index) => {
+      if (index === 0 || index === stops.length - 1 || stop === undefined) return;
+      const distance = stopDistanceMeters(first, stop) ?? -1;
+      if (distance > farthest) {
+        farthest = distance;
+        turnaroundSequence = index;
+      }
+    });
+  }
+  if (turnaroundSequence <= 0) return undefined;
+  const turnaround = stops[turnaroundSequence]!;
+  return {
+    turnaroundSequence,
+    outboundLabel: farParts.length > 0 ? farParts.join(" / ") : turnaround.name,
+    returnLabel: startPart ?? headsign,
+    ...(parts.length < 2 ? { onlyAtSequences: selfNamingSequences } : {}),
+  };
+};
+
+/** Passenger direction for a ride boarded at `sequence` of this pattern. */
+export const directionLabelForBoarding = (pattern: GuidePattern, sequence: number): string => {
+  const loop = pattern.loopDirection;
+  if (loop === undefined) return pattern.direction.label;
+  if (loop.onlyAtSequences !== undefined)
+    return loop.onlyAtSequences.includes(sequence) && sequence < loop.turnaroundSequence
+      ? loop.outboundLabel
+      : pattern.direction.label;
+  return sequence < loop.turnaroundSequence ? loop.outboundLabel : loop.returnLabel;
 };
 
 const walkingCellKey = (latitude: number, longitude: number) =>
@@ -296,6 +407,8 @@ export interface CompileGuideGraphOptions {
   readonly placeIndex?: TransitPlaceIndex;
   readonly overrides?: unknown;
   readonly reviewedDirectionLabels?: ReviewedDirectionLabelSet;
+  /** Line categories and stop infrastructure for category levers; optional. */
+  readonly lineCatalog?: GuideLineCatalog;
 }
 
 export const compileGuideGraph = Effect.fn("RouteGuide.compileGuideGraph")(function* (
@@ -469,6 +582,8 @@ export const compileGuideGraph = Effect.fn("RouteGuide.compileGuideGraph")(funct
       cumulativeDistanceMeters: distanceProfile.distanceMeters,
       cumulativeUnknownDistanceCount: distanceProfile.unknownDistanceCount,
     };
+    const loopDirection = loopDirectionFor(pattern.stopIds, direction.label, stopsById);
+    if (loopDirection !== undefined) Object.assign(guidePattern, { loopDirection });
     seenSequences.set(key, guidePattern);
     guidePatterns.push(guidePattern);
   }
@@ -539,6 +654,8 @@ export const compileGuideGraph = Effect.fn("RouteGuide.compileGuideGraph")(funct
     siblingStopIdsByStopId,
     findings,
     duplicateSequenceCollapseCount,
+    lineProfileByRouteId: new Map(Object.entries(options.lineCatalog?.lines ?? {})),
+    stopInfrastructureById: new Map(Object.entries(options.lineCatalog?.stops ?? {})),
   } satisfies GuideGraph;
 });
 

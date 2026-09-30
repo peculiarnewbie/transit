@@ -3,6 +3,7 @@ import { Context, Data, Effect, Exit, Layer, ManagedRuntime, Schema, ScopedCache
 import { NetworkSnapshot } from "../domain/transit/index.js";
 import { Router, RoutingIndex } from "../routing/index.js";
 import { ArtifactStore, type LayerOptions } from "./artifact-store.js";
+import { GuideResultCache } from "./guide-result-cache.js";
 import { PlaceArtifactStore } from "./place-artifact-store.js";
 import { RouteHelperQuery } from "./route-helper-query.js";
 import { RouteQuery } from "./route-query.js";
@@ -34,6 +35,7 @@ export interface HelperLayerOptions {
   readonly placesManifestUrl: string;
   readonly fetch?: typeof globalThis.fetch;
   readonly allowFixturePlaces?: boolean;
+  readonly guideCache?: GuideResultCache.Options;
 }
 
 const helperServicesLayer = (options: HelperLayerOptions) => {
@@ -51,7 +53,7 @@ const helperServicesLayer = (options: HelperLayerOptions) => {
         fetch: options.fetch,
       });
   const artifacts = Layer.merge(networkLayer, placesLayer);
-  const helperLayer = Layer.unwrap(RouteHelperQuery.composeHelperLayers()).pipe(
+  const helperLayer = Layer.unwrap(RouteHelperQuery.composeHelperLayers(options.guideCache)).pipe(
     Layer.provide(artifacts),
   );
   return helperLayer;
@@ -69,6 +71,7 @@ class HelperKey extends Data.Class<{
   readonly placesManifestUrl: string;
   readonly fetch: typeof globalThis.fetch;
   readonly allowFixturePlaces: boolean;
+  readonly guideCache: GuideResultCache.Options | undefined;
 }> {}
 
 const makePool = Effect.gen(function* () {
@@ -82,7 +85,13 @@ const makePool = Effect.gen(function* () {
   const helpers = yield* ScopedCache.makeWith({
     capacity: 2,
     timeToLive: (exit) => (Exit.isSuccess(exit) ? "10 minutes" : 0),
-    lookup: (options: HelperKey) => Layer.build(helperLayerWith(options)),
+    lookup: (options: HelperKey) =>
+      Layer.build(
+        helperLayerWith({
+          ...options,
+          ...(options.guideCache === undefined ? {} : { guideCache: options.guideCache }),
+        }),
+      ),
   });
   return {
     routeQuery: Effect.fn("ApplicationRuntime.routeQuery")(function* (
@@ -107,6 +116,7 @@ const makePool = Effect.gen(function* () {
           placesManifestUrl: options.placesManifestUrl,
           fetch: options.fetch ?? globalThis.fetch,
           allowFixturePlaces: options.allowFixturePlaces ?? false,
+          guideCache: options.guideCache,
         }),
       );
       return Context.get(context, RouteHelperQuery.Service);
@@ -149,15 +159,46 @@ export const runStopSearch = (
     }),
   );
 
+/**
+ * On Workers, guide results are also shared across isolates in a data centre
+ * through the Cache API. Elsewhere (tests, Node) only the in-memory tier runs.
+ */
+const workerGuideCache: GuideResultCache.Options | undefined =
+  typeof caches === "undefined"
+    ? undefined
+    : {
+        ...GuideResultCache.defaultOptions,
+        // DOM typings lack the Workers-specific default cache.
+        shared: (caches as unknown as { readonly default: GuideResultCache.SharedResponseCache })
+          .default,
+      };
+
+// Stable per origin: helper pool keys compare options by reference.
+const guideCacheOptionsByOrigin = new Map<string, GuideResultCache.Options>();
+const guideCacheOptionsFor = (networkManifestUrl: string): GuideResultCache.Options | undefined => {
+  if (workerGuideCache === undefined) return undefined;
+  const origin = new URL(networkManifestUrl).origin;
+  let options = guideCacheOptionsByOrigin.get(origin);
+  if (options === undefined) {
+    options = { ...workerGuideCache, sharedKeyOrigin: origin };
+    guideCacheOptionsByOrigin.set(origin, options);
+  }
+  return options;
+};
+
 const defaultHelperOptions = (
   networkManifestUrl: string,
   placesManifestUrl: string,
   fetcher: typeof globalThis.fetch,
-): HelperLayerOptions => ({
-  networkManifestUrl,
-  placesManifestUrl,
-  fetch: fetcher,
-});
+): HelperLayerOptions => {
+  const guideCache = guideCacheOptionsFor(networkManifestUrl);
+  return {
+    networkManifestUrl,
+    placesManifestUrl,
+    fetch: fetcher,
+    ...(guideCache === undefined ? {} : { guideCache }),
+  };
+};
 
 export const runPlaceSearch = (
   networkManifestUrl: string,

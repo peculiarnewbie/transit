@@ -6,6 +6,7 @@ import { TransitPlaceProjection } from "../discovery/transit/index.js";
 import { NetworkSnapshot, type Stop } from "../domain/transit/index.js";
 import type { GuideGraph } from "../route-guide/graph.js";
 import { projectInstructions } from "../route-guide/instructions.js";
+import { selectPassengerAlternatives } from "../route-guide/itinerary-policy.js";
 import type {
   GuideAlternative,
   RouteGuideError,
@@ -13,7 +14,17 @@ import type {
   RouteGuideResult,
 } from "../route-guide/model.js";
 import { RouteGuide } from "../route-guide/index.js";
+import {
+  GuidePolicy,
+  guideCost,
+  withOverrides,
+  type GuidePolicy as GuidePolicyType,
+} from "../route-guide/guide-policy.js";
+import routeGuidePolicyConfig from "../../config/route-guide-policy.json";
+import guideLineCatalogJson from "../../public/artifacts/route-catalog/transjakarta-20260630-v2-catalog-v1.guide.json";
+import { GuideLineCatalog } from "../route-guide/line-profile.js";
 import { ArtifactStore } from "./artifact-store.js";
+import { GuideResultCache } from "./guide-result-cache.js";
 import { PlaceArtifactStore } from "./place-artifact-store.js";
 import {
   type ArtifactVersionsResponse,
@@ -28,6 +39,21 @@ import {
   PlaceSearchRequest as PlaceSearchRequestSchema,
   RouteGuideRequest as RouteGuideRequestSchema,
 } from "./route-helper-contracts.js";
+
+const haversineMeters = (
+  from: { readonly latitude: number; readonly longitude: number },
+  to: { readonly latitude: number; readonly longitude: number },
+): number => {
+  const radians = (degrees: number) => (degrees * Math.PI) / 180;
+  const latitudeDelta = radians(to.latitude - from.latitude);
+  const longitudeDelta = radians(to.longitude - from.longitude);
+  const haversine =
+    Math.sin(latitudeDelta / 2) ** 2 +
+    Math.cos(radians(from.latitude)) *
+      Math.cos(radians(to.latitude)) *
+      Math.sin(longitudeDelta / 2) ** 2;
+  return 6_371_000 * 2 * Math.asin(Math.min(1, Math.sqrt(haversine)));
+};
 
 export class InvalidRouteHelperQuery extends Schema.TaggedErrorClass<InvalidRouteHelperQuery>()(
   "RouteHelperQuery.InvalidQuery",
@@ -44,6 +70,10 @@ export class IncompatibleArtifacts extends Schema.TaggedErrorClass<IncompatibleA
     requiredNetworkArtifactVersion: Schema.String,
   },
 ) {}
+
+/** Deployed ranking and search levers; invalid configuration fails at startup. */
+export const deployedGuidePolicy: GuidePolicyType =
+  Schema.decodeUnknownSync(GuidePolicy)(routeGuidePolicyConfig);
 
 const formatLineList = (names: ReadonlyArray<string>): string => {
   if (names.length === 0) return "";
@@ -89,11 +119,10 @@ const differenceSummary = (
  */
 export const distinctPassengerAlternatives = (
   alternatives: ReadonlyArray<GuideAlternative>,
+  policy: GuidePolicyType = deployedGuidePolicy,
 ): ReadonlyArray<GuideAlternative> => {
   const byJourney = new Map<string, GuideAlternative>();
-  const connectorDistance = (alternative: GuideAlternative) =>
-    (alternative.metrics.originCandidateDistanceMeters ?? 0) +
-    (alternative.metrics.destinationCandidateDistanceMeters ?? 0);
+  const cost = (alternative: GuideAlternative) => guideCost(alternative.metrics, policy);
   for (const alternative of alternatives) {
     const instructions = projectInstructions(alternative);
     const key = JSON.stringify(
@@ -102,10 +131,9 @@ export const distinctPassengerAlternatives = (
       })),
     );
     const current = byJourney.get(key);
-    if (current === undefined || connectorDistance(alternative) < connectorDistance(current))
-      byJourney.set(key, alternative);
+    if (current === undefined || cost(alternative) < cost(current)) byJourney.set(key, alternative);
   }
-  return [...byJourney.values()];
+  return [...byJourney.values()].sort((left, right) => cost(left) - cost(right));
 };
 
 const guideCandidatesFor = (
@@ -122,6 +150,70 @@ const exactGuideCandidateFor = (place: SelectedPlace): RouteGuideQuery["origins"
   place.transitPlaceId === undefined
     ? undefined
     : [{ transitPlaceId: place.transitPlaceId, geographicDistanceMeters: 0 }];
+
+/**
+ * Round access distances for ranking and cache keys, so nearby pins share
+ * results; the passenger still sees the exact distances (see below).
+ */
+const quantizedCandidates = (
+  candidates: RouteGuideQuery["origins"],
+  quantumMeters: number,
+): RouteGuideQuery["origins"] =>
+  quantumMeters <= 0
+    ? candidates
+    : candidates.map((candidate) =>
+        candidate.geographicDistanceMeters === undefined
+          ? candidate
+          : {
+              ...candidate,
+              geographicDistanceMeters:
+                Math.round(candidate.geographicDistanceMeters / quantumMeters) * quantumMeters,
+            },
+      );
+
+const candidateKeyParts = (candidates: RouteGuideQuery["origins"]) =>
+  candidates
+    .map((candidate) => [
+      candidate.transitPlaceId,
+      candidate.geographicDistanceMeters ?? null,
+      candidate.rankingPenaltyMeters ?? 0,
+    ])
+    .sort((left, right) => String(left[0]).localeCompare(String(right[0])));
+
+const distancesByPlace = (candidates: RouteGuideQuery["origins"]) =>
+  new Map(
+    candidates.flatMap((candidate) =>
+      candidate.geographicDistanceMeters === undefined
+        ? []
+        : [[candidate.transitPlaceId as string, candidate.geographicDistanceMeters] as const],
+    ),
+  );
+
+/** Put the request's exact access distances back into a (possibly shared) result. */
+const withExactAccessDistances = (
+  alternative: PassengerGuideAlternative,
+  origins: ReadonlyMap<string, number>,
+  destinations: ReadonlyMap<string, number>,
+): PassengerGuideAlternative => {
+  const patch = <M extends PassengerGuideAlternative["metrics"]>(metrics: M): M => {
+    const origin = origins.get(alternative.origin.transitPlaceId);
+    const destination = destinations.get(alternative.destination.transitPlaceId);
+    return {
+      ...metrics,
+      ...(metrics.originCandidateDistanceMeters === undefined || origin === undefined
+        ? {}
+        : { originCandidateDistanceMeters: origin }),
+      ...(metrics.destinationCandidateDistanceMeters === undefined || destination === undefined
+        ? {}
+        : { destinationCandidateDistanceMeters: destination }),
+    };
+  };
+  return {
+    ...alternative,
+    metrics: patch(alternative.metrics),
+    alternative: { ...alternative.alternative, metrics: patch(alternative.alternative.metrics) },
+  };
+};
 
 const placedCoordinate = (stop: Stop): readonly [number, number] | undefined =>
   stop.location._tag === "Placed" ? [stop.location.longitude, stop.location.latitude] : undefined;
@@ -157,18 +249,26 @@ const simplifyGeometry = (coordinates: ReadonlyArray<readonly [number, number]>)
   return simplified;
 };
 
-const rideSegmentsFor = (
+interface RideStepGeometry {
+  readonly color: string;
+  readonly boardingCoordinate?: readonly [number, number];
+  readonly alightingCoordinate?: readonly [number, number];
+  readonly coordinates?: ReadonlyArray<readonly [number, number]>;
+}
+
+/** Geometry and published color for each ride step, aligned with `alternative.rideSteps`. */
+const rideStepGeometriesFor = (
   graph: GuideGraph,
   geometryById: ReadonlyMap<string, ReadonlyArray<readonly [number, number]>>,
   routeColorById: ReadonlyMap<string, string>,
   alternative: GuideAlternative,
-) =>
-  alternative.rideSteps.flatMap((step) => {
+): ReadonlyArray<RideStepGeometry> =>
+  alternative.rideSteps.map((step): RideStepGeometry => {
     const option = step.lineOptions[0];
-    if (option?.geometryId === undefined) return [];
-    const pattern = graph.patterns.find((candidate) => candidate.patternId === option.patternId);
-    const geometry = geometryById.get(option.geometryId);
-    if (pattern === undefined || geometry === undefined || geometry.length < 2) return [];
+    const color =
+      (option === undefined ? undefined : routeColorById.get(option.routeId)) ?? "#31556f";
+    const pattern = graph.patterns.find((candidate) => candidate.patternId === option?.patternId);
+    if (option === undefined || pattern === undefined) return { color };
 
     const boardingIndexes = pattern.stopIds
       .map((stopId, index) =>
@@ -185,7 +285,7 @@ const rideSegmentsFor = (
         alightingIndexes.filter((to) => to > from).map((to) => ({ from, to, length: to - from })),
       )
       .sort((left, right) => left.length - right.length)[0];
-    if (range === undefined) return [];
+    if (range === undefined) return { color };
 
     const boardingStop = graph.stopsById.get(pattern.stopIds[range.from]!);
     const alightingStop = graph.stopsById.get(pattern.stopIds[range.to]!);
@@ -193,7 +293,20 @@ const rideSegmentsFor = (
       boardingStop === undefined ? undefined : placedCoordinate(boardingStop);
     const alightingCoordinate =
       alightingStop === undefined ? undefined : placedCoordinate(alightingStop);
-    if (boardingCoordinate === undefined || alightingCoordinate === undefined) return [];
+    const endpoints = {
+      color,
+      ...(boardingCoordinate === undefined ? {} : { boardingCoordinate }),
+      ...(alightingCoordinate === undefined ? {} : { alightingCoordinate }),
+    };
+    const geometry =
+      option.geometryId === undefined ? undefined : geometryById.get(option.geometryId);
+    if (
+      boardingCoordinate === undefined ||
+      alightingCoordinate === undefined ||
+      geometry === undefined ||
+      geometry.length < 2
+    )
+      return endpoints;
     const geometryRange = nearestCoordinateIndexes(geometry, boardingCoordinate)
       .flatMap((from) =>
         nearestCoordinateIndexes(geometry, alightingCoordinate)
@@ -206,11 +319,9 @@ const rideSegmentsFor = (
           })),
       )
       .sort((left, right) => left.distance - right.distance || left.length - right.length)[0];
-    if (geometryRange === undefined) return [];
+    if (geometryRange === undefined) return endpoints;
     const segment = simplifyGeometry(geometry.slice(geometryRange.from, geometryRange.to + 1));
-    return segment.length < 2
-      ? []
-      : [{ coordinates: segment, color: routeColorById.get(option.routeId) ?? "#31556f" }];
+    return segment.length < 2 ? endpoints : { ...endpoints, coordinates: segment };
   });
 
 const straightLineWalkSegmentsFor = (graph: GuideGraph, alternative: GuideAlternative) => {
@@ -251,7 +362,12 @@ const toPassengerAlternative = (
   routeColorById: ReadonlyMap<string, string>,
 ): PassengerGuideAlternative => {
   const instructions = projectInstructions(alternative);
-  const rideSegments = rideSegmentsFor(graph, geometryById, routeColorById, alternative);
+  const stepGeometries = rideStepGeometriesFor(graph, geometryById, routeColorById, alternative);
+  const rideSegments = stepGeometries.flatMap((geometry) =>
+    geometry.coordinates === undefined
+      ? []
+      : [{ coordinates: geometry.coordinates, color: geometry.color }],
+  );
   const straightLineWalkSegments = straightLineWalkSegmentsFor(graph, alternative);
   return {
     id: alternative.id,
@@ -261,6 +377,7 @@ const toPassengerAlternative = (
     transferCount: alternative.metrics.transferCount,
     rideSteps: alternative.rideSteps.map((step, stepIndex) => {
       const instruction = instructions.rideSteps[stepIndex]!;
+      const geometry = stepGeometries[stepIndex];
       return {
         summary: instruction.summary,
         lineBadges: [...instruction.lineBadges],
@@ -281,6 +398,13 @@ const toPassengerAlternative = (
         lineOptions: step.lineOptions,
         boarding: step.boarding,
         alighting: step.alighting,
+        ...(geometry === undefined ? {} : { lineColor: geometry.color }),
+        ...(geometry?.boardingCoordinate === undefined
+          ? {}
+          : { boardingCoordinate: geometry.boardingCoordinate }),
+        ...(geometry?.alightingCoordinate === undefined
+          ? {}
+          : { alightingCoordinate: geometry.alightingCoordinate }),
       };
     }),
     transfers: alternative.transfers.map((transfer, transferIndex) => {
@@ -337,6 +461,7 @@ export const make = Effect.fn("RouteHelperQuery.make")(function* () {
   const places = yield* PlaceArtifactStore.Service;
   const discovery = yield* PassengerPlaceDiscovery.Service;
   const guideService = yield* RouteGuide.Service;
+  const guideCache = yield* GuideResultCache.Service;
   const geometryById = new Map(
     network.geometry.geometries.map((geometry) => [geometry.id, geometry.coordinates]),
   );
@@ -373,35 +498,106 @@ export const make = Effect.fn("RouteHelperQuery.make")(function* () {
     } satisfies ArtifactVersionsResponse),
   );
 
+  const placeLocation = (placeId: string) => {
+    const location = guideService.graph.placesById.get(placeId)?.representativeLocation;
+    return location?._tag === "Placed" ? location : undefined;
+  };
+
+  /** Straight-line lower bound on riding between any origin and destination candidate. */
+  const minimumStraightLineMeters = (
+    origins: RouteGuideQuery["origins"],
+    destinations: RouteGuideQuery["destinations"],
+  ): number => {
+    let minimum = Number.POSITIVE_INFINITY;
+    for (const origin of origins) {
+      const from = placeLocation(origin.transitPlaceId);
+      if (from === undefined) continue;
+      for (const destination of destinations) {
+        const to = placeLocation(destination.transitPlaceId);
+        if (to === undefined) continue;
+        minimum = Math.min(minimum, haversineMeters(from, to));
+      }
+    }
+    // Walking links may cover part of the gap without riding.
+    return Number.isFinite(minimum) ? Math.max(0, minimum - 2 * 400) : 0;
+  };
+
   const searchGuideCandidates = Effect.fn("RouteHelperQuery.searchGuideCandidates")(function* (
     origins: RouteGuideQuery["origins"],
     destinations: RouteGuideQuery["destinations"],
     transferCeiling: number,
     maximumAlternatives: number,
+    policy: GuidePolicyType,
   ) {
-    let result: RouteGuideResult | undefined;
-    // One-transfer search already contains all direct paths, so starting at one
-    // avoids rebuilding identical direct-search state on every normal request.
-    const initialTransferLimit = transferCeiling === 0 ? 0 : 1;
-    for (
-      let maximumTransfers = initialTransferLimit;
-      maximumTransfers <= transferCeiling;
-      maximumTransfers += 1
-    ) {
-      result = yield* guideService.guide({
+    const guideAt = (
+      maximumTransfers: number,
+      deepening?: { readonly minimumTransfers: number; readonly maximumCost: number },
+    ) =>
+      guideService.guide({
         origins,
         destinations,
         maximumTransfers,
         maximumOriginCandidates: Math.min(12, origins.length),
         maximumDestinationCandidates: Math.min(12, destinations.length),
         maximumAlternatives,
-        // The adaptive loop finds ordinary routes in shallow rounds. Keep an
-        // uncovered three-transfer query from monopolizing a Worker after the
-        // useful shallow search space has already been exhausted.
-        maximumExpandedStates: 20_000,
+        maximumExpandedStates: policy.searchStateBudget,
+        policy,
+        ...deepening,
       });
+    const straightLine = minimumStraightLineMeters(origins, destinations);
+    let result: RouteGuideResult | undefined;
+    let foundAt: number | undefined;
+    // One-transfer search already contains all direct paths, so starting at one
+    // avoids rebuilding identical direct-search state on every normal request.
+    for (
+      let maximumTransfers = transferCeiling === 0 ? 0 : 1;
+      maximumTransfers <= transferCeiling;
+      maximumTransfers += 1
+    ) {
+      if (result?._tag === "GuidesFound") {
+        // Continue only while an extra transfer could still undercut the best
+        // strategy found so far.
+        const costs = result.alternatives.map((alternative) =>
+          guideCost(alternative.metrics, policy),
+        );
+        const best = Math.min(...costs);
+        const deeperLowerBound = maximumTransfers * policy.transferPenaltyMeters + straightLine;
+        if (
+          !policy.deepenWhileCheaperPossible ||
+          best <= deeperLowerBound ||
+          maximumTransfers - (foundAt ?? maximumTransfers) > policy.maximumExtraTransferDepth
+        )
+          break;
+        // The deeper pass reports only paths with the new transfer count and
+        // prunes anything the selection below could not show: costlier than
+        // the ratio cut, or, with a full list, costlier than every alternative
+        // already shown (it would rank below all of them). Selecting over the
+        // union equals selecting over one full deeper search, because the
+        // shallow alternatives kept earlier are exactly those that could survive.
+        const ratioCut = best * policy.maximumCostRatio + policy.maximumCostSlackMeters;
+        const deeper = yield* guideAt(maximumTransfers, {
+          minimumTransfers: maximumTransfers,
+          maximumCost:
+            costs.length >= maximumAlternatives ? Math.min(ratioCut, Math.max(...costs)) : ratioCut,
+        }).pipe(Effect.catchTag("RouteGuide.GuideSearchExceeded", () => Effect.succeed(undefined)));
+        if (deeper?._tag === "GuidesFound") {
+          const [first, ...rest] = selectPassengerAlternatives(
+            [...result.alternatives, ...deeper.alternatives],
+            maximumAlternatives,
+            policy,
+          );
+          if (first !== undefined)
+            result = {
+              _tag: "GuidesFound",
+              alternatives: [first, ...rest],
+              expandedStates: (result.expandedStates ?? 0) + (deeper.expandedStates ?? 0),
+            };
+        }
+        continue;
+      }
+      result = yield* guideAt(maximumTransfers);
+      if (result._tag === "GuidesFound") foundAt = maximumTransfers;
       if (result._tag === "InvalidCandidateSet") break;
-      if (result._tag === "GuidesFound") break;
     }
     if (result === undefined)
       return yield* Effect.die("Route-guide iterative search did not execute");
@@ -485,6 +681,58 @@ export const make = Effect.fn("RouteHelperQuery.make")(function* () {
     } satisfies NearbyTransitResponse;
   });
 
+  // Neighbours of a chosen stop depend only on the stop and three levers, and
+  // the lookup scans every place, so cache it (bounded; oldest dropped first).
+  const neighboursByChoice = new Map<string, RouteGuideQuery["origins"]>();
+  const neighbouringCandidates = Effect.fn("RouteHelperQuery.neighbouringCandidates")(function* (
+    exact: RouteGuideQuery["origins"],
+    policy: GuidePolicyType,
+  ) {
+    const memoKey = `${exact.map((candidate) => candidate.transitPlaceId).join(",")}|${policy.selectedStopNeighborRadiusMeters}|${policy.selectedStopNeighborMaximum}|${policy.selectedStopNeighborPenaltyMeters}`;
+    const remembered = neighboursByChoice.get(memoKey);
+    if (remembered !== undefined) return remembered;
+    const resolved = yield* resolveNeighbours(exact, policy);
+    neighboursByChoice.set(memoKey, resolved);
+    if (neighboursByChoice.size > 4_096)
+      neighboursByChoice.delete(neighboursByChoice.keys().next().value!);
+    return resolved;
+  });
+
+  const resolveNeighbours = Effect.fn("RouteHelperQuery.resolveNeighbours")(function* (
+    exact: RouteGuideQuery["origins"],
+    policy: GuidePolicyType,
+  ) {
+    const chosen = exact[0];
+    const location = chosen === undefined ? undefined : placeLocation(chosen.transitPlaceId);
+    if (
+      chosen === undefined ||
+      location === undefined ||
+      policy.selectedStopNeighborRadiusMeters <= 0 ||
+      policy.selectedStopNeighborMaximum <= 0
+    )
+      return exact;
+    const outcome = yield* discovery
+      .nearbyTransit(
+        {
+          coordinate: { latitude: location.latitude, longitude: location.longitude },
+          radiusMeters: Math.max(50, policy.selectedStopNeighborRadiusMeters),
+          maxCount: Math.min(12, policy.selectedStopNeighborMaximum + 1),
+        },
+        guideService.graph.places,
+      )
+      .pipe(Effect.catch(() => Effect.succeed(undefined)));
+    if (outcome?._tag !== "Choices") return exact;
+    const neighbours = outcome.choices
+      .filter((choice) => choice.transitPlaceId !== chosen.transitPlaceId)
+      .slice(0, policy.selectedStopNeighborMaximum)
+      .map((choice) => ({
+        transitPlaceId: choice.transitPlaceId,
+        geographicDistanceMeters: Math.round(choice.geographicDistanceMeters),
+        rankingPenaltyMeters: policy.selectedStopNeighborPenaltyMeters,
+      }));
+    return [...exact, ...neighbours];
+  });
+
   const guide = Effect.fn("RouteHelperQuery.guide")(function* (input: unknown) {
     const decoded = yield* Schema.decodeUnknownEffect(RouteGuideRequestSchema)(input).pipe(
       Effect.mapError(
@@ -515,26 +763,55 @@ export const make = Effect.fn("RouteHelperQuery.make")(function* () {
     // A selected transit place is an explicit passenger choice, not a geographic
     // hint. Never replace it with a nearby stop: that can change both the
     // boarding stop and the direction of travel without telling the passenger.
-    const routableOrigins = exactOrigins ?? origins;
-    const routableDestinations = exactDestinations ?? destinations;
+    const policy = withOverrides(deployedGuidePolicy, decoded.policy);
+    // Nearby stops are added, never substituted: the chosen stop stays at
+    // distance zero, and any walk to a neighbour is costed and shown.
+    const routableOrigins =
+      exactOrigins === undefined ? origins : yield* neighbouringCandidates(exactOrigins, policy);
+    const routableDestinations =
+      exactDestinations === undefined
+        ? destinations
+        : yield* neighbouringCandidates(exactDestinations, policy);
     const transferCeiling = decoded.maximumTransfers ?? 3;
     // Four distinct strategies are enough to compare without turning minor
     // route variants into a wall of near-duplicate cards.
     const maximumAlternatives = Math.min(decoded.maximumAlternatives ?? 4, 4);
-    const result = yield* searchGuideCandidates(
+    const searchOrigins = quantizedCandidates(
       routableOrigins,
+      policy.candidateDistanceQuantumMeters,
+    );
+    const searchDestinations = quantizedCandidates(
       routableDestinations,
+      policy.candidateDistanceQuantumMeters,
+    );
+    const cacheKey = GuideResultCache.cacheKeyFor({
+      schema: 1,
+      network: network.version,
+      places: places.version,
+      policy,
       transferCeiling,
       maximumAlternatives,
-    );
-
-    if (result._tag === "GuidesFound") {
-      const alternatives = distinctPassengerAlternatives(result.alternatives);
-      return {
-        _tag: "GuidesFound" as const,
-        origin: decoded.origin,
-        destination: decoded.destination,
-        alternatives: alternatives.map((alternative, index) =>
+      origins: candidateKeyParts(searchOrigins),
+      destinations: candidateKeyParts(searchDestinations),
+    });
+    const { value: cached, source } = yield* guideCache.getOrCompute(
+      cacheKey,
+      Effect.gen(function* () {
+        const result = yield* searchGuideCandidates(
+          searchOrigins,
+          searchDestinations,
+          transferCeiling,
+          maximumAlternatives,
+          policy,
+        );
+        if (result._tag !== "GuidesFound")
+          return {
+            _tag:
+              result._tag === "NoTopologicalRoute" ? "NoTopologicalRoute" : "InvalidCandidateSet",
+            reason: result.reason,
+          } satisfies GuideResultCache.CachedGuide;
+        const alternatives = distinctPassengerAlternatives(result.alternatives, policy);
+        const [first, ...rest] = alternatives.map((alternative, index) =>
           toPassengerAlternative(
             alternative,
             index,
@@ -543,19 +820,42 @@ export const make = Effect.fn("RouteHelperQuery.make")(function* () {
             geometryById,
             routeColorById,
           ),
+        );
+        return first === undefined
+          ? ({
+              _tag: "NoTopologicalRoute",
+              reason: "No passenger-distinct guide alternatives",
+            } satisfies GuideResultCache.CachedGuide)
+          : ({
+              _tag: "GuidesFound",
+              alternatives: [first, ...rest],
+            } satisfies GuideResultCache.CachedGuide);
+      }),
+    );
+    yield* Effect.annotateCurrentSpan("guideCache", source);
+
+    if (cached._tag === "GuidesFound") {
+      const originDistances = distancesByPlace(routableOrigins);
+      const destinationDistances = distancesByPlace(routableDestinations);
+      return {
+        _tag: "GuidesFound" as const,
+        origin: decoded.origin,
+        destination: decoded.destination,
+        alternatives: cached.alternatives.map((alternative) =>
+          withExactAccessDistances(alternative, originDistances, destinationDistances),
         ),
         coverage: coverage(),
       } satisfies RouteGuideResponse;
     }
 
-    if (result._tag === "NoTopologicalRoute") {
+    if (cached._tag === "NoTopologicalRoute") {
       return {
         _tag: "NoTopologicalRoute" as const,
         origin: decoded.origin,
         destination: decoded.destination,
         originCandidates: decoded.originCandidates,
         destinationCandidates: decoded.destinationCandidates,
-        reason: result.reason,
+        reason: cached.reason,
         coverage: coverage(),
       } satisfies RouteGuideResponse;
     }
@@ -564,7 +864,7 @@ export const make = Effect.fn("RouteHelperQuery.make")(function* () {
       _tag: "InvalidCandidateSet" as const,
       origin: decoded.origin,
       destination: decoded.destination,
-      reason: result.reason,
+      reason: cached.reason,
       coverage: coverage(),
     } satisfies RouteGuideResponse;
   });
@@ -575,7 +875,9 @@ export const make = Effect.fn("RouteHelperQuery.make")(function* () {
 export const layer = Layer.effect(Service, make());
 
 /** Build place discovery + route guide + query layers from loaded artifacts. */
-export const composeHelperLayers = Effect.fn("RouteHelperQuery.composeHelperLayers")(function* () {
+export const composeHelperLayers = Effect.fn("RouteHelperQuery.composeHelperLayers")(function* (
+  guideCacheOptions: GuideResultCache.Options = GuideResultCache.defaultOptions,
+) {
   const network = yield* ArtifactStore.Service;
   const places = yield* PlaceArtifactStore.Service;
   if (places.networkArtifactVersion !== network.version) {
@@ -597,12 +899,32 @@ export const composeHelperLayers = Effect.fn("RouteHelperQuery.composeHelperLaye
     artifact: places.artifact,
     transitIndex: placeIndex,
   });
+  // The route catalog is compiled against one network snapshot; applying it to
+  // another would mislabel lines, so a mismatch disables category levers.
+  const lineCatalog = yield* Schema.decodeUnknownEffect(GuideLineCatalog)(
+    guideLineCatalogJson,
+  ).pipe(
+    Effect.map((catalog) =>
+      catalog.networkSha256 === network.snapshotChecksum ? catalog : undefined,
+    ),
+    Effect.catch(() => Effect.succeed(undefined)),
+  );
+  if (lineCatalog === undefined)
+    yield* Effect.logWarning(
+      "Route catalog does not match the loaded network; line-category levers are disabled",
+    );
   const guideLayer = RouteGuide.layer({
     snapshot: encodedSnapshot,
     sourceArtifactVersion: network.version,
     placeIndex,
+    ...(lineCatalog === undefined ? {} : { lineCatalog }),
   });
-  return layer.pipe(Layer.provide(discoveryLayer), Layer.provide(guideLayer));
+  return layer.pipe(
+    Layer.provide(discoveryLayer),
+    Layer.provide(guideLayer),
+    // Merged so operators and tests can read cache statistics.
+    Layer.provideMerge(GuideResultCache.layer(guideCacheOptions)),
+  );
 });
 
 export * as RouteHelperQuery from "./route-helper-query.js";

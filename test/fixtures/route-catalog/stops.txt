@@ -1,0 +1,8 @@
+stop_id,stop_name,stop_lat,stop_lon,location_type,parent_station,platform_code
+H1P,Alpha,-6.1,106.8,1,,
+G1,Alpha A,-6.1,106.8,0,H1P,A
+G2,Alpha B,-6.101,106.8,0,H1P,B
+B1,Road,-6.2,106.8,0,,
+B2,Terminal,-6.2,106.81,1,,
+P1,Bay,-6.1,106.8,0,H1P,
+H2P,Unverified station,-6.3,106.8,1,,

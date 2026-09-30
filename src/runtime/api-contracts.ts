@@ -10,11 +10,9 @@ import {
   TripId,
 } from "../domain/transit/index.js";
 
-export const Coordinate = Schema.Struct({
-  longitude: Schema.Number.check(Schema.isBetween({ minimum: -180, maximum: 180 })),
-  latitude: Schema.Number.check(Schema.isBetween({ minimum: -90, maximum: 90 })),
-});
-export interface Coordinate extends Schema.Schema.Type<typeof Coordinate> {}
+import { Coordinate } from "./coordinate.js";
+
+export { Coordinate };
 
 export const JourneyEndpoint = Schema.TaggedUnion({
   Stop: { stopId: StopId },

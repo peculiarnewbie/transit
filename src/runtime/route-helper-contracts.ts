@@ -9,6 +9,7 @@ import {
 import { TransitPlaceId } from "../discovery/transit/ids.js";
 import { GeometryCoordinate } from "../domain/transit/geometry.js";
 import { StopLocation } from "../domain/transit/stop.js";
+import { GuidePolicyOverrides } from "../route-guide/guide-policy.js";
 import {
   GuideAlternative,
   GuideMetrics,
@@ -17,7 +18,7 @@ import {
   StraightLineWalk,
   TransferEvidence,
 } from "../route-guide/model.js";
-import { Coordinate } from "./api-contracts.js";
+import { Coordinate } from "./coordinate.js";
 
 export { Coordinate };
 
@@ -46,12 +47,13 @@ export const NearbyTransitChoiceDto = Schema.Struct({
 });
 export interface NearbyTransitChoiceDto extends Schema.Schema.Type<typeof NearbyTransitChoiceDto> {}
 
-export const PlaceSearchRequest = Schema.Struct({
-  text: Schema.String.check(Schema.isMaxLength(80)),
-  limit: Schema.optionalKey(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 20 }))),
-  biasCoordinate: Schema.optionalKey(Coordinate),
-  artifactVersion: Schema.optionalKey(Schema.String.check(Schema.isNonEmpty())),
-});
+export const PlaceSearchRequest = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    text: Schema.String.check(Schema.isMaxLength(80)),
+    limit: Schema.optionalKey(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 20 }))),
+    biasCoordinate: Schema.optionalKey(Coordinate),
+    artifactVersion: Schema.optionalKey(Schema.String.check(Schema.isNonEmpty())),
+  }))();
 export interface PlaceSearchRequest extends Schema.Schema.Type<typeof PlaceSearchRequest> {}
 
 export const PlaceSearchSuccess = Schema.Struct({
@@ -73,16 +75,17 @@ export interface PlaceSearchNoMatch extends Schema.Schema.Type<typeof PlaceSearc
 export const PlaceSearchResponse = Schema.Union([PlaceSearchSuccess, PlaceSearchNoMatch]);
 export type PlaceSearchResponse = typeof PlaceSearchResponse.Type;
 
-export const NearbyTransitRequest = Schema.Struct({
-  placeId: Schema.optionalKey(PassengerPlaceId),
-  coordinate: Schema.optionalKey(Coordinate),
-  bounds: Schema.optionalKey(GeographicBounds),
-  radiusMeters: Schema.optionalKey(
-    Schema.Number.check(Schema.isBetween({ minimum: 50, maximum: 5_000 })),
-  ),
-  maxCount: Schema.optionalKey(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 12 }))),
-  artifactVersion: Schema.optionalKey(Schema.String.check(Schema.isNonEmpty())),
-});
+export const NearbyTransitRequest = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    placeId: Schema.optionalKey(PassengerPlaceId),
+    coordinate: Schema.optionalKey(Coordinate),
+    bounds: Schema.optionalKey(GeographicBounds),
+    radiusMeters: Schema.optionalKey(
+      Schema.Number.check(Schema.isBetween({ minimum: 50, maximum: 5_000 })),
+    ),
+    maxCount: Schema.optionalKey(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 12 }))),
+    artifactVersion: Schema.optionalKey(Schema.String.check(Schema.isNonEmpty())),
+  }))();
 export interface NearbyTransitRequest extends Schema.Schema.Type<typeof NearbyTransitRequest> {}
 
 export const NearbyTransitSuccess = Schema.Struct({
@@ -116,24 +119,28 @@ export interface TransitEndpointCandidate extends Schema.Schema.Type<
   typeof TransitEndpointCandidate
 > {}
 
-export const RouteGuideRequest = Schema.Struct({
-  origin: SelectedPlace,
-  destination: SelectedPlace,
-  originCandidates: Schema.Array(TransitEndpointCandidate)
-    .check(Schema.isNonEmpty())
-    .check(Schema.isMaxLength(12)),
-  destinationCandidates: Schema.Array(TransitEndpointCandidate)
-    .check(Schema.isNonEmpty())
-    .check(Schema.isMaxLength(12)),
-  networkArtifactVersion: Schema.String.check(Schema.isNonEmpty()),
-  placesArtifactVersion: Schema.String.check(Schema.isNonEmpty()),
-  maximumTransfers: Schema.optionalKey(
-    Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 4 })),
-  ),
-  maximumAlternatives: Schema.optionalKey(
-    Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 8 })),
-  ),
-});
+// Request-only policy schemas can be removed from response-consuming clients.
+export const RouteGuideRequest = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    origin: SelectedPlace,
+    destination: SelectedPlace,
+    originCandidates: Schema.Array(TransitEndpointCandidate)
+      .check(Schema.isNonEmpty())
+      .check(Schema.isMaxLength(12)),
+    destinationCandidates: Schema.Array(TransitEndpointCandidate)
+      .check(Schema.isNonEmpty())
+      .check(Schema.isMaxLength(12)),
+    networkArtifactVersion: Schema.String.check(Schema.isNonEmpty()),
+    placesArtifactVersion: Schema.String.check(Schema.isNonEmpty()),
+    maximumTransfers: Schema.optionalKey(
+      Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 4 })),
+    ),
+    maximumAlternatives: Schema.optionalKey(
+      Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 8 })),
+    ),
+    /** Bounded ranking/search lever overrides for tuning; deployed defaults apply otherwise. */
+    policy: Schema.optionalKey(GuidePolicyOverrides),
+  }))();
 export interface RouteGuideRequest extends Schema.Schema.Type<typeof RouteGuideRequest> {}
 
 export const GuideRideStepInstruction = Schema.Struct({
@@ -155,6 +162,11 @@ export const GuideRideStepInstruction = Schema.Struct({
   lineOptions: Schema.Array(LineOption).check(Schema.isNonEmpty()),
   boarding: PlaceRef,
   alighting: PlaceRef,
+  /** Published color of the first line option, for passenger line badges. */
+  lineColor: Schema.optionalKey(Schema.String.check(Schema.isPattern(/^#[0-9a-f]{6}$/i))),
+  /** Boarding and alighting member coordinates, for labelled map markers. */
+  boardingCoordinate: Schema.optionalKey(GeometryCoordinate),
+  alightingCoordinate: Schema.optionalKey(GeometryCoordinate),
 });
 export interface GuideRideStepInstruction extends Schema.Schema.Type<
   typeof GuideRideStepInstruction

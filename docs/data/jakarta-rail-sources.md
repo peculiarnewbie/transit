@@ -13,12 +13,12 @@ public operator GTFS feed for these rail systems was verified in this search.
 The second pass successfully downloaded data from the **direct OpenStreetMap
 API**, without depending on Overpass. It produced a broader candidate catalog:
 
-| System | Distinct names within system | What was acquired |
-| --- | ---: | --- |
-| KRL | 83 | Bogor/Nambo, Cikarang loop in both directions, Rangkasbitung, Tangerang, Tanjung Priuk; two supplementary station points |
-| MRT Jakarta | 13 | Ordered stops and track ways for Lebak Bulus–Bundaran HI |
-| LRT Jabodebek | 18 | Both Cibubur and Bekasi branches, with shared stations grouped |
-| LRT Jakarta | 11 | Kelapa Gading–Manggarai, including all five extension stops |
+| System        | Distinct names within system | What was acquired                                                                                                        |
+| ------------- | ---------------------------: | ------------------------------------------------------------------------------------------------------------------------ |
+| KRL           |                           83 | Bogor/Nambo, Cikarang loop in both directions, Rangkasbitung, Tangerang, Tanjung Priuk; two supplementary station points |
+| MRT Jakarta   |                           13 | Ordered stops and track ways for Lebak Bulus–Bundaran HI                                                                 |
+| LRT Jabodebek |                           18 | Both Cibubur and Bekasi branches, with shared stations grouped                                                           |
+| LRT Jakarta   |                           11 | Kelapa Gading–Manggarai, including all five extension stops                                                              |
 
 These are **125 candidate station-name groups, not 125 surveyed station
 entrances or a certified complete current network**. Most source points are
@@ -38,17 +38,17 @@ New files:
 
 Representative primary source relations:
 
-| Pattern | OSM relation |
-| --- | --- |
-| KRL Bogor → Jakarta Kota | [16877212](https://www.openstreetmap.org/relation/16877212) |
-| KRL Nambo → Jakarta Kota | [16877213](https://www.openstreetmap.org/relation/16877213) |
-| KRL Cikarang loops via Manggarai / Pasar Senen | [15094545](https://www.openstreetmap.org/relation/15094545), [2922163](https://www.openstreetmap.org/relation/2922163) |
-| KRL Rangkasbitung, both directions | [2922215](https://www.openstreetmap.org/relation/2922215), [15094546](https://www.openstreetmap.org/relation/15094546) |
-| KRL Tangerang | [17193463](https://www.openstreetmap.org/relation/17193463) |
-| KRL Tanjung Priuk | [17193008](https://www.openstreetmap.org/relation/17193008) |
-| MRT Jakarta | [9677669](https://www.openstreetmap.org/relation/9677669) |
-| LRT Jakarta | [10693160](https://www.openstreetmap.org/relation/10693160) |
-| LRT Jabodebek Cibubur / Bekasi | [16036440](https://www.openstreetmap.org/relation/16036440), [16079479](https://www.openstreetmap.org/relation/16079479) |
+| Pattern                                        | OSM relation                                                                                                             |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| KRL Bogor → Jakarta Kota                       | [16877212](https://www.openstreetmap.org/relation/16877212)                                                              |
+| KRL Nambo → Jakarta Kota                       | [16877213](https://www.openstreetmap.org/relation/16877213)                                                              |
+| KRL Cikarang loops via Manggarai / Pasar Senen | [15094545](https://www.openstreetmap.org/relation/15094545), [2922163](https://www.openstreetmap.org/relation/2922163)   |
+| KRL Rangkasbitung, both directions             | [2922215](https://www.openstreetmap.org/relation/2922215), [15094546](https://www.openstreetmap.org/relation/15094546)   |
+| KRL Tangerang                                  | [17193463](https://www.openstreetmap.org/relation/17193463)                                                              |
+| KRL Tanjung Priuk                              | [17193008](https://www.openstreetmap.org/relation/17193008)                                                              |
+| MRT Jakarta                                    | [9677669](https://www.openstreetmap.org/relation/9677669)                                                                |
+| LRT Jakarta                                    | [10693160](https://www.openstreetmap.org/relation/10693160)                                                              |
+| LRT Jabodebek Cibubur / Bekasi                 | [16036440](https://www.openstreetmap.org/relation/16036440), [16079479](https://www.openstreetmap.org/relation/16079479) |
 
 To download a relation with its direct members and the nodes of member ways:
 `GET https://api.openstreetmap.org/api/0.6/relation/10693160/full.json`.
@@ -120,14 +120,14 @@ The [DKI DPMPTSP transport layer](https://gis-dpmptsp.jakarta.go.id/arcgis/rest/
 supports unauthenticated GeoJSON queries. The station query returned 110 point
 features, including planned infrastructure and other railway categories.
 
-| Source category | Records | Coverage limitation |
-| --- | ---: | --- |
-| KRL | 45 | DKI-focused, not the whole commuter network; duplicates and stale entries |
-| MRT phase 1 | 13 | All 13 phase-1 station names represented |
-| LRT Jabodebek | 10 | Incomplete against the operator's 18 station tabs |
-| LRT Jakarta phase 1 | 6 | Original section only; missing the five new extension stations |
-| Planned LRT / MRT | 34 | Excluded from coordinate candidate CSV |
-| Airport / mainline | 2 | Excluded from coordinate candidate CSV |
+| Source category     | Records | Coverage limitation                                                       |
+| ------------------- | ------: | ------------------------------------------------------------------------- |
+| KRL                 |      45 | DKI-focused, not the whole commuter network; duplicates and stale entries |
+| MRT phase 1         |      13 | All 13 phase-1 station names represented                                  |
+| LRT Jabodebek       |      10 | Incomplete against the operator's 18 station tabs                         |
+| LRT Jakarta phase 1 |       6 | Original section only; missing the five new extension stations            |
+| Planned LRT / MRT   |      34 | Excluded from coordinate candidate CSV                                    |
+| Airport / mainline  |       2 | Excluded from coordinate candidate CSV                                    |
 
 Files in [jakarta-rail-sources](jakarta-rail-sources/):
 
@@ -151,12 +151,12 @@ has no explicit reuse license (`copyrightText` is empty).
 
 ## Operator sources and live checks
 
-| System | Source | What is available / verified |
-| --- | --- | --- |
-| KRL | [Station API](https://kci.id/api/krl/stations), `/api/krl/schedules?stationid=DU&timefrom=00%3A00&timeto=23%3A59` | Existing repo adapter and fixtures contain IDs, names, region/enabled flags and per-station train observations. Live station requests to both bare and `www` hosts returned HTTP 403 here; current station count and schedule freshness were not verified. |
-| MRT | [Operator site](https://www.jakartamrt.co.id/), [station directory](https://bisnis.jakartamrt.co.id/location) | Directory lists 13 stations. Existing adapter uses the operator's `beweb-dev.jakartamrt.co.id/middleware/api/datum` endpoint for names, slugs and directional weekday/weekend departures. Live API and legacy `/id/val/stasiuns` requests returned HTTP 403 here. |
-| LRT Jabodebek | [Departure page](https://lrtjabodebek.kai.id/jadwal-keberangkatan), [operator FAQ](https://lrtjabodebek.kai.id/faq) | Departure HTML downloaded successfully; 18 unique station tabs and departure-time text were present. The existing adapter treats departures as lacking destination/line assignment, so they cannot be assumed to define end-to-end trips. |
-| LRT Jakarta | [Route page](https://www.lrtjakarta.co.id/peta.html), [official link directory](https://linktr.ee/lrtjkt) | Public maps and timetable links exist. Direct route-page download returned HTTP 403 here. Older FAQ pages describe only six stations and are stale. |
+| System        | Source                                                                                                              | What is available / verified                                                                                                                                                                                                                                      |
+| ------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| KRL           | [Station API](https://kci.id/api/krl/stations), `/api/krl/schedules?stationid=DU&timefrom=00%3A00&timeto=23%3A59`   | Existing repo adapter and fixtures contain IDs, names, region/enabled flags and per-station train observations. Live station requests to both bare and `www` hosts returned HTTP 403 here; current station count and schedule freshness were not verified.        |
+| MRT           | [Operator site](https://www.jakartamrt.co.id/), [station directory](https://bisnis.jakartamrt.co.id/location)       | Directory lists 13 stations. Existing adapter uses the operator's `beweb-dev.jakartamrt.co.id/middleware/api/datum` endpoint for names, slugs and directional weekday/weekend departures. Live API and legacy `/id/val/stasiuns` requests returned HTTP 403 here. |
+| LRT Jabodebek | [Departure page](https://lrtjabodebek.kai.id/jadwal-keberangkatan), [operator FAQ](https://lrtjabodebek.kai.id/faq) | Departure HTML downloaded successfully; 18 unique station tabs and departure-time text were present. The existing adapter treats departures as lacking destination/line assignment, so they cannot be assumed to define end-to-end trips.                         |
+| LRT Jakarta   | [Route page](https://www.lrtjakarta.co.id/peta.html), [official link directory](https://linktr.ee/lrtjkt)           | Public maps and timetable links exist. Direct route-page download returned HTTP 403 here. Older FAQ pages describe only six stations and are stale.                                                                                                               |
 
 The full LRT Jabodebek HTML is saved locally at
 `var/transit/research/jakarta-rail-2026-09-26/lrt-jabodebek-schedule.html`

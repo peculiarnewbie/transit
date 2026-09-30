@@ -1,0 +1,4 @@
+route_id,route_short_name,route_long_name,route_desc,route_type,route_color
+1,1,Alpha - Beta,BRT,3,112233
+L13E,L13E,Alpha - Road (Express),BRT,3,332211
+SAB,SAB,Shuttle,Shuttle,3,000000

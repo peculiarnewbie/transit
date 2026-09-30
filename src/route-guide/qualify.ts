@@ -9,7 +9,26 @@ import type { GuideGraph } from "./graph.js";
 import { compileGuideGraph } from "./graph.js";
 import { projectInstructions } from "./instructions.js";
 import type { GuideAlternative, RouteGuideResult } from "./model.js";
+import { defaultGuidePolicy, guideCost, rideMetersFor } from "./guide-policy.js";
 import { searchGuidePaths } from "./search.js";
+
+const StrategySummary = Schema.Struct({
+  lines: Schema.String,
+  transfers: Schema.Int,
+  busMeters: Schema.Number,
+  walkMeters: Schema.Number,
+  cost: Schema.Number,
+});
+
+const summarize = (alternative: GuideAlternative) => ({
+  lines: alternative.rideSteps
+    .map((step) => step.lineOptions.map((option) => option.passengerLineName).join("/"))
+    .join(" > "),
+  transfers: alternative.metrics.transferCount,
+  busMeters: Math.round(rideMetersFor(alternative.metrics, defaultGuidePolicy)),
+  walkMeters: alternative.metrics.straightLineWalkDistanceMeters ?? 0,
+  cost: Math.round(guideCost(alternative.metrics, defaultGuidePolicy)),
+});
 
 export const QualificationCaseResult = Schema.Struct({
   caseId: Schema.String,
@@ -35,6 +54,13 @@ export const QualificationCaseResult = Schema.Struct({
   ),
   detail: Schema.String,
   latencyMs: Schema.Number,
+  /** The recommended (first) alternative is itself a reviewed acceptable sequence. */
+  topMatched: Schema.optionalKey(Schema.Boolean),
+  /** Ranking evidence: the recommended strategy and the best reviewed acceptable one. */
+  topSummary: Schema.optionalKey(StrategySummary),
+  acceptableSummary: Schema.optionalKey(StrategySummary),
+  /** The acceptable strategy was only found with pruning disabled. */
+  acceptablePrunedByPolicy: Schema.optionalKey(Schema.Boolean),
 });
 export interface QualificationCaseResult extends Schema.Schema.Type<
   typeof QualificationCaseResult
@@ -326,6 +352,21 @@ export interface QualifyOptions {
   };
 }
 
+const geographicMeters = (
+  from: { readonly latitude: number; readonly longitude: number },
+  to: { readonly latitude: number; readonly longitude: number },
+): number => {
+  const radians = (degrees: number) => (degrees * Math.PI) / 180;
+  const latitudeDelta = radians(to.latitude - from.latitude);
+  const longitudeDelta = radians(to.longitude - from.longitude);
+  const haversine =
+    Math.sin(latitudeDelta / 2) ** 2 +
+    Math.cos(radians(from.latitude)) *
+      Math.cos(radians(to.latitude)) *
+      Math.sin(longitudeDelta / 2) ** 2;
+  return 6_371_000 * 2 * Math.asin(Math.min(1, Math.sqrt(haversine)));
+};
+
 export const qualifyRouteGuide = Effect.fn("RouteGuide.qualify")(function* (
   options: QualifyOptions,
 ) {
@@ -371,21 +412,30 @@ export const qualifyRouteGuide = Effect.fn("RouteGuide.qualify")(function* (
       continue;
     }
 
-    const result: RouteGuideResult = yield* searchGuidePaths(graph, {
-      origins: origins.slice(0, 4).map((place, index) => ({
+    // Secondary label matches are nearby alternatives: give them their real
+    // distance from the primary match so access burden is costed honestly.
+    const candidatesFrom = (places: ReadonlyArray<TransitPlace>) => {
+      const primary = places[0]?.representativeLocation;
+      return places.slice(0, 4).map((place, index) => ({
         transitPlaceId: place.id,
-        geographicDistanceMeters: index * 10,
-      })),
-      destinations: destinations.slice(0, 4).map((place, index) => ({
-        transitPlaceId: place.id,
-        geographicDistanceMeters: index * 10,
-      })),
+        geographicDistanceMeters:
+          index === 0 ||
+          primary?._tag !== "Placed" ||
+          place.representativeLocation._tag !== "Placed"
+            ? 0
+            : Math.round(geographicMeters(primary, place.representativeLocation)),
+      }));
+    };
+    const caseQuery = {
+      origins: candidatesFrom(origins),
+      destinations: candidatesFrom(destinations),
       maximumTransfers: Math.min(3, routeCase.maximumTransferCount),
       maximumOriginCandidates: 4,
       maximumDestinationCandidates: 4,
       maximumAlternatives: 16,
       maximumExpandedStates: 100_000,
-    });
+    };
+    const result: RouteGuideResult = yield* searchGuidePaths(graph, caseQuery);
     const latencyMs = Date.now() - started;
     latencies.push(latencyMs);
     maximumExpandedStates = Math.max(maximumExpandedStates, result.expandedStates ?? 0);
@@ -427,9 +477,25 @@ export const qualifyRouteGuide = Effect.fn("RouteGuide.qualify")(function* (
       }
     }
 
-    const matched = result.alternatives.find((alternative) =>
+    let matched = result.alternatives.find((alternative) =>
       matchesAcceptable(alternative, routeCase, aliases),
     );
+    let acceptablePrunedByPolicy = false;
+    if (matched === undefined && routeCase.outcome === "Supported") {
+      // Explain misses: is the reviewed strategy reachable but ranked out?
+      const lenient = yield* searchGuidePaths(graph, {
+        ...caseQuery,
+        policy: { ...defaultGuidePolicy, maximumCostRatio: 10, maximumCostSlackMeters: 20_000 },
+      });
+      const found =
+        lenient._tag === "GuidesFound"
+          ? lenient.alternatives.find((alternative) =>
+              matchesAcceptable(alternative, routeCase, aliases),
+            )
+          : undefined;
+      acceptablePrunedByPolicy = found !== undefined;
+      if (found !== undefined) matched = found;
+    }
     if (routeCase.outcome === "KnownGap") {
       caseResults.push({
         caseId: routeCase.id,
@@ -443,16 +509,20 @@ export const qualifyRouteGuide = Effect.fn("RouteGuide.qualify")(function* (
       continue;
     }
 
-    if (matched !== undefined) {
+    if (matched !== undefined && !acceptablePrunedByPolicy) {
       const instructions = projectInstructions(matched);
+      const top = result.alternatives[0]!;
       caseResults.push({
         caseId: routeCase.id,
         outcome: routeCase.outcome,
         categories: routeCase.categories,
         status: "Matched",
-        selectedSequence: sequenceFromAlternative(matched),
+        selectedSequence: sequenceFromAlternative(top),
         detail: instructions.sharedLinePhrase.join(" | "),
         latencyMs,
+        topMatched: matchesAcceptable(top, routeCase, aliases),
+        topSummary: summarize(top),
+        acceptableSummary: summarize(matched),
       });
     } else {
       caseResults.push({
@@ -461,8 +531,13 @@ export const qualifyRouteGuide = Effect.fn("RouteGuide.qualify")(function* (
         categories: routeCase.categories,
         status: "Mismatch",
         selectedSequence: sequenceFromAlternative(result.alternatives[0]!),
-        detail: "No alternative matched reviewed acceptable sequences",
+        detail: acceptablePrunedByPolicy
+          ? "Reviewed acceptable sequence exists but ranks outside the policy's cost window"
+          : "No alternative matched reviewed acceptable sequences",
         latencyMs,
+        topSummary: summarize(result.alternatives[0]!),
+        ...(matched === undefined ? {} : { acceptableSummary: summarize(matched) }),
+        acceptablePrunedByPolicy,
       });
     }
   }

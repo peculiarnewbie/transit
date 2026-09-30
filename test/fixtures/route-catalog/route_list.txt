@@ -1,0 +1,3 @@
+route_id,trip_id,direction_id,stop_headsign,start_time,end_time
+1,t1,0,Beta,05:00:00,21:00:00
+SAB,stale,0,Shuttle,05:00:00,06:00:00

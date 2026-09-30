@@ -79,9 +79,18 @@ For this time-independent guide, a passenger alternative is a simple path:
 - platform, direction, and transfer-point variants of the same ordered public
   line sequence produce one passenger choice, not duplicate cards.
 
-The public helper returns at most four distinct strategies. It ranks transfer
-count first, then disclosed walking/access burden, direction quality and
-interchange quality, before small differences in geographic bus distance.
+The public helper returns at most four distinct strategies. It ranks them by
+one generalized cost in metres of bus riding: bus distance, plus a penalty per
+transfer, weighted straight-line walking and access distance, direction-label
+quality, variant-line and weak-interchange penalties. No single factor may
+dominate unconditionally, so a one-transfer trip can outrank a direct ride
+that detours several times further. Strategies costing far more than the best
+are dropped; a reasonable fewest-transfer strategy is always kept. The levers
+and their defaults are documented in [`docs/route-guide-ranking.md`](../route-guide-ranking.md).
+
+A chosen transit place stays the preferred boarding or alighting point. Stops
+within a short radius are also considered, but only win when clearly better,
+and the walk to them is always disclosed.
 
 ### Interchangeable lines
 

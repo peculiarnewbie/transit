@@ -17,7 +17,9 @@
     "qualify:route-helper": "npm run build && ROUTE_HELPER_QUALIFY=1 vitest run src/qualification/route-helper-release.test.tsx --reporter=verbose --testTimeout=240000",
     "format": "oxfmt",
     "lint": "oxlint .",
-    "check": "npm run generate-routes && tsc --noEmit && npm run lint && oxfmt --check . '!src/routeTree.gen.ts' '!public/artifacts/**' '!var/**'"
+    "check": "npm run generate-routes && tsc --noEmit && npm run lint && oxfmt --check . '!src/routeTree.gen.ts' '!public/artifacts/**' '!var/**'",
+    "build:route-catalog": "jiti scripts/route-catalog/build.ts",
+    "evaluate:route-guide": "ROUTE_GUIDE_EVALUATE=1 vitest run src/qualification/route-guide-evaluation.test.ts --testTimeout=1200000"
   },
   "dependencies": {
     "@cloudflare/vite-plugin": "latest",
