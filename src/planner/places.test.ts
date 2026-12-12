@@ -302,7 +302,51 @@ describe("planner place search", () => {
       name: "Lebak Bulus",
       detail: "TransJakarta",
     });
-    expect(result[1]).toMatchObject({ name: "Lebak Bulus", detail: "Peta · Cilandak" });
+    expect(result[1]).toMatchObject({
+      name: "Lebak Bulus",
+      detail: "Peta · Cilandak, Jakarta Selatan",
+    });
+  });
+
+  it("looks up the first letter locally without sending it to the geocoder", async () => {
+    const fetcher = vi.fn<typeof fetch>(unavailableFetcher);
+    const result = await searchPlaces("g", stops, new AbortController().signal, { fetcher });
+    expect(result.map((item) => item.name)).toContain("Grogol");
+    expect(result.every((item) => item.name.startsWith("G"))).toBe(true);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("keeps only still-matching map hits while the next query is pending", async () => {
+    const place = { id: "geocode:1", name: "Lebak Bulus", lat: -6.3, lon: 106.78, detail: "Peta" };
+    const other = { ...place, id: "geocode:2", name: "Lebak Wangi" };
+    const onLocal = vi.fn();
+    const final = await searchPlaces("LEBAK b", stops, new AbortController().signal, {
+      fetcher: unavailableFetcher,
+      previous: [place, other],
+      onLocal,
+    });
+    expect(onLocal).toHaveBeenCalledWith([place]);
+    expect(final).toEqual([]);
+  });
+
+  it("labels Halim results with the Makasar district and Jakarta municipality", async () => {
+    const fetcher: typeof fetch = async () =>
+      Response.json({
+        query: "halim per",
+        tookMs: 0,
+        hits: [
+          {
+            name: "Halim Perdana Kusuma",
+            city: "Jakarta",
+            district: "Makasar",
+            lat: -6.26557,
+            lng: 106.89364,
+            score: 4.2,
+          },
+        ],
+      });
+    const result = await searchPlaces("halim per", [], new AbortController().signal, { fetcher });
+    expect(result[0]?.detail).toBe("Peta · Makasar, Jakarta Timur");
   });
 
   it("does not turn Manhattan into an unrelated Hatta geocoder result", async () => {

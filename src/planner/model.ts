@@ -10,9 +10,10 @@ export const Point = Schema.Struct({
 });
 export interface Point extends Schema.Schema.Type<typeof Point> {}
 
+export const walkLimits = [300, 600, 1000, 1500, 2000, 3000, 4000, 5000] as const;
 export const Preferences = Schema.Struct({
   modes: Schema.Array(Mode),
-  walk: Schema.Literals([300, 600, 1000, 1500, 2000]),
+  walk: Schema.Literals(walkLimits),
   changes: Schema.Literals([0, 1, 2, 3]),
   sort: Schema.Literals(["best", "walk", "changes"]),
   avoid: Schema.Array(Schema.String),
@@ -20,7 +21,7 @@ export const Preferences = Schema.Struct({
 export interface Preferences extends Schema.Schema.Type<typeof Preferences> {}
 export const defaults: Preferences = {
   modes: ["brt", "bus", "mrt", "krl", "lrt", "airport"],
-  walk: 1000,
+  walk: 2000,
   changes: 3,
   sort: "best",
   avoid: [],

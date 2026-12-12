@@ -35,13 +35,13 @@ export class Streets extends GridLayer {
   declare options: GridLayerOptions;
   private readonly requests = new Map<number, Pending>();
   private worker = makePainter();
-  private readonly fallback = new TileWorkQueue<TileJob>(async (job, signal) => {
+  private readonly fallback = new TileWorkQueue<TileJob>(async (job, signal, canPaint) => {
     const request = this.requests.get(job.id);
     if (!request) return;
     const { canvas, done } = request;
     try {
       const { drawTile } = await import("./TripMap-render.js");
-      if (!signal.aborted) await drawTile(job, canvas, signal);
+      if (!signal.aborted) await drawTile(job, canvas, signal, canPaint);
       if (!signal.aborted) done(undefined, canvas);
     } catch {
       if (!signal.aborted) done(new Error("Map tile unavailable"), canvas);
@@ -101,6 +101,12 @@ export class Streets extends GridLayer {
     });
   }
 
+  private readonly movement = (event: { type: string }) => {
+    const moving = event.type === "zoomstart";
+    this.worker?.postMessage({ type: "moving", moving });
+    this.fallback.setMoving(moving);
+  };
+
   // Leaflet 1.9 normally waits for new tiles to fade in before pruning
   // after a pan. Free the download slots immediately if the old ones are
   // still in flight. Its normal pruning keeps visible parent tiles intact.
@@ -108,11 +114,13 @@ export class Streets extends GridLayer {
   override onAdd(map: LeafletMap): this {
     super.onAdd(map);
     map.on("moveend", this._pruneTiles, this);
+    map.on("zoomstart moveend", this.movement);
     return this;
   }
 
   override onRemove(map: LeafletMap): this {
     map.off("moveend", this._pruneTiles, this);
+    map.off("zoomstart moveend", this.movement);
     this.worker?.terminate();
     this.worker = undefined;
     this.fallback.close();

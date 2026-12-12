@@ -383,23 +383,33 @@ const diversify = (ranked: Itinerary[]) => {
   if (!first || ranked.length < 2) return ranked;
   const choices = [first];
   const reasonable = ranked.filter((item) => item.minutes <= first.minutes * 1.7 + 5);
-  const simple = reasonable.reduce((a, b) => (b.rides.length < a.rides.length ? b : a), first);
-  if (simple !== first) choices.push(simple);
-  const shorterWalk = reasonable.reduce(
-    (a, b) => (b.walking < a.walking && b.rides.length <= first.rides.length ? b : a),
-    first,
-  );
-  if (shorterWalk.walking + 150 < first.walking && !choices.includes(shorterWalk))
-    choices.push(shorterWalk);
   const signatures = new Set(choices.map(corridor));
+  const addChoice = (item: Itinerary) => {
+    const signature = corridor(item);
+    if (signatures.has(signature)) return;
+    signatures.add(signature);
+    choices.push(item);
+  };
+
+  // Offer simple, low-walking alternatives before a more complicated
+  // itinerary that saves only a few metres on foot.
+  const fewestRides = reasonable.reduce(
+    (n, item) => Math.min(n, item.rides.length),
+    first.rides.length,
+  );
+  const simple = reasonable
+    .filter((item) => item.rides.length === fewestRides)
+    .sort((a, b) => a.walking - b.walking || a.minutes - b.minutes);
+  for (const item of simple) {
+    if (choices.length >= 3) break;
+    addChoice(item);
+  }
+
   // Prefer a different interchange with no extra changes before complex variants.
   const comparable = reasonable.filter((item) => item.rides.length <= first.rides.length);
   for (const item of [...comparable, ...reasonable]) {
     if (choices.length >= 5) break;
-    const signature = corridor(item);
-    if (signatures.has(signature)) continue;
-    signatures.add(signature);
-    choices.push(item);
+    addChoice(item);
   }
   return [...choices, ...ranked.filter((item) => !choices.includes(item))];
 };

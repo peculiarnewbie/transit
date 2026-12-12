@@ -11,6 +11,7 @@ import Plus from "lucide-solid/icons/plus";
 import Scan from "lucide-solid/icons/scan";
 import X from "lucide-solid/icons/x";
 
+import { wheelZoom } from "./TripMap-zoom.js";
 import { Streets } from "./basemap.js";
 import { extendsWest, mapExtent } from "./local-map.js";
 import type { Itinerary, Point, Station } from "./model.js";
@@ -131,6 +132,14 @@ export default function TripMap(props: Props) {
       maxBoundsViscosity: 1,
     }).setView([-6.217, 106.813], 13.5);
     map.setMinZoom(map.getBoundsZoom(extent, true));
+    const stopWheel = wheelZoom(map);
+    // A single small image fills newly visible ground during a zoom-out,
+    // while the detailed tiles for the final view are still in flight.
+    L.imageOverlay("/artifacts/planner/map/overview.webp", extent, {
+      pane: "tilePane",
+      className: "map-overview",
+      zIndex: 0,
+    }).addTo(map);
     const attribution = L.control.attribution({ prefix: false }).addTo(map);
     attribution.addAttribution(
       '<a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>',
@@ -159,6 +168,7 @@ export default function TripMap(props: Props) {
     onCleanup(() => {
       window.removeEventListener("online", retryMap);
       resize.disconnect();
+      stopWheel();
       map.remove();
     });
   });

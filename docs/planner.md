@@ -3,7 +3,10 @@
 The SolidStart home page loads a local transit network in a Web Worker.
 The same worker indexes stop names once and returns local suggestions as
 the passenger types. Only the optional `/api/geocode` request waits for a
-130 ms pause. Editing or leaving the field cancels the previous request.
+130 ms pause, starting with the second character. Editing or leaving the
+field cancels the previous request. The list keeps its height and disables
+outdated suggestions until there are results for the new query. Matching
+map names can stay on screen while the geocoder refreshes their ranking.
 The geocoder supplies coordinates only. It cannot add transit services.
 
 When a stop and a distant map feature share a name, the stop ranks first.
@@ -22,7 +25,7 @@ the ordinary planner.
 | Trip                              | Expected choice                                                                           |
 | --------------------------------- | ----------------------------------------------------------------------------------------- |
 | Lebak Bulus → Tomang Raya         | Direct 8 toward Pasar Baru on a variant serving Tomang Raya, plus MRT and 10H via Senayan |
-| JIS → Blok M                      | 14A to Monumen Nasional, then 1 toward Blok M. Excluding 14A leaves 14 and 1P via Senen   |
+| JIS → Blok M                      | KRL and MRT at the 2 km default, plus 14A → 1 at Monas and 14 → 1P via Senen              |
 | Dukuh Atas → Soekarno-Hatta       | Walk to BNI City, then Commuter Line Basoetta. A wider search also finds 1 and SH2        |
 | Dukuh Atas ↔ Terminals 1, 2 and 3 | Separate Kalayang connection in each direction                                            |
 | Blok M → Bundaran HI              | Direct MRT and direct corridor 1                                                          |
@@ -52,7 +55,8 @@ Jalur 4. No fixture or routing rule is changed to force a particular journey.
 
 - The network combines ordered directional patterns. A spatial grid connects
   nearby platforms once at startup. Each query considers every stop in range
-  of each endpoint. The default is 1 km at either end. Walks between rides
+  of each endpoint. The default is 2 km at either end. The filter ranges
+  from 300 m to 5 km and also limits all-walking journeys. Walks between rides
   are capped at the smaller of 500 m and the user's limit. A single change
   can use only one such link. See the additional airport limit below.
 - The engine scans each allowed pattern once per boarding round, up to four
@@ -108,6 +112,14 @@ Citeras or Rangkasbitung can extend the western boundary to include those
 KRL stations. The camera can also zoom out enough to fit long trips on
 narrow screens.
 
+Wheel gestures scale the current view around the pointer each animation
+frame. Leaflet requests detail at the final zoom after 80 ms without input.
+A 49 KiB regional overview fills newly exposed areas. The renderer holds
+pending paint jobs during zoom, so obsolete tiles can be dropped before
+spending time drawing them. On a Leaflet upgrade, verify cursor anchoring,
+reversal and interruption by dragging, since wheel handling uses the same
+internal movement hooks as Leaflet 1.9's pinch handler.
+
 A separate worker loads up to three visible tiles at a time, starting near
 the center. It draws into OffscreenCanvas and transfers completed bitmaps
 to the page. Unloading a tile cancels its queued or in-flight work. Browsers
@@ -144,8 +156,8 @@ pmtiles verify "$file"
 node scripts/planner/index-map.mjs "$file"
 ```
 
-The indexing script also regenerates the zoom 10 and 11 overview assets
-from that archive. The original zoom 12 tiles can be refreshed separately
+The indexing script also regenerates the zoom 10 and 11 vector tiles and
+the WebP overview from that archive. The original zoom 12 tiles can be refreshed separately
 with `node scripts/planner/fetch-map.mjs`.
 
 Refresh the test tile at zoom 13, column 6517, row 4249 and its expected

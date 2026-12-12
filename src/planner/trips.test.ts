@@ -78,6 +78,13 @@ describe("planner trip URL state", () => {
     expect(encoded).toContain("route=mrt-north-south");
   });
 
+  it("round-trips the expanded five-kilometre walking preference", () => {
+    const wideWalking = { ...draft, preferences: { ...preferences, walk: 5000 as const } };
+
+    expect(defaults.walk).toBe(2000);
+    expect(fromQuery(asQuery(wideWalking), defaults)).toEqual(wideWalking);
+  });
+
   it("uses the sample trip when neither endpoint parameter is present", () => {
     const decoded = fromQuery("?lang=id", preferences);
 
@@ -134,7 +141,7 @@ describe("planner local persistence", () => {
     const trip: Trip = {
       origin: place({ id: "place:origin" }),
       destination: place({ id: "place:destination" }),
-      preferences,
+      preferences: { ...preferences, walk: 5000 },
       route: "krl-bogor",
     };
 

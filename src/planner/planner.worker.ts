@@ -11,6 +11,7 @@ const send = (message: ResponseMessage) => self.postMessage(message);
 let stops: readonly Station[] = [];
 let layer: ReturnType<typeof plannerLayer> | undefined;
 let lookup: AbortController | undefined;
+let previous: readonly PlannerPlace[] = [];
 
 const start = Effect.fn("Planner.start")(function* () {
   const data = yield* Effect.tryPromise({
@@ -41,7 +42,10 @@ const handle = Effect.fn("Planner.handle")(function* (input: unknown) {
   if (request.type === "suggest") {
     lookup?.abort();
     const { id, text } = request;
-    if (!text) return;
+    if (!text) {
+      previous = [];
+      return;
+    }
     lookup = new AbortController();
     const { signal } = lookup;
     const publish = (matches: readonly PlannerPlace[], pending: boolean) => {
@@ -49,10 +53,12 @@ const handle = Effect.fn("Planner.handle")(function* (input: unknown) {
     };
     const matches = yield* Effect.promise(() =>
       searchPlaces(text, stops, signal, {
+        previous,
         remoteDelayMs: 130,
         onLocal: (matches) => publish(matches, true),
       }).catch(() => []),
     );
+    if (!signal.aborted) previous = matches;
     publish(matches, false);
     return;
   }

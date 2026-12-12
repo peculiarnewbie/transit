@@ -123,17 +123,28 @@ describe("Jakarta trips from passenger search", () => {
     }),
   );
   itEffect(
-    "JIS → Blok M changes from 14A to 1 at Monas, with an alternative via Senen",
+    "JIS → Blok M keeps the practical bus choices ahead of complex walking alternatives",
     Effect.gen(function* () {
-      const trips = yield* plan("JIS", "Blok M");
-      const best = trips[0];
+      const oneKilometre = yield* plan("JIS", "Blok M", { walk: 1000 });
+      const best = oneKilometre[0];
       expect(lines(best)).toEqual(["14A", "1"]);
-      expect(trips.slice(0, 3).map(lines)).toContainEqual(["14", "1P"]);
+      expect(oneKilometre.slice(0, 3).map(lines)).toContainEqual(["14", "1P"]);
       expect(best?.rides[0]?.service).toMatchObject({ start: 5 * 3600, end: 22 * 3600 });
       expect(best?.rides[0]?.stops[0]?.name).toBe("Jakarta International Stadium");
       expect(best?.rides[0]?.stops.at(-1)?.name).toBe("Monumen Nasional");
       expect(best?.rides[1]?.stops[0]?.name).toBe("Monumen Nasional");
       expect(best?.rides[1]?.direction).toBe("Blok M");
+
+      const twoKilometres = yield* plan("JIS", "Blok M", { walk: 2000 });
+      expect(lines(twoKilometres[0])).toEqual([
+        "krl-tanjung-priok",
+        "krl-cikarang",
+        "mrt-north-south",
+      ]);
+      expect(twoKilometres.slice(0, 3).map(lines)).toContainEqual(["14A", "1"]);
+      expect(twoKilometres.slice(0, 3).map(lines)).toContainEqual(["14", "1P"]);
+      expect(yield* plan("JIS", "Blok M", { walk: 2000, changes: 0 })).toHaveLength(0);
+
       const alternate = yield* plan("JIS", "Blok M", {
         modes: ["bus", "brt"],
         avoid: ["bus:14A"],
@@ -205,11 +216,15 @@ describe("Jakarta trips from passenger search", () => {
     }),
   );
   itEffect(
-    "Short trips can be walked, and tighter walking limits never add an unselected service",
+    "Walking-only trips honor both short and five-kilometre limits",
     Effect.gen(function* () {
       const walk = yield* plan("Grand Indonesia", "Bundaran HI", { modes: [], walk: 1000 });
       expect(lines(walk[0])).toEqual([]);
       expect(walk[0]?.walking).toBeGreaterThan(0);
+      const longWalk = yield* plan("Dukuh Atas", "Blok M", { modes: [], walk: 5000 });
+      expect(lines(longWalk[0])).toEqual([]);
+      expect(longWalk[0]?.walking).toBeGreaterThan(2000);
+      expect(yield* plan("Dukuh Atas", "Blok M", { modes: [], walk: 2000 })).toHaveLength(0);
       expect(
         yield* plan("Dukuh Atas", "CGK", { walk: 300, changes: 0, modes: ["airport"] }),
       ).toHaveLength(0);

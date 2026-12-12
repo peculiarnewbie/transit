@@ -50,6 +50,7 @@
     "drizzle-kit": "1.0.0-beta.22",
     "oxfmt": "latest",
     "oxlint": "latest",
+    "sharp": "^0.34.5",
     "typescript": "7.0.2",
     "vite": "latest",
     "vite-plugin-solid": "latest",

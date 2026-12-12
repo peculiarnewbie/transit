@@ -16,7 +16,6 @@ import ArrowDownUp from "lucide-solid/icons/arrow-down-up";
 import ArrowRight from "lucide-solid/icons/arrow-right";
 import Bookmark from "lucide-solid/icons/bookmark";
 import Check from "lucide-solid/icons/check";
-import ChevronDown from "lucide-solid/icons/chevron-down";
 import CircleHelp from "lucide-solid/icons/circle-help";
 import Clock3 from "lucide-solid/icons/clock-3";
 import Crosshair from "lucide-solid/icons/crosshair";
@@ -55,7 +54,8 @@ import {
   type Draft,
   type Trip,
 } from "./trips.js";
-import { Modal, Options, Sort, withMode } from "./Options.js";
+import { Picker } from "./Picker.js";
+import { Modal, Options, withMode } from "./Options.js";
 import { RouteCard, RouteDetail } from "./RouteCards.js";
 import type { Translate } from "./display.js";
 import {
@@ -140,13 +140,14 @@ export default function Planner() {
     prefs().changes !== defaults.changes ||
     prefs().avoid.length > 0 ||
     defaults.modes.some((mode) => !prefs().modes.includes(mode));
-  const choices = createMemo(() =>
-    text().trim().length
-      ? matches()
-      : [...recent().flatMap((trip) => [trip.origin, trip.destination]), ...quick]
-          .filter((place, i, all) => all.findIndex((x) => x.name === place.name) === i)
-          .slice(0, 7),
+  const suggestedText = createMemo(() => (focus() ? text().trim() : ""));
+  const [waitingForLocal, setWaitingForLocal] = createSignal(false);
+  const shortcuts = createMemo(() =>
+    [...recent().flatMap((trip) => [trip.origin, trip.destination]), ...quick]
+      .filter((place, i, all) => all.findIndex((x) => x.name === place.name) === i)
+      .slice(0, 7),
   );
+  const choices = () => (suggestedText() ? matches() : shortcuts());
   const inputs: Partial<Record<Field, HTMLInputElement>> = {};
   let worker: Worker | undefined;
   const post = (request: RequestMessage) => worker?.postMessage(request);
@@ -172,16 +173,16 @@ export default function Planner() {
       );
   };
 
-  const plan = (more = false) => {
+  const plan = (more = false, sorting = false) => {
     const trip = complete();
     const id = ++serial;
     if (!more) {
       batch(() => {
         setExpanded(false);
-        setRoutes([]);
+        if (!sorting) setRoutes([]);
         setLimit(initialChoices);
         setSelected(draft().route);
-        setStatus(trip ? "loading" : "ready");
+        setStatus(trip && !sorting ? "loading" : "ready");
       });
       if (list) list.scrollTop = 0;
     } else setStatus("expanding");
@@ -210,6 +211,9 @@ export default function Planner() {
         }
         if (message.type === "suggestions") {
           if (message.id !== lookupId) return;
+          // Keep the previous list visible, but inert, until there are current
+          // choices or the geocoder confirms an empty result.
+          if (message.pending && !message.matches.length) return;
           // Structured cloning gives the worker's second response new object
           // identities. Reuse unchanged rows so a pending click keeps its target.
           const previous = matches();
@@ -217,6 +221,7 @@ export default function Planner() {
           batch(() => {
             setMatches(message.matches.map((p) => previous.find((old) => old.id === p.id) ?? p));
             setBusy(message.pending);
+            setWaitingForLocal(false);
             if (highlighted && active() > 0)
               setActive(
                 Math.max(
@@ -297,11 +302,18 @@ export default function Planner() {
     // Update the endpoints and invalidate the old journeys together. Otherwise
     // the map briefly fits the new places to the previous route and fetches
     // an entire intermediate viewport before the worker can reply.
+    // Changing the sort order leaves the current options valid. Keep them
+    // and the focused menu trigger mounted while the worker re-ranks them.
+    const sorting =
+      routes().length > 0 &&
+      next.origin === draft().origin &&
+      next.destination === draft().destination &&
+      next.preferences.sort !== prefs().sort;
     batch(() => {
       setDetails(false);
       setDraft(next);
       setPanel(undefined);
-      plan();
+      plan(false, sorting);
     });
     replaceHistorySearch(asQuery(next));
     const trip = complete();
@@ -327,7 +339,7 @@ export default function Planner() {
     setFocus(field);
     setText("");
     setActive(0);
-    setMatches([]);
+    setMatches(shortcuts());
     setPoint(undefined);
   };
   const useLocation = (field: Field) => {
@@ -467,15 +479,15 @@ export default function Planner() {
   });
 
   createEffect(() => {
-    const query = text().trim();
+    const query = suggestedText();
     const id = ++lookupId;
-    const searching = !!focus() && query.length >= 2;
-    setBusy(searching);
-    setMatches([]);
+    setBusy(!!query);
+    setWaitingForLocal(!!query);
+    if (!query) setMatches(shortcuts());
     // Repeat a query typed during startup once official stops are available.
     stops();
     // An empty query also cancels a pending geocoder request on blur or clear.
-    post({ type: "suggest", id, text: searching ? query : "" });
+    post({ type: "suggest", id, text: query });
   });
 
   const endpoint = (field: Field) => {
@@ -500,7 +512,9 @@ export default function Planner() {
           aria-expanded={focus() === field}
           aria-controls="places"
           aria-activedescendant={
-            focus() === field && choices().length ? "place-" + active() : undefined
+            focus() === field && !waitingForLocal() && choices()[active()]
+              ? "place-" + active()
+              : undefined
           }
           maxlength={120}
           placeholder={
@@ -516,6 +530,7 @@ export default function Planner() {
             setActive(0);
           }}
           onKeyDown={(e) => {
+            if (waitingForLocal() || e.isComposing) return;
             if (e.key === "Enter" && choices()[active()]) {
               e.preventDefault();
               choose(field, choices()[active()]);
@@ -612,24 +627,19 @@ export default function Planner() {
             <span>{t("Saved", "Tersimpan")}</span>
           </button>
           <i />
-          <label class="language picker">
+          <Picker<"en" | "id">
+            label="Language / Bahasa"
+            value={language()}
+            items={{ en: "English", id: "Bahasa Indonesia" }}
+            apply={(lang) => {
+              setLanguage(lang);
+              document.documentElement.lang = lang;
+              store("lang", lang);
+            }}
+          >
             <Globe2 size={17} />
             {language().toUpperCase()}
-            <ChevronDown size={14} />
-            <select
-              aria-label="Language / Bahasa"
-              value={language()}
-              onChange={(e) => {
-                const lang = e.currentTarget.value === "id" ? "id" : "en";
-                setLanguage(lang);
-                document.documentElement.lang = lang;
-                store("lang", lang);
-              }}
-            >
-              <option value="en">English</option>
-              <option value="id">Bahasa Indonesia</option>
-            </select>
-          </label>
+          </Picker>
           <button
             class="icon-btn"
             title={t("About this planner", "Tentang perencana")}
@@ -746,12 +756,15 @@ export default function Planner() {
                       role="option"
                       id={"place-" + i()}
                       aria-selected={active() === i()}
-                      onClick={() => choose(field, place)}
+                      disabled={waitingForLocal()}
+                      onClick={() => {
+                        if (!waitingForLocal()) choose(field, place);
+                      }}
                     >
                       <MapPin size={18} />
                       <span>
                         <strong>{place.name}</strong>
-                        <small>{place.detail}</small>
+                        <small>{place.detail.replace(/^Peta · /, t("Map · ", "Peta · "))}</small>
                       </span>
                     </button>
                   )}
@@ -864,9 +877,14 @@ export default function Planner() {
                   <Info size={15} />
                 </button>
               </h2>
-              <Sort
+              <Picker<Preferences["sort"]>
+                label={t("Sort routes", "Urutkan rute")}
+                items={{
+                  best: t("Recommended", "Rekomendasi"),
+                  walk: t("Least walking", "Paling sedikit jalan"),
+                  changes: t("Fewest transfers", "Paling sedikit transit"),
+                }}
                 value={prefs().sort}
-                t={t}
                 apply={(sort) => changePreferences({ ...prefs(), sort })}
               />
             </div>

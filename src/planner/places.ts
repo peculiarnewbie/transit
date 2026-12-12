@@ -1,7 +1,7 @@
 import { Effect, Schema } from "effect";
 
 import { airportStation } from "./airport.js";
-import { GeocodeResponse } from "../geocoder/contracts.js";
+import { GeocodeResponse, type GeocodeHit } from "../geocoder/contracts.js";
 import { compactSearchText, normalizeSearchText, tokenize } from "../discovery/place/normalize.js";
 
 /** The small place shape consumed by the passenger planner. */
@@ -36,6 +36,8 @@ export interface PlannerSearchOptions {
   readonly geocoderTimeoutMs?: number;
   /** Optional debounce for the remote enhancement. Local results stay immediate. */
   readonly remoteDelayMs?: number;
+  /** The last completed result in this field, used only during the network lookup. */
+  readonly previous?: readonly PlannerPlace[];
   /** Called synchronously with local choices before an optional network lookup. */
   readonly onLocal?: (places: readonly PlannerPlace[]) => void;
 }
@@ -423,6 +425,8 @@ const localStopResults = (
   const scoreStop = scoreNamesFor(query);
   const requestedOperator = requestedOperatorKey(query);
   return stops.flatMap((stop): ReadonlyArray<RankedPlace> => {
+    // A single letter in "LRT" or "halte" would match whole networks.
+    if (query.length === 1 && !stop.names[0]?.text.startsWith(query)) return [];
     const distanceMeters = nearby === undefined ? undefined : haversineMeters(nearby, stop);
     const textScore =
       nearby === undefined
@@ -462,6 +466,8 @@ const localLandmarkResults = (
   const normalizedQuery = normalizeSearchText(query);
   const scoreLandmark = scoreNamesFor(normalizedQuery);
   return indexedLandmarks.flatMap((landmark): ReadonlyArray<RankedPlace> => {
+    if (normalizedQuery.length === 1 && !landmark.names[0]?.text.startsWith(normalizedQuery))
+      return [];
     const distanceMeters = nearby === undefined ? undefined : haversineMeters(nearby, landmark);
     const textScore = scoreLandmark(landmark.names);
     const matchScore =
@@ -574,6 +580,16 @@ class GeocoderError extends Schema.TaggedErrorClass<GeocoderError>()(
   },
 ) {}
 
+// The district alone is ambiguous (e.g. Makasar in East Jakarta).
+// Some OSM city fields contain a whole comma-separated address.
+const mapContext = ({ district, city, state }: GeocodeHit) => {
+  const area = district?.trim();
+  const municipality = city?.split(",").at(-1)?.trim();
+  const region =
+    area === "Makasar" && municipality?.includes("Jakarta") ? "Jakarta Timur" : municipality;
+  return [...new Set([area, region].filter(Boolean))].join(", ") || state?.trim() || "Jabodetabek";
+};
+
 const requestGeocoder = Effect.fn("PlannerPlaces.requestGeocoder")(function* (
   fetcher: typeof globalThis.fetch,
   query: string,
@@ -589,9 +605,6 @@ const requestGeocoder = Effect.fn("PlannerPlaces.requestGeocoder")(function* (
   const decoded = yield* Schema.decodeUnknownEffect(GeocodeResponse)(payload);
   const scoreHit = scoreNamesFor(normalizeSearchText(query));
   return decoded.hits.flatMap((hit): ReadonlyArray<RankedPlace> => {
-    const context = [hit.district, hit.city, hit.state].find(
-      (item) => item !== undefined && item.trim() !== "",
-    );
     const label = hit.housenumber === undefined ? hit.name : `${hit.name} ${hit.housenumber}`;
     const normalizedName = normalizeSearchText(hit.name);
     const nameScore = scoreHit([indexName(normalizedName)]);
@@ -611,7 +624,7 @@ const requestGeocoder = Effect.fn("PlannerPlaces.requestGeocoder")(function* (
           name: label,
           lat: hit.lat,
           lon: hit.lng,
-          detail: context === undefined ? "Peta · Jabodetabek" : `Peta · ${context}`,
+          detail: `Peta · ${mapContext(hit)}`,
         },
         source: "geocoder",
         // The geocoder score is normally 2–6. An exact returned name should
@@ -665,7 +678,7 @@ export const searchPlaces = async (
 ): Promise<ReadonlyArray<PlannerPlace>> => {
   throwIfAborted(signal);
   const text = query.trim();
-  if (text.length < 2) return [];
+  if (!text) return [];
 
   const coordinate = parseCoordinate(text);
   const baseline =
@@ -686,12 +699,24 @@ export const searchPlaces = async (
           ...localResults(text, stops, coordinate),
         ];
 
-  const localPlaces = mergeResults(baseline, []);
-  options.onLocal?.(localPlaces);
+  // A matching map result should not disappear and reappear with every
+  // letter. Recheck its name against this query, then use the same ranking
+  // as a fresh prefix hit. Only the new response decides the final list.
+  if (options.onLocal) {
+    const prefix = normalizeSearchText(text);
+    const retained: RankedPlace[] = [];
+    if (coordinate === undefined && prefix.length >= 2) {
+      for (const place of options.previous ?? []) {
+        if (place.id.startsWith("geocode:") && normalizeSearchText(place.name).startsWith(prefix))
+          retained.push({ source: "geocoder", place, score: 900 });
+      }
+    }
+    options.onLocal(mergeResults(baseline, retained));
+  }
 
   const fetcher = options.fetcher ?? globalThis.fetch;
   let remote: ReadonlyArray<RankedPlace> = [];
-  if (coordinate === undefined && typeof fetcher === "function") {
+  if (text.length >= 2 && coordinate === undefined && typeof fetcher === "function") {
     try {
       remote = await Effect.runPromise(
         Effect.gen(function* () {

@@ -23,13 +23,19 @@ export type TileResult =
 export const renderTile = Effect.fn("Basemap.renderTile")(function* (
   job: TileJob,
   canvas: PaintCanvas,
+  canPaint: Effect.Effect<void>,
 ) {
   const tile = yield* loadTile(job);
+  yield* canPaint;
   paint(canvas, tile, job.z + 2, job.scaleFactor);
 });
 
-export const drawTile = (job: TileJob, canvas: PaintCanvas, signal: AbortSignal) =>
-  Effect.runPromise(renderTile(job, canvas), { signal });
+export const drawTile = (
+  job: TileJob,
+  canvas: PaintCanvas,
+  signal: AbortSignal,
+  canPaint: Effect.Effect<void>,
+) => Effect.runPromise(renderTile(job, canvas, canPaint), { signal });
 
 export type PaintCanvas = HTMLCanvasElement | OffscreenCanvas;
 
@@ -99,13 +105,7 @@ const paint = (canvas: PaintCanvas, tile: VectorTile, zoom: number, scaleFactor:
   });
   if (zoom >= 16) each("building", (f) => area(f, "#e3e4df"));
 
-  const roads = new Map<string, Path2D>();
-  each("transportation", (f, type) => {
-    const path = roads.get(type) ?? new Path2D();
-    trace(f, path);
-    roads.set(type, path);
-  });
-  const widths: Record<string, number> = {
+  const widths = {
     path: 1,
     service: 1.4,
     minor: 2,
@@ -115,11 +115,25 @@ const paint = (canvas: PaintCanvas, tile: VectorTile, zoom: number, scaleFactor:
     trunk: 6,
     motorway: 7,
   };
+  // At city scale thousands of tiny round caps and double strokes on
+  // secondary streets dominate raster time. Keep the detailed style up close.
+  const overview = zoom <= 14;
+  if (overview) {
+    ctx.lineJoin = "bevel";
+    ctx.lineCap = "butt";
+  }
+  const roads = new Map<string, Path2D>();
+  each("transportation", (f, type) => {
+    if (type !== "rail" && !Object.hasOwn(widths, type)) return;
+    const path = roads.get(type) ?? new Path2D();
+    trace(f, path);
+    roads.set(type, path);
+  });
   for (const [type, w] of Object.entries(widths)) {
     const path = roads.get(type);
     if (!path) continue;
     const width = w * (zoom > 14 ? 1.3 : Math.max(1, Math.min(1.85, 1 / Math.sqrt(scaleFactor))));
-    if (width > 3) stroke(path, "#d9dcd9", width + 1.65);
+    if (overview ? w >= widths.primary : width > 3) stroke(path, "#d9dcd9", width + 1.65);
     stroke(path, type === "motorway" ? "#ffedc4" : "#fff", width);
   }
   const rail = roads.get("rail");
@@ -130,6 +144,7 @@ const paint = (canvas: PaintCanvas, tile: VectorTile, zoom: number, scaleFactor:
     ctx.setLineDash([]);
   }
 
+  ctx.lineJoin = ctx.lineCap = "round";
   const boxes: number[][] = [];
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";

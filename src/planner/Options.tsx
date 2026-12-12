@@ -1,12 +1,11 @@
 import { For, Show, createSignal, onMount, type JSX } from "solid-js";
 import BusFront from "lucide-solid/icons/bus-front";
 import Check from "lucide-solid/icons/check";
-import ChevronDown from "lucide-solid/icons/chevron-down";
 import Footprints from "lucide-solid/icons/footprints";
 import TrainFront from "lucide-solid/icons/train-front";
 import X from "lucide-solid/icons/x";
 
-import { defaults, type Mode, type Preferences } from "./model.js";
+import { defaults, walkLimits, type Mode, type Preferences } from "./model.js";
 import { distance, isRail, operator, type Translate } from "./display.js";
 
 export function Modal(props: {
@@ -113,8 +112,8 @@ export function Options(props: {
           <Footprints size={18} />
           {t("Walk to or from transit", "Batas jalan kaki tiap ujung")}
         </h3>
-        <div class="segments">
-          <For each={[300, 600, 1000, 1500, 2000] as const}>
+        <div class="segments walk-limits">
+          <For each={walkLimits}>
             {(walk) => (
               <button
                 aria-pressed={draft().walk === walk}
@@ -168,36 +167,5 @@ export function Options(props: {
         </button>
       </footer>
     </Modal>
-  );
-}
-
-export function Sort(props: {
-  t: Translate;
-  value: Preferences["sort"];
-  apply: (sort: Preferences["sort"]) => void;
-}) {
-  const t = props.t;
-  const choices = () => ({
-    best: t("Recommended", "Rekomendasi"),
-    walk: t("Least walking", "Paling sedikit jalan"),
-    changes: t("Fewest transfers", "Paling sedikit transit"),
-  });
-  return (
-    <label class="picker">
-      {choices()[props.value]}
-      <ChevronDown size={16} />
-      <select
-        aria-label={t("Sort routes", "Urutkan rute")}
-        value={props.value}
-        onChange={(e) => {
-          const sort = e.currentTarget.value;
-          if (sort === "best" || sort === "walk" || sort === "changes") props.apply(sort);
-        }}
-      >
-        <For each={["best", "walk", "changes"] as const}>
-          {(sort) => <option value={sort}>{choices()[sort]}</option>}
-        </For>
-      </select>
-    </label>
   );
 }

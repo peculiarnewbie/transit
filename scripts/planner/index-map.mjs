@@ -5,6 +5,7 @@ import { basename } from "node:path";
 import { gzipSync } from "node:zlib";
 import { Effect, Schema } from "effect";
 import { bytesToHeader, Compression, PMTiles, TileType } from "pmtiles";
+import { renderOverview } from "./render-overview.mjs";
 
 const localMapRoot = "public/artifacts/planner/map";
 const parentTiles = [
@@ -77,6 +78,7 @@ const build = Effect.fn("PlannerMap.index")(function* (path) {
             }
           }
         }
+        await renderOverview(archive, `${localMapRoot}/overview.webp`);
       } finally {
         await file.close();
       }

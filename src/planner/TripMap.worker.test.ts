@@ -1,3 +1,4 @@
+import { Effect, Latch } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { TileWorkQueue, type QueueJob } from "./TripMap-worker-queue.js";
@@ -76,6 +77,31 @@ describe("TripMap tile work queue", () => {
     finish.get(12)?.();
     await flush();
     expect(queue.activeCount).toBe(0);
+  });
+
+  it("holds painting during zoom and cancels the old viewport before resuming", async () => {
+    const painted: number[] = [];
+    const released = Latch.makeUnsafe();
+    const queue = new TileWorkQueue<Controlled>((job, signal, canPaint) =>
+      Effect.runPromise(
+        Effect.gen(function* () {
+          yield* canPaint;
+          painted.push(job.id);
+          if (job.id === 2) released.openUnsafe();
+        }),
+        { signal },
+      ),
+    );
+    queue.setMoving(true);
+    queue.enqueue({ id: 1 });
+    queue.enqueue({ id: 2 });
+    await flush();
+    expect(painted).toEqual([]);
+    queue.cancel(1);
+    queue.setMoving(false);
+    await Effect.runPromise(released.await);
+    expect(painted).toEqual([2]);
+    queue.close();
   });
 
   it("closes without starting work submitted after teardown", async () => {
