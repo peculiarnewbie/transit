@@ -1,4 +1,5 @@
-import { type Mode, type Line, walkSeconds } from "./model.js";
+import { lineId, type Mode, type Line, walkSeconds } from "./model.js";
+import { trains } from "./rail-services.js";
 
 export type Translate = (en: string, id: string) => string;
 export const operator: Record<Mode, string> = {
@@ -13,18 +14,31 @@ export const operator: Record<Mode, string> = {
 export const isRail = (mode: Mode) =>
   mode === "mrt" || mode === "lrt" || mode === "krl" || mode === "airport";
 export const badge = (line: Line) =>
-  line.mode === "airport"
+  line.mapCode ??
+  (line.mode === "airport"
     ? line.code === "skytrain"
       ? "Skytrain"
       : "Basoetta"
     : isRail(line.mode)
       ? line.mode.toUpperCase()
-      : line.code;
+      : line.code);
+// The B code covers both Bogor and Nambo. Include the branch in the trip
+// summary so two different services never have identical labels.
+export const serviceTitle = (line: Line) => {
+  if (!line.mapCode) return badge(line);
+  if (line.mode === "mrt") return "MRT";
+  if (line.mapCode === "B") return line.name;
+  return line.mode.toUpperCase() + " " + line.mapCode;
+};
+const trainTitles = new Map(
+  Object.values(trains).map((line) => [lineId(line), serviceTitle(line)]),
+);
+export const savedLineTitle = (id: string) =>
+  trainTitles.get(id) ?? id.split(":")[1]?.toUpperCase();
+
 export const routeColor = (line: Line) => {
   if (line.mode === "airport") return line.code === "skytrain" ? "#037a88" : "#b94d15";
-  if (line.mode === "mrt") return "#1363df";
-  if (line.mode === "krl") return "#bd2947";
-  if (line.mode === "lrt") return "#9337b4";
+  if (isRail(line.mode)) return line.color;
   if (line.mode === "jak") return "#067a71";
   if (line.mode === "bus") return "#126f86";
   const rgb = parseInt(line.color.slice(1), 16);

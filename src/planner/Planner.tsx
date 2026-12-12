@@ -32,6 +32,7 @@ import X from "lucide-solid/icons/x";
 
 import {
   defaults,
+  withMode,
   type Itinerary,
   type Point,
   type Preferences,
@@ -55,9 +56,9 @@ import {
   type Trip,
 } from "./trips.js";
 import { Picker } from "./Picker.js";
-import { Modal, Options, withMode } from "./Options.js";
+import { Modal } from "./Modal.js";
 import { Duration, RouteCard, RouteDetail, ServiceBadge } from "./RouteCards.js";
-import type { Translate } from "./display.js";
+import { savedLineTitle, type Translate } from "./display.js";
 import {
   currentHistoryView,
   enterHistoryView,
@@ -65,6 +66,7 @@ import {
   replaceHistorySearch,
 } from "../features/passenger/ui-history.js";
 
+const Options = lazy(() => import("./Options.js"));
 const TripMap = lazy(() => import("./TripMap.js"));
 const initialChoices = 3;
 type Field = "origin" | "destination";
@@ -702,6 +704,8 @@ export default function Planner() {
         <div class="quick-controls">
           <button
             class="filters"
+            onPointerEnter={() => void Options.preload()}
+            onFocus={() => void Options.preload()}
             classList={{ active: hasOptions() }}
             onClick={() => {
               closeViews();
@@ -1038,12 +1042,19 @@ export default function Planner() {
         )}
       </Show>
       <Show when={panel() === "filters"}>
-        <Options
-          t={t}
-          close={() => setPanel(undefined)}
-          current={prefs()}
-          apply={changePreferences}
-        />
+        <Modal title={t("Route filters", "Filter rute")} close={() => setPanel(undefined)} t={t}>
+          <Suspense
+            fallback={
+              <div
+                class="spinner"
+                role="status"
+                aria-label={t("Loading filters", "Memuat filter")}
+              />
+            }
+          >
+            <Options t={t} current={prefs()} apply={changePreferences} />
+          </Suspense>
+        </Modal>
       </Show>
       <Show when={panel() === "saved" || panel() === "recent"}>
         <Modal
@@ -1081,11 +1092,8 @@ export default function Planner() {
                     <small>
                       {trip.route === "walk"
                         ? t("Walk", "Jalan kaki")
-                        : (trip.route
-                            ?.split("|")
-                            .filter(Boolean)
-                            .map((s) => s.split(":")[1]?.toUpperCase())
-                            .join(" → ") ?? trip.destination.detail)}
+                        : (trip.route?.split("|").filter(Boolean).map(savedLineTitle).join(" → ") ??
+                          trip.destination.detail)}
                     </small>
                   </button>
                   <button

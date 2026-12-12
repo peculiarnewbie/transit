@@ -42,6 +42,7 @@ export interface Station extends Point {
 export interface Line {
   readonly mode: Mode;
   readonly code: string;
+  readonly mapCode?: string;
   readonly name: string;
   readonly color: string;
   readonly service?: BusService;
@@ -83,3 +84,10 @@ export const meters = (a: Point, b: Point) =>
   Math.round(Math.hypot((a.lat - b.lat) * 111_195, (a.lon - b.lon) * 110_545));
 export const walkSeconds = (distance: number) => distance / 1.2;
 export const lineId = (line: Line) => line.mode + ":" + line.code;
+
+export const withMode = (prefs: Preferences, mode: Mode) => ({
+  ...prefs,
+  modes: prefs.modes.includes(mode)
+    ? prefs.modes.filter((m) => m !== mode)
+    : [...prefs.modes, mode],
+});

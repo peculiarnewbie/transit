@@ -78,11 +78,15 @@ const measurePlannerAssets = () => {
       .filter(({ name }) => include(name))
       .reduce((total, asset) => total + gzipBytes(asset.path), 0);
   const isMap = (name: string) => /TripMap|MapCanvas|PassengerMap/.test(name);
+  // The filter dialog loads its own script and styles on demand. Count them
+  // against the combined deferred budget alongside the existing map assets.
+  const isFilters = (name: string) => /^Options-.*\.(css|js)$/.test(name);
   const isWorker = (name: string) => name.startsWith("planner.worker-");
   const isFont = (name: string) => name.endsWith(".woff2");
   const lazyMapAssetsGzipBytes = assetBytes(isMap);
+  const filterAssetsGzipBytes = assetBytes(isFilters);
   const initialAssetsGzipBytes = assetBytes(
-    (name) => !isMap(name) && !isWorker(name) && !isFont(name),
+    (name) => !isMap(name) && !isFilters(name) && !isWorker(name) && !isFont(name),
   );
   const workerAssetsGzipBytes = assetBytes(isWorker);
   const fontAssetsGzipBytes = assetBytes(isFont);
@@ -93,12 +97,13 @@ const measurePlannerAssets = () => {
   expect(workerAssetsGzipBytes).toBeGreaterThan(0);
   expect(initialAssetsGzipBytes).toBeLessThanOrEqual(config.budgets.initialAssetsGzipBytes);
   // Keep the existing combined ceiling, including the worker and font.
-  expect(lazyMapAssetsGzipBytes + workerAssetsGzipBytes + fontAssetsGzipBytes).toBeLessThanOrEqual(
-    config.budgets.lazyMapAssetsGzipBytes,
-  );
+  expect(
+    lazyMapAssetsGzipBytes + filterAssetsGzipBytes + workerAssetsGzipBytes + fontAssetsGzipBytes,
+  ).toBeLessThanOrEqual(config.budgets.lazyMapAssetsGzipBytes);
   return {
     initialAssetsGzipBytes,
     lazyMapAssetsGzipBytes,
+    filterAssetsGzipBytes,
     workerAssetsGzipBytes,
     fontAssetsGzipBytes,
   };

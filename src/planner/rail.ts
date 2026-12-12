@@ -18,6 +18,8 @@
  * closures, and access before travel.
  */
 
+import { trains } from "./rail-services.js";
+
 export type RailMode = "mrt" | "lrt" | "krl" | "airport";
 
 export interface RailStop {
@@ -29,6 +31,7 @@ export interface RailStop {
 
 export interface RailLine {
   readonly code: string;
+  readonly mapCode?: string;
   readonly name: string;
   readonly mode: RailMode;
   readonly color: string;
@@ -449,29 +452,20 @@ const pattern = (mode: RailMode, names: readonly string[]): readonly RailStop[] 
 
 const reverse = (names: readonly string[]): readonly string[] => [...names].reverse();
 
+type Service = Omit<RailLine, "patterns" | "seconds">;
+
 const makeLine = (
-  code: string,
-  name: string,
-  mode: RailMode,
-  color: string,
+  service: Service,
   patternNames: readonly (readonly string[])[],
   seconds?: readonly (readonly number[])[],
 ): RailLine => ({
-  code,
-  name,
-  mode,
-  color,
-  patterns: patternNames.map((names) => pattern(mode, names)),
+  ...service,
+  patterns: patternNames.map((names) => pattern(service.mode, names)),
   ...(seconds === undefined ? {} : { seconds }),
 });
 
-const makeBidirectionalLine = (
-  code: string,
-  name: string,
-  mode: RailMode,
-  color: string,
-  outbound: readonly string[],
-): RailLine => makeLine(code, name, mode, color, [outbound, reverse(outbound)]);
+const makeBidirectionalLine = (service: Service, outbound: readonly string[]): RailLine =>
+  makeLine(service, [outbound, reverse(outbound)]);
 
 const krlBogor = [
   "Bogor",
@@ -718,66 +712,8 @@ const krlCikarangViaPasarSenen = [
   "Cikarang",
 ];
 
-const krlBogorLine = makeBidirectionalLine("krl-bogor", "KRL Bogor", "krl", "#d71920", krlBogor);
-const krlNamboLine = makeBidirectionalLine("krl-nambo", "KRL Nambo", "krl", "#d71920", krlNambo);
-const krlTangerangLine = makeBidirectionalLine(
-  "krl-tangerang",
-  "KRL Tangerang",
-  "krl",
-  "#d71920",
-  krlTangerang,
-);
-const krlTanjungPriukLine = makeBidirectionalLine(
-  "krl-tanjung-priok",
-  "KRL Tanjung Priuk",
-  "krl",
-  "#d71920",
-  krlTanjungPriuk,
-);
-const krlCikarangLine = makeLine("krl-cikarang", "KRL Cikarang loop", "krl", "#d71920", [
-  krlCikarangViaManggarai,
-  krlCikarangViaPasarSenen,
-]);
-const krlRangkasbitungLine = makeBidirectionalLine(
-  "krl-rangkasbitung",
-  "KRL Rangkasbitung",
-  "krl",
-  "#d71920",
-  krlRangkasbitung,
-);
-const mrtNorthSouthLine = makeBidirectionalLine(
-  "mrt-north-south",
-  "MRT Jakarta North–South Line",
-  "mrt",
-  "#e21d2f",
-  mrtNorthSouth,
-);
-const lrtJakartaLine = makeBidirectionalLine(
-  "lrt-jakarta",
-  "LRT Jakarta",
-  "lrt",
-  "#0066a1",
-  lrtJakarta,
-);
-const lrtJabodebekCibuburLine = makeBidirectionalLine(
-  "lrt-jabodebek-cibubur",
-  "LRT Jabodebek Cibubur",
-  "lrt",
-  "#00a6ce",
-  lrtJabodebekCibubur,
-);
-const lrtJabodebekBekasiLine = makeBidirectionalLine(
-  "lrt-jabodebek-bekasi",
-  "LRT Jabodebek Bekasi",
-  "lrt",
-  "#00a6ce",
-  lrtJabodebekBekasi,
-);
 const basoettaLine = makeLine(
-  "basoetta",
-  "Commuter Line Basoetta",
-  "airport",
-  "#1d4ed8",
+  { code: "basoetta", name: "Commuter Line Basoetta", mode: "airport", color: "#1d4ed8" },
   [airportBasoetta, reverse(airportBasoetta)],
   [
     // First row of KAI Commuter's 2025-07-01 official timetable, cumulative
@@ -795,16 +731,16 @@ const basoettaLine = makeLine(
  * retained from the source topology.
  */
 export const railLines = [
-  krlBogorLine,
-  krlNamboLine,
-  krlTangerangLine,
-  krlTanjungPriukLine,
-  krlCikarangLine,
-  krlRangkasbitungLine,
-  mrtNorthSouthLine,
-  lrtJakartaLine,
-  lrtJabodebekCibuburLine,
-  lrtJabodebekBekasiLine,
+  makeBidirectionalLine(trains.bogor, krlBogor),
+  makeBidirectionalLine(trains.nambo, krlNambo),
+  makeBidirectionalLine(trains.tangerang, krlTangerang),
+  makeBidirectionalLine(trains.priok, krlTanjungPriuk),
+  makeLine(trains.cikarang, [krlCikarangViaManggarai, krlCikarangViaPasarSenen]),
+  makeBidirectionalLine(trains.rangkasbitung, krlRangkasbitung),
+  makeBidirectionalLine(trains.mrt, mrtNorthSouth),
+  makeBidirectionalLine(trains.jakarta, lrtJakarta),
+  makeBidirectionalLine(trains.cibubur, lrtJabodebekCibubur),
+  makeBidirectionalLine(trains.bekasi, lrtJabodebekBekasi),
   basoettaLine,
 ] as const satisfies readonly RailLine[];
 

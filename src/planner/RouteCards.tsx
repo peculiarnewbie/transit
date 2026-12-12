@@ -16,18 +16,19 @@ import {
   isRail,
   operator,
   routeColor,
+  serviceTitle,
   walkingTime,
   type Translate,
 } from "./display.js";
 import type { PlannerPlace } from "./places.js";
 
-export function ServiceBadge(props: { ride: Ride }) {
+export function ServiceBadge(props: { ride: Ride; short?: boolean }) {
   return (
-    <span class="service" style={{ background: routeColor(props.ride) }}>
+    <span class="service" title={props.ride.name} style={{ background: routeColor(props.ride) }}>
       <Show when={isRail(props.ride.mode)} fallback={<BusFront size={15} strokeWidth={2.25} />}>
         <TrainFront size={15} strokeWidth={2.25} />
       </Show>
-      {badge(props.ride)}
+      {props.short ? badge(props.ride) : serviceTitle(props.ride)}
     </span>
   );
 }
@@ -110,22 +111,26 @@ export function RouteCard(
             <Walk meters={props.trip.walkAfter} t={t} />
           </Show>
         </span>
-        <Show when={props.trip.rides.length > 1}>
-          <span class="interchanges">
-            via{" "}
-            {props.trip.rides
-              .slice(0, -1)
-              .map((ride) => ride.stops.at(-1)?.name)
-              .join(" · ")}
-          </span>
-        </Show>
         <span class="card-meta">
-          {changesText(props.trip.rides.length, t)}
-          <b>·</b>
-          {distance(props.trip.walking)} {t("walk", "jalan kaki")}
+          <span class="card-changes">
+            <span>{changesText(props.trip.rides.length, t)}</span>{" "}
+            <Show when={props.trip.rides.length > 1}>
+              <span class="interchanges">
+                via{" "}
+                {props.trip.rides
+                  .slice(0, -1)
+                  .map((ride) => ride.stops.at(-1)?.name)
+                  .join(" · ")}
+              </span>
+            </Show>
+          </span>
+          <span class="card-stat">
+            <b>·</b> {distance(props.trip.walking)} {t("walk", "jalan kaki")}
+          </span>
           <Show when={props.trip.rides.some((r) => r.limited || r.premium)}>
-            <b>·</b>
-            {t("Check service", "Cek layanan")}
+            <span class="card-stat">
+              <b>·</b> {t("Check service", "Cek layanan")}
+            </span>
           </Show>
         </span>
       </button>
@@ -236,7 +241,8 @@ export function RouteDetail(
               <section class="ride" style={{ "--route": routeColor(ride) }}>
                 <h4>{ride.stops[0]?.name}</h4>
                 <div class="ride-line">
-                  <ServiceBadge ride={ride} /> {isRail(ride.mode) ? ride.name : operator[ride.mode]}
+                  <ServiceBadge ride={ride} short />{" "}
+                  {isRail(ride.mode) ? ride.name : operator[ride.mode]}
                 </div>
                 <p>
                   {t("Toward", "Arah")} <strong>{ride.direction}</strong>

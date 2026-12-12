@@ -14,6 +14,21 @@ For example, the Lebak Bulus neighbourhood is about 1.5 km from the stop.
 If a saved or shared trip to the neighbourhood has no results, the planner
 offers the matching stop without changing the original pin automatically.
 
+## Rail lines
+
+Open **Filters** and expand KRL or LRT to choose individual services. The
+checkbox on the right selects or clears the entire group. MRT Jakarta has
+one North–South service in the current network. Airport trains and Skytrain
+retain their own mode. Shared URLs and saved routes use the same line IDs
+as **Find routes without** in the journey details.
+
+The badges follow the [August 2026 Jakarta integration map](https://transportforjakarta.or.id/wp-content/uploads/2026/09/2026-08c-Peta-Integrasi-Jakarta-FDTJ-Web-3.pdf).
+The planner uses darker shades for contrast. Bogor and Nambo both use B
+on the map and appear separately in filters and journey summaries. The two
+directions of the Cikarang loop share one filter. The [Jabodebek branches](https://lrtjabodebek.kai.id/informasi-peta-rute)
+share stations between Dukuh Atas and Cawang. Turning one branch off leaves
+the other available along the shared stretch.
+
 ## Checking journeys
 
 Run `npm run verify:trips` to exercise the production snapshot with an
