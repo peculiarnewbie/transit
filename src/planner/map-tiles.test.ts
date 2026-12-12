@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { Deferred, Effect, Exit } from "effect";
+import { Deferred, Effect, Exit, Fiber } from "effect";
+import { TestClock } from "effect/testing";
 import { describe, expect, it } from "vitest";
 
 import { makeTileLoader } from "./map-tiles.js";
@@ -11,6 +12,27 @@ const bytes = await readFile("public/artifacts/planner/map/3263-2118.pbf.gz");
 const tile = () => new Response(new Uint8Array(bytes));
 
 describe("map tile loading", () => {
+  it("allows a queued airport tile to finish on a slow connection", () =>
+    Effect.runPromise(
+      Effect.gen(function* () {
+        const started = yield* Deferred.make<void>();
+        const response = yield* Deferred.make<Response>();
+        const calls: string[] = [];
+        const load = yield* makeTileLoader(async (url) => {
+          calls.push(String(url));
+          if (url === index) return new Response(null, { status: 503 });
+          Effect.runSync(Deferred.succeed(started, undefined));
+          return Effect.runPromise(Deferred.await(response));
+        });
+        const pending = yield* Effect.forkChild(load({ x: 3261, y: 2118, z: 12 }));
+        yield* Deferred.await(started);
+        yield* TestClock.adjust("15 seconds");
+        yield* Deferred.succeed(response, tile());
+        expect((yield* Fiber.join(pending)).layers.transportation).toBeDefined();
+        expect(calls).toEqual(["/artifacts/planner/map/3261-2118.pbf.gz"]);
+      }).pipe(Effect.provide(TestClock.layer())),
+    ));
+
   it("shares a single directory even when the first request is canceled mid-lookup", async () => {
     const opened = Effect.runSync(Deferred.make<void>());
     const reply = Effect.runSync(Deferred.make<Response>());

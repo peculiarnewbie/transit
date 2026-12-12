@@ -37,7 +37,7 @@ const readIndex = Effect.fn("Basemap.readIndex")(function* (fetcher: Fetcher, ur
   return manifest.tiles[0];
 });
 
-const readTile = Effect.fn("Basemap.readTile")((fetcher: Fetcher, url: string) =>
+const readTile = Effect.fn("Basemap.readTile")((fetcher: Fetcher, url: string, timeoutMs: number) =>
   Effect.tryPromise({
     try: async (signal) => {
       const response = await fetcher(url, { signal });
@@ -51,7 +51,7 @@ const readTile = Effect.fn("Basemap.readTile")((fetcher: Fetcher, url: string) =
       return new VectorTile(new Pbf(bytes));
     },
     catch: (cause) => new MapError({ operation: "read vector tile", url, cause }),
-  }).pipe(Effect.timeout("8 seconds")),
+  }).pipe(Effect.timeout(timeoutMs)),
 );
 
 export const makeTileLoader = Effect.fn("Basemap.makeTileLoader")(function* (
@@ -72,12 +72,14 @@ export const makeTileLoader = Effect.fn("Basemap.makeTileLoader")(function* (
       .replace("{z}", String(z))
       .replace("{x}", String(x))
       .replace("{y}", String(y));
-    return yield* readTile(fetcher, url).pipe(Effect.retry(Schedule.recurs(1)));
+    return yield* readTile(fetcher, url, 20_000).pipe(Effect.retry(Schedule.recurs(1)));
   });
   return Effect.fn("Basemap.loadTile")(function* (tile: Tile) {
     const { x, y, z } = tile;
     if (!isBundledTile(x, y, z)) return yield* remote(tile);
-    return yield* readTile(fetcher, `/artifacts/planner/map/${x}-${y}.pbf.gz`).pipe(
+    // The airport overview can queue 25 tiles on a single connection.
+    // Keep pending downloads alive while visible. Tile unload still cancels them.
+    return yield* readTile(fetcher, `/artifacts/planner/map/${x}-${y}.pbf.gz`, 45_000).pipe(
       Effect.catch(() => remote(tile)),
     );
   });
