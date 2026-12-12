@@ -27,9 +27,10 @@ export const defaults: Preferences = {
   avoid: [],
 };
 
+const Endpoint = Schema.Struct({ ...Point.fields, name: Schema.optionalKey(Schema.String) });
 export const Query = Schema.Struct({
-  origin: Point,
-  destination: Point,
+  origin: Endpoint,
+  destination: Endpoint,
   preferences: Preferences,
   deeper: Schema.Boolean,
 });
@@ -65,11 +66,24 @@ export interface Itinerary {
   readonly minutes: number;
 }
 
+export interface NearbyStop {
+  readonly place: PlannerPlace;
+  readonly distance: number;
+  readonly line: Line;
+}
+export interface StopSuggestion {
+  readonly route: string;
+  readonly origin?: NearbyStop;
+  readonly destination?: NearbyStop;
+  readonly minutes: number;
+}
+
 export type ResponseMessage =
   | { type: "ready"; stops: readonly Station[] }
   | { type: "suggestions"; id: number; matches: readonly PlannerPlace[]; pending: boolean }
   | { type: "examples"; places: ReadonlyMap<string, PlannerPlace> }
   | { type: "results"; id: number; journeys: readonly Itinerary[] }
+  | { type: "nearby"; id: number; choices: readonly StopSuggestion[] }
   | { type: "failure"; id?: number };
 
 export const RequestMessage = Schema.Union([

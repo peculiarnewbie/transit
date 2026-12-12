@@ -12,7 +12,27 @@ The geocoder supplies coordinates only. It cannot add transit services.
 When a stop and a distant map feature share a name, the stop ranks first.
 For example, the Lebak Bulus neighbourhood is about 1.5 km from the stop.
 If a saved or shared trip to the neighbourhood has no results, the planner
-offers the matching stop without changing the original pin automatically.
+checks the matching stop first without moving the original pin.
+
+## Nearby stops when a trip has no routes
+
+The worker first returns the result for the chosen pins. Only an empty
+result triggers a check for alternative stops within 5 km of each pin.
+Stops inside the selected walk limit were already part of the original
+search. The worker checks boarding and alighting in the requested direction,
+respects service exclusions and transfer limits, and prefers changing one
+endpoint. If both ends need to change, the two stops appear together.
+
+The planner checks up to six candidates with the normal route search and
+offers up to two choices that actually use the advertised stops. A new trip
+interrupts pending checks. Selecting a choice moves the indicated pin or
+pins and keeps the filters. Distances to the stops are straight-line
+estimates. The journey time leaves out travel between an original pin and
+its replacement stop.
+
+For the BSD junction pin to Bundaran HI, the default 2 km walk misses
+Cisauk (KRL R) and Serpong BSD (S11) by about 140 m. Both are suggested.
+The closer Edutown 1 stop disallows boarding in this snapshot.
 
 ## Rail lines
 

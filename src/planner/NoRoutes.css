@@ -1,0 +1,112 @@
+.planner .no-routes {
+  text-align: left;
+  align-items: stretch;
+  padding: 0;
+  gap: 10px;
+  font-size: 13px;
+}
+.no-routes .heading-row {
+  flex-wrap: wrap;
+  min-height: 36px;
+  gap: 4px;
+}
+.no-routes h3 {
+  font-size: 17px;
+  letter-spacing: -0.03em;
+}
+.no-routes .link {
+  min-height: 40px;
+}
+.no-routes svg {
+  color: var(--accent);
+}
+.planner .nearby-stop {
+  display: flex;
+  text-align: left;
+  width: 100%;
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 13px 10px 13px 13px;
+  margin-bottom: 9px;
+}
+.planner .nearby-stop:hover,
+.planner .nearby-stop:focus-visible {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.nearby-points {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.nearby-line {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+}
+.nearby-line strong {
+  font-weight: 650;
+}
+.nearby-line small {
+  display: block;
+  font-size: 12px;
+  font-weight: 460;
+  color: var(--soft);
+  margin-top: 2px;
+}
+.nearby-line .service {
+  justify-content: center;
+  min-width: 65px;
+  padding: 5px 6px;
+  font-size: 12px;
+}
+.nearby-line svg {
+  color: inherit;
+}
+.nearby-stop .duration {
+  flex-shrink: 0;
+  font-size: 17px;
+  gap: 3px;
+}
+.nearby-stop .duration small {
+  font-size: 13px;
+}
+.no-routes .note {
+  font-size: 12px;
+  line-height: 1.5;
+}
+@media (max-width: 759.98px), (max-height: 500px) {
+  .planner .no-routes {
+    padding-top: 4px;
+    gap: 4px;
+  }
+  .no-routes h3 {
+    font-size: 15px;
+  }
+  .no-routes .link {
+    font-size: 12px;
+  }
+  .planner .nearby-stop {
+    padding: 10px 7px 10px 10px;
+    gap: 5px;
+    margin-bottom: 7px;
+  }
+  .nearby-line {
+    gap: 8px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 359px) {
+  .nearby-line .service {
+    min-width: 44px;
+  }
+  .nearby-line svg,
+  .no-routes h3 svg {
+    display: none;
+  }
+}

@@ -1,51 +1,24 @@
 import { For, Show } from "solid-js";
 import ArrowLeft from "lucide-solid/icons/arrow-left";
 import Bookmark from "lucide-solid/icons/bookmark";
-import BusFront from "lucide-solid/icons/bus-front";
 import ChevronDown from "lucide-solid/icons/chevron-down";
 import ChevronRight from "lucide-solid/icons/chevron-right";
 import CircleMinus from "lucide-solid/icons/circle-minus";
 import Footprints from "lucide-solid/icons/footprints";
 import Share2 from "lucide-solid/icons/share-2";
-import TrainFront from "lucide-solid/icons/train-front";
+import { Duration, ServiceBadge } from "./TripSummary.js";
 import { lineId, type Itinerary, type Point, type Ride } from "./model.js";
 import {
-  badge,
   changesText,
   distance,
   isRail,
   operator,
   routeColor,
-  serviceTitle,
   walkingTime,
   type Translate,
 } from "./display.js";
 import type { PlannerPlace } from "./places.js";
 
-export function ServiceBadge(props: { ride: Ride; short?: boolean }) {
-  return (
-    <span class="service" title={props.ride.name} style={{ background: routeColor(props.ride) }}>
-      <Show when={isRail(props.ride.mode)} fallback={<BusFront size={15} strokeWidth={2.25} />}>
-        <TrainFront size={15} strokeWidth={2.25} />
-      </Show>
-      {props.short ? badge(props.ride) : serviceTitle(props.ride)}
-    </span>
-  );
-}
-export function Duration(props: { minutes: number; t: Translate }) {
-  return (
-    <span class="duration">
-      <Show when={props.minutes >= 60}>
-        {Math.floor(props.minutes / 60)}
-        <small>{props.t("hr", "jam")}</small>{" "}
-      </Show>
-      <Show when={props.minutes % 60 || !props.minutes}>
-        {props.minutes % 60}
-        <small>{props.t("min", "mnt")}</small>
-      </Show>
-    </span>
-  );
-}
 interface Common {
   t: Translate;
   trip: Itinerary;

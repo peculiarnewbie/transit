@@ -5,7 +5,15 @@ import { itEffect } from "../testing/effect.js";
 import type { BusNetwork } from "./bus-data.js";
 import { defaults, type Line, type Point, type Preferences, type Station } from "./model.js";
 import { buildNetwork, type Link, type Network, PlannerError, type Pattern } from "./network.js";
-import { search } from "./search.js";
+import { JourneyPlanner, plannerLayer, search } from "./search.js";
+
+const nearby = Effect.fn("Verification.nearby")(function* (
+  transit: Network,
+  request: Parameters<typeof search>[1],
+) {
+  const planner = yield* JourneyPlanner.pipe(Effect.provide(plannerLayer(transit)));
+  return yield* planner.nearby(request);
+});
 
 interface PatternOptions {
   readonly headsign?: string;
@@ -205,6 +213,106 @@ describe("planner search invariants", () => {
       expect(avoided[0]).toMatchObject({ id: "walk", rides: [] });
       expect(walkOnly).toHaveLength(1);
       expect(walkOnly[0]).toMatchObject({ id: "walk", rides: [] });
+    }),
+  );
+
+  itEffect(
+    "suggests usable stops when both endpoints are beyond the walking cap",
+    Effect.gen(function* () {
+      const origin = stop("origin", -6.2, 106.79, "Origin pin");
+      const boarding = stop("boarding", -6.2, 106.8, "Boarding stop");
+      const alighting = stop("alighting", -6.2, 106.84, "Alighting stop");
+      const destination = stop("destination", -6.2, 106.85, "Destination pin");
+      const transit = network(
+        [origin, boarding, alighting, destination],
+        [pattern(line("corridor"), [1, 2])],
+      );
+      const request = query(point(origin), point(destination), { walk: 300, changes: 0 });
+
+      expect(yield* search(transit, request)).toEqual([]);
+      const choices = yield* nearby(transit, request);
+
+      expect(choices).toHaveLength(1);
+      expect(choices[0]?.origin?.place.name).toBe("Boarding stop");
+      expect(choices[0]?.destination?.place.name).toBe("Alighting stop");
+      expect(choices[0]?.origin?.distance).toBeGreaterThan(900);
+      expect(choices[0]?.destination?.distance).toBeGreaterThan(900);
+      expect(choices[0]?.origin?.line.code).toBe("corridor");
+      expect(choices[0]?.destination?.line.code).toBe("corridor");
+    }),
+  );
+
+  itEffect(
+    "does not suggest excluded lines or stops that forbid boarding or alighting",
+    Effect.gen(function* () {
+      const origin = stop("origin", -6.2, 106.79, "Origin pin");
+      const boarding = stop("boarding", -6.2, 106.8, "Boarding stop");
+      const alighting = stop("alighting", -6.2, 106.84, "Alighting stop");
+      const destination = stop("destination", -6.2, 106.85, "Destination pin");
+      const request = query(point(origin), point(destination), { walk: 300, changes: 0 });
+
+      const excluded = network(
+        [origin, boarding, alighting, destination],
+        [pattern(line("excluded"), [1, 2])],
+      );
+      expect(
+        yield* nearby(excluded, {
+          ...request,
+          preferences: { ...request.preferences, avoid: ["bus:excluded"] },
+        }),
+      ).toEqual([]);
+
+      const noPickup = network(
+        [origin, boarding, alighting, destination],
+        [pattern(line("no-pickup"), [1, 2], { noPickup: [0] })],
+      );
+      expect(yield* nearby(noPickup, request)).toEqual([]);
+
+      const noDropoff = network(
+        [origin, boarding, alighting, destination],
+        [pattern(line("no-dropoff"), [1, 2], { noDropoff: [1] })],
+      );
+      expect(yield* nearby(noDropoff, request)).toEqual([]);
+    }),
+  );
+
+  itEffect(
+    "honors transfer limits and airport walking barriers",
+    Effect.gen(function* () {
+      const origin = stop("origin", -6.2, 106.79, "Origin pin");
+      const firstBoard = stop("first-board", -6.2, 106.8, "First boarding stop");
+      const interchange = stop("interchange", -6.2, 106.87, "Interchange");
+      const secondAlight = stop("second-alight", -6.2, 106.94, "Second alighting stop");
+      const destination = stop("destination", -6.2, 106.95, "Destination pin");
+      const first = line("first");
+      const second = line("second");
+      const transfer = network(
+        [origin, firstBoard, interchange, secondAlight, destination],
+        [pattern(first, [1, 2]), pattern(second, [2, 3])],
+      );
+      const noTransfer = query(point(origin), point(destination), { walk: 300, changes: 0 });
+
+      expect(yield* nearby(transfer, noTransfer)).toEqual([]);
+      const oneTransfer = yield* nearby(transfer, {
+        ...noTransfer,
+        preferences: { ...noTransfer.preferences, changes: 1 },
+      });
+      expect(oneTransfer).toHaveLength(1);
+      expect(oneTransfer[0]?.origin?.place.name).toBe("First boarding stop");
+      expect(oneTransfer[0]?.destination?.place.name).toBe("Second alighting stop");
+      expect(oneTransfer[0]?.minutes).toBeGreaterThan(0);
+
+      const terminal = stop("terminal", -6.13013, 106.65608, "Terminal 1");
+      const airportStation = stop("airport-station", -6.12729, 106.65306, "Airport station");
+      const outside = stop("outside", -6.12, 106.7, "Outside airport");
+      const airportLine = line("airport", "airport");
+      const airport = network([terminal, airportStation, outside], [pattern(airportLine, [1, 2])]);
+      const airportRequest = query(point(terminal), point(outside), {
+        modes: ["airport"],
+        walk: 300,
+        changes: 0,
+      });
+      expect(yield* nearby(airport, airportRequest)).toEqual([]);
     }),
   );
 

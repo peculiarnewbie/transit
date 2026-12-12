@@ -404,7 +404,7 @@ const scoreNamesFor = (query: string) => {
   };
 };
 
-const inferredDetail = (stop: PlannerStop): string => {
+export const inferredDetail = (stop: PlannerStop): string => {
   if (stop.detail?.trim() !== undefined && stop.detail.trim() !== "") return stop.detail.trim();
   const operator = operatorKeyFor(stop);
   if (operator === "transjakarta") return "TransJakarta";

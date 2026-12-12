@@ -310,3 +310,16 @@
     bottom: 15px;
   }
 }
+
+.planner .map-suggestion {
+  pointer-events: auto;
+  text-align: left;
+  font-weight: inherit;
+  padding: 6px 9px;
+  margin: -6px -9px;
+  border-radius: inherit;
+}
+.planner .map-suggestion:hover {
+  color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}

@@ -1,4 +1,4 @@
-import { Effect, Schema } from "effect";
+import { Effect, Fiber, Schema } from "effect";
 
 import { examples } from "./examples.js";
 import { localPlace, searchPlaces, type PlannerPlace } from "./places.js";
@@ -11,6 +11,7 @@ const send = (message: ResponseMessage) => self.postMessage(message);
 let stops: readonly Station[] = [];
 let layer: ReturnType<typeof plannerLayer> | undefined;
 let lookup: AbortController | undefined;
+let checking: Fiber.Fiber<void> | undefined;
 let previous: readonly PlannerPlace[] = [];
 
 const start = Effect.fn("Planner.start")(function* () {
@@ -63,9 +64,20 @@ const handle = Effect.fn("Planner.handle")(function* (input: unknown) {
     return;
   }
   if (!layer) return send({ type: "failure", id: request.id });
+  if (checking) yield* Fiber.interrupt(checking);
   const planner = yield* JourneyPlanner.pipe(Effect.provide(layer));
   const journeys = yield* planner.plan(request.query);
   send({ type: "results", id: request.id, journeys });
+  // Never delay the original response or run a second search for a
+  // successful trip. A newer plan interrupts these optional checks.
+  if (!journeys.length) {
+    checking = Effect.runFork(
+      planner.nearby(request.query).pipe(
+        Effect.catchDefect(() => Effect.succeed([])),
+        Effect.map((choices) => send({ type: "nearby", id: request.id, choices })),
+      ),
+    );
+  }
 });
 
 // Accept pin coordinates, landmark searches and geocoding even while the

@@ -39,6 +39,7 @@ import {
   type RequestMessage,
   type ResponseMessage,
   type Station,
+  type StopSuggestion,
 } from "./model.js";
 import { airportStation, terminals } from "./airport.js";
 import { examples } from "./examples.js";
@@ -57,7 +58,8 @@ import {
 } from "./trips.js";
 import { Picker } from "./Picker.js";
 import { Modal } from "./Modal.js";
-import { Duration, RouteCard, RouteDetail, ServiceBadge } from "./RouteCards.js";
+import { RouteCard, RouteDetail } from "./RouteCards.js";
+import { Duration, ServiceBadge } from "./TripSummary.js";
 import { savedLineTitle, type Translate } from "./display.js";
 import {
   currentHistoryView,
@@ -66,6 +68,8 @@ import {
   replaceHistorySearch,
 } from "../features/passenger/ui-history.js";
 
+const About = lazy(() => import("./About.js"));
+const NoRoutes = lazy(() => import("./NoRoutes.js"));
 const Options = lazy(() => import("./Options.js"));
 const TripMap = lazy(() => import("./TripMap.js"));
 const initialChoices = 3;
@@ -117,6 +121,7 @@ export default function Planner() {
   const prefs = () => draft().preferences;
   const [stops, setStops] = createSignal<readonly Station[]>([]);
   const [routes, setRoutes] = createSignal<readonly Itinerary[]>([]);
+  const [nearby, setNearby] = createSignal<readonly StopSuggestion[]>();
   const [selected, setSelected] = createSignal<string>();
   const [details, setDetails] = createSignal(false);
   const [status, setStatus] = createSignal<"loading" | "ready" | "failed" | "expanding">("loading");
@@ -182,6 +187,7 @@ export default function Planner() {
     if (!more) {
       batch(() => {
         setExpanded(false);
+        setNearby(undefined);
         setFolded(false);
         if (!sorting) setRoutes([]);
         setLimit(initialChoices);
@@ -239,6 +245,10 @@ export default function Planner() {
         if (message.id !== undefined && message.id !== serial) return;
         if (message.type === "failure") {
           setStatus("failed");
+          return;
+        }
+        if (message.type === "nearby") {
+          setNearby(message.choices);
           return;
         }
         const more = status() === "expanding";
@@ -577,13 +587,15 @@ export default function Planner() {
       </div>
     );
   };
-  // A recent or shared trip can still point at a neighbourhood whose name
-  // matches a station. Offer the station without silently moving a chosen pin.
-  const stationAlternative = (field: Field) => {
-    const place = draft()[field];
-    if (!place?.id.startsWith("geocode:")) return;
-    const stop = stops().find((s) => s.name === place.name);
-    if (stop) return { ...stop, detail: t("Transit stop", "Halte atau stasiun") };
+  const useNearby = (choice: StopSuggestion) => {
+    const trip = complete();
+    if (!trip) return;
+    update({
+      ...trip,
+      origin: choice.origin?.place ?? trip.origin,
+      destination: choice.destination?.place ?? trip.destination,
+    });
+    setSelected(choice.route);
   };
   const tryTrips = () => {
     createEffect(() => {
@@ -851,37 +863,24 @@ export default function Planner() {
             )}
           </Match>
           <Match when={routes().length === 0}>
-            <section class="status" role="status">
-              <MapPinned />
-              <h3>{t("No route found", "Rute tidak ditemukan")}</h3>
-              <p>
-                {t(
-                  "Try a longer walk or allow more services and transfers.",
-                  "Coba jalan lebih jauh atau tambahkan moda dan transit.",
-                )}
-              </p>
-              <For each={["origin", "destination"] as const}>
-                {(field) => (
-                  <Show when={stationAlternative(field)} keyed>
-                    {(stop) => (
-                      <button class="primary" onClick={() => choose(field, stop)}>
-                        {t("Use the stop", "Gunakan halte")} · {stop.name}
-                      </button>
-                    )}
-                  </Show>
-                )}
-              </For>
-              <button class="primary" onClick={() => setPanel("filters")}>
-                {t("Adjust filters", "Ubah filter")}
-              </button>
-              <Show when={!expanded()}>
-                <button class="link" disabled={status() === "expanding"} onClick={() => plan(true)}>
-                  {status() === "expanding"
-                    ? t("Searching…", "Mencari…")
-                    : t("Search more combinations", "Cari kombinasi lain")}
-                </button>
-              </Show>
-            </section>
+            <Suspense
+              fallback={
+                <div class="status" role="status">
+                  {t("No route found", "Rute tidak ditemukan")}
+                </div>
+              }
+            >
+              <NoRoutes
+                t={t}
+                trip={complete()!}
+                choices={nearby()}
+                useStop={useNearby}
+                adjust={() => setPanel("filters")}
+                expand={() => plan(true)}
+                expanded={expanded()}
+                expanding={status() === "expanding"}
+              />
+            </Suspense>
           </Match>
           <Match when={true}>
             <div class="heading-row routes-heading">
@@ -1006,6 +1005,8 @@ export default function Planner() {
               destination={draft().destination}
               journey={current()}
               comparison={comparison()}
+              nearby={nearby()}
+              onNearby={useNearby}
               planning={status() === "loading" && !!complete()}
               stops={stops()}
               t={t}
@@ -1124,34 +1125,11 @@ export default function Planner() {
           close={() => setPanel(undefined)}
           t={t}
         >
-          <div class="about">
-            <p>
-              {t(
-                "Plan with TransJakarta, MRT, LRT, KRL, Basoetta and Skytrain. Mikrotrans (JakLingko) is optional. Independent angkots and unofficial buses are excluded.",
-                "Gunakan TransJakarta, MRT, LRT, KRL, Basoetta dan Kalayang. Mikrotrans (JakLingko) opsional. Angkot mandiri dan bus tidak resmi tidak disertakan.",
-              )}
-            </p>
-            <h3>{t("Planning estimates", "Perkiraan perjalanan")}</h3>
-            <p>
-              {t(
-                "Times are estimates. Live departures are unavailable. Times include estimated waits and transfers. Dotted walks are straight-line distances. Check crossings, station entrances and operating hours.",
-                "Rute ini tidak menampilkan keberangkatan langsung. Waktu termasuk perkiraan tunggu dan transit. Garis titik menunjukkan jarak lurus. Cek penyeberangan, pintu masuk, dan jam operasi.",
-              )}
-            </p>
-            <h3>{t("Data & privacy", "Data dan privasi")}</h3>
-            <p>
-              {t(
-                "TransJakarta GTFS, June 2026. Rail patterns from operator references and OpenStreetMap, September 2026. Basoetta durations use the July 2025 timetable. Coverage is partial. Some lines are drawn between stops.",
-                "GTFS TransJakarta, Juni 2026. Rute kereta berdasarkan data operator dan OpenStreetMap, September 2026. Durasi Basoetta mengacu pada jadwal Juli 2025. Cakupan terbatas. Beberapa garis menghubungkan titik stasiun.",
-              )}
-            </p>
-            <p>
-              {t(
-                "Trips are calculated on your device. Place searches may use our geocoder. Shared links include the precise points you choose.",
-                "Rute dihitung di perangkat Anda. Pencarian tempat dapat memakai geocoder kami. Tautan mencakup koordinat yang Anda pilih.",
-              )}
-            </p>
-          </div>
+          <Suspense
+            fallback={<div class="spinner" role="status" aria-label={t("Loading", "Memuat")} />}
+          >
+            <About t={t} />
+          </Suspense>
         </Modal>
       </Show>
       <Show when={notice()}>

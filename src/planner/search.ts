@@ -8,8 +8,10 @@ import {
   type Query,
   type Ride,
   type Station,
+  type StopSuggestion,
 } from "./model.js";
 import { walkDistance } from "./airport.js";
+import { suggestStops } from "./nearby.js";
 import type { Network, Pattern } from "./network.js";
 
 interface Label {
@@ -256,6 +258,11 @@ const distinct = (ranked: Label[], stations: readonly Station[]) => {
   return accepted.map((entry) => entry.journey);
 };
 
+const enabledPaths = (network: Network, p: Query["preferences"]) =>
+  network.patterns.filter(
+    ({ line }) => p.modes.includes(line.mode) && !p.avoid.includes(lineId(line)),
+  );
+
 /**
  * Round-based, time-independent transit search. A route is scanned once
  * per ride count, independent of how many origin stops feed it. Subtracting
@@ -264,9 +271,7 @@ const distinct = (ranked: Label[], stations: readonly Station[]) => {
  */
 const scan = (network: Network, query: Query) => {
   const { preferences: p, deeper } = query;
-  const paths = network.patterns.filter(
-    ({ line }) => p.modes.includes(line.mode) && !p.avoid.includes(lineId(line)),
-  );
+  const paths = enabledPaths(network, p);
   const maxRides = p.changes + 1;
   const width = deeper ? 16 : 4;
   const weight = p.sort === "walk" ? 5 : 1.45;
@@ -451,6 +456,7 @@ export class JourneyPlanner extends Context.Service<
   JourneyPlanner,
   {
     readonly plan: (query: Query) => Effect.Effect<readonly Itinerary[]>;
+    readonly nearby: (query: Query) => Effect.Effect<readonly StopSuggestion[]>;
   }
 >()("JourneyPlanner") {}
 
@@ -459,5 +465,9 @@ export const plannerLayer = (network: Network) =>
     JourneyPlanner,
     JourneyPlanner.of({
       plan: (query) => search(network, query),
+      nearby: (query) =>
+        suggestStops(network, enabledPaths(network, query.preferences), query, (q) =>
+          search(network, q),
+        ),
     }),
   );

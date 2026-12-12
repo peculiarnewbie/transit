@@ -15,7 +15,14 @@ import { layoutLabels, type MapLabel, type MapStop } from "./TripMap-labels.js";
 import { wheelZoom } from "./TripMap-zoom.js";
 import { Streets } from "./basemap.js";
 import { extendsWest, mapExtent } from "./local-map.js";
-import { meters, type Itinerary, type Point, type Ride, type Station } from "./model.js";
+import {
+  meters,
+  type Itinerary,
+  type Point,
+  type Line,
+  type Station,
+  type StopSuggestion,
+} from "./model.js";
 import type { PlannerPlace } from "./places.js";
 import { badge, routeColor, type Translate } from "./display.js";
 import { loadShape, prefetchShapes } from "./shapes.js";
@@ -25,6 +32,8 @@ interface Props {
   destination?: PlannerPlace;
   journey?: Itinerary;
   comparison: readonly Itinerary[];
+  nearby?: readonly StopSuggestion[];
+  onNearby: (choice: StopSuggestion) => void;
   planning: boolean;
   stops: readonly Station[];
   picking: boolean;
@@ -49,7 +58,7 @@ const label = (where: Point, name: string, className: string, layer: L.LayerGrou
   return content;
 };
 const stationName = (name: string) => name.replace(/^Stasiun\s+/i, "").toLowerCase();
-const stopName = (stop: Station, ride: Ride) => {
+const stopName = (stop: Station, ride: Line) => {
   const row = document.createElement("div");
   row.className = "stop-label";
   const code = document.createElement("b");
@@ -232,6 +241,10 @@ export default function TripMap(props: Props) {
     selectedFrame = L.latLngBounds(points);
     for (const ride of journey?.rides ?? [])
       for (const stop of ride.stops) selectedFrame.extend(position(stop));
+    const alternatives = journey ? [] : (props.nearby ?? []);
+    for (const choice of alternatives)
+      for (const item of [choice.origin, choice.destination])
+        if (item) selectedFrame.extend(position(item.place));
     // One camera for the first page. A later result can extend the frame
     // if it takes a detour beyond the original choices.
     const comparisonFrame = L.latLngBounds(points);
@@ -244,7 +257,10 @@ export default function TripMap(props: Props) {
     if (!props.planning) {
       const westernRail =
         [origin, destination].some((p) => p && extendsWest(p)) ||
-        journey?.rides.some((ride) => ride.stops.some(extendsWest));
+        journey?.rides.some((ride) => ride.stops.some(extendsWest)) ||
+        alternatives.some((choice) =>
+          [choice.origin, choice.destination].some((s) => s && extendsWest(s.place)),
+        );
       const bounds = L.latLngBounds(mapExtent(!!westernRail));
       if (!extent.equals(bounds)) {
         extent = bounds;
@@ -294,7 +310,7 @@ export default function TripMap(props: Props) {
     };
     const start = origin && pin(origin, false);
     const finish = destination && pin(destination, true);
-    const addStop = (stop: Station, ride: Ride, near?: MapLabel) => {
+    const addStop = (stop: Station, ride: Line, near?: MapLabel) => {
       if (
         near &&
         meters(near.point, stop) < 100 &&
@@ -307,6 +323,41 @@ export default function TripMap(props: Props) {
       if (near) item.merge = { near, row };
       return item;
     };
+    for (const choice of alternatives) {
+      for (const item of [choice.origin, choice.destination]) {
+        if (!item) continue;
+        const { place, line } = item;
+        const marker = L.circleMarker(position(place), {
+          radius: 6,
+          color: routeColor(line),
+          weight: 3,
+          fillColor: "#fff",
+          fillOpacity: 1,
+          bubblingMouseEvents: props.picking,
+        }).addTo(overlay);
+        stops.push({ point: place, end: true, circle: marker });
+        const box = callout(place, label(place, "", "stop-anchor", overlay, 1500)).element;
+        const row = stopName(place, line);
+        if (props.picking || (choice.origin && choice.destination)) box.appendChild(row);
+        else {
+          const use = () => props.onNearby(choice);
+          marker.on("click", use);
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "map-suggestion";
+          button.setAttribute(
+            "aria-label",
+            (choice.origin === item
+              ? props.t("Start at ", "Mulai dari ")
+              : props.t("End at ", "Akhiri di ")) + place.name,
+          );
+          button.appendChild(row);
+          box.appendChild(button);
+          L.DomEvent.disableClickPropagation(button);
+          button.onclick = use;
+        }
+      }
+    }
     for (const [rideIndex, ride] of rides.entries()) {
       const color = routeColor(ride);
       const first = ride.stops[0],
