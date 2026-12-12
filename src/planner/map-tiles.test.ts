@@ -3,15 +3,54 @@ import { Deferred, Effect, Exit, Fiber } from "effect";
 import { TestClock } from "effect/testing";
 import { describe, expect, it } from "vitest";
 
-import { makeTileLoader } from "./map-tiles.js";
+import { makeTileLoader, regionalArchive } from "./map-tiles.js";
 
 const index = "https://tiles.openfreemap.org/planet";
 const manifest = () => Response.json({ tiles: [index + "/test/{z}/{x}/{y}.pbf"] });
-const outside = { x: 3259, y: 2118, z: 12 };
+const outside = { x: 3257, y: 2118, z: 12 };
 const bytes = await readFile("public/artifacts/planner/map/3263-2118.pbf.gz");
 const tile = () => new Response(new Uint8Array(bytes));
 
+const regionalTile = { z: 13, x: 6517, y: 4249 };
+const regionalBytes = await readFile("test/fixtures/planner/13-6517-4249.pbf.gz");
+
 describe("map tile loading", () => {
+  it("loads a regional map from one bounded range and reuses it on return", async () => {
+    const calls: unknown[] = [];
+    const load = Effect.runSync(
+      makeTileLoader(async (url, init) => {
+        calls.push([String(url), new Headers(init?.headers).get("Range")]);
+        return new Response(new Uint8Array(regionalBytes), { status: 206 });
+      }),
+    );
+    const first = await Effect.runPromise(load(regionalTile));
+    expect(first.layers.transportation).toBeDefined();
+    expect(await Effect.runPromise(load(regionalTile))).toBe(first);
+    expect(calls).toEqual([[regionalArchive, "bytes=10087122-10089678"]]);
+  });
+
+  it("discards a full archive response without buffering it and falls back to OpenFreeMap", async () => {
+    let canceled = false;
+    const calls: string[] = [];
+    const load = Effect.runSync(
+      makeTileLoader(async (url) => {
+        calls.push(String(url));
+        if (url === regionalArchive)
+          return new Response(
+            new ReadableStream({
+              cancel: () => {
+                canceled = true;
+              },
+            }),
+          );
+        return url === index ? manifest() : tile();
+      }),
+    );
+    expect((await Effect.runPromise(load(regionalTile))).layers.transportation).toBeDefined();
+    expect(canceled).toBe(true);
+    expect(calls).toEqual([regionalArchive, index, index + "/test/13/6517/4249.pbf"]);
+  });
+
   it("allows a queued airport tile to finish on a slow connection", () =>
     Effect.runPromise(
       Effect.gen(function* () {
@@ -56,8 +95,8 @@ describe("map tile loading", () => {
     expect((await Effect.runPromise(load(outside))).layers.water).toBeDefined();
     expect(calls).toEqual([
       index,
-      index + "/test/12/3259/2119.pbf",
-      index + "/test/12/3259/2118.pbf",
+      index + "/test/12/3257/2119.pbf",
+      index + "/test/12/3257/2118.pbf",
     ]);
   });
 
@@ -94,13 +133,14 @@ describe("map tile loading", () => {
       makeTileLoader(async (url) => {
         calls.push(String(url));
         if (url === index) return manifest();
-        return calls.length < 4 ? new Response(null, { status: 502 }) : tile();
+        return calls.length < 5 ? new Response(null, { status: 502 }) : tile();
       }),
     );
     const result = await Effect.runPromise(load({ x: 3263, y: 2118, z: 12 }));
     expect(result.layers.transportation).toBeDefined();
     expect(calls).toEqual([
       "/artifacts/planner/map/3263-2118.pbf.gz",
+      regionalArchive,
       index,
       index + "/test/12/3263/2118.pbf",
       index + "/test/12/3263/2118.pbf",

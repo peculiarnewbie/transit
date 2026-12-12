@@ -65,6 +65,7 @@ import {
 } from "../features/passenger/ui-history.js";
 
 const TripMap = lazy(() => import("./TripMap.js"));
+const initialChoices = 3;
 type Field = "origin" | "destination";
 type Panel = "recent" | "saved" | "info" | "filters";
 const quick: PlannerPlace[] = [
@@ -115,7 +116,7 @@ export default function Planner() {
   const [selected, setSelected] = createSignal<string>();
   const [details, setDetails] = createSignal(false);
   const [status, setStatus] = createSignal<"loading" | "ready" | "failed" | "expanding">("loading");
-  const [limit, setLimit] = createSignal(3);
+  const [limit, setLimit] = createSignal(initialChoices);
   const [expanded, setExpanded] = createSignal(false);
   const [recent, setRecent] = createSignal<readonly Trip[]>([]);
   const [saved, setSaved] = createSignal<readonly Trip[]>([]);
@@ -128,6 +129,7 @@ export default function Planner() {
   const [busy, setBusy] = createSignal(false);
   const [active, setActive] = createSignal(0);
   const current = createMemo(() => routes().find((r) => r.id === selected()) ?? routes()[0]);
+  const comparison = createMemo(() => routes().slice(0, initialChoices));
   const complete = createMemo<Trip | undefined>(() => {
     const { origin, destination, preferences } = draft();
     if (origin && destination) return { origin, destination, preferences };
@@ -173,7 +175,7 @@ export default function Planner() {
       batch(() => {
         setExpanded(false);
         setRoutes([]);
-        setLimit(3);
+        setLimit(initialChoices);
         setSelected(draft().route);
         setStatus(trip ? "loading" : "ready");
       });
@@ -904,6 +906,8 @@ export default function Planner() {
               origin={draft().origin}
               destination={draft().destination}
               journey={current()}
+              comparison={comparison()}
+              planning={status() === "loading" && !!complete()}
               stops={stops()}
               t={t}
               picking={!!picking()}

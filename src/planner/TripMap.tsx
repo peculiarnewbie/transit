@@ -1,4 +1,5 @@
 import "leaflet/dist/leaflet.css";
+import "./map-labels.css";
 import * as L from "leaflet";
 import { createEffect, createSignal, onCleanup, onMount, Show } from "solid-js";
 import Crosshair from "lucide-solid/icons/crosshair";
@@ -14,12 +15,14 @@ import { Streets } from "./basemap.js";
 import type { Itinerary, Point, Station } from "./model.js";
 import type { PlannerPlace } from "./places.js";
 import { badge, routeColor, type Translate } from "./display.js";
-import { loadShape } from "./shapes.js";
+import { loadShape, prefetchShapes } from "./shapes.js";
 
 interface Props {
   origin?: PlannerPlace;
   destination?: PlannerPlace;
   journey?: Itinerary;
+  comparison: readonly Itinerary[];
+  planning: boolean;
   stops: readonly Station[];
   picking: boolean;
   full: boolean;
@@ -71,24 +74,16 @@ export default function TripMap(props: Props) {
   const overlay = L.layerGroup(),
     context = L.layerGroup(),
     network = L.layerGroup();
-  let frame: L.LatLngBounds | undefined;
-  let lastZoom: number | undefined;
+  let selectedFrame: L.LatLngBounds | undefined;
+  let streetsMounted = false;
   let lastSize: L.Point | undefined;
   let lastFrame: L.LatLngBounds | undefined;
-  const fit = (force = false) => {
+  const fit = (frame: L.LatLngBounds | undefined, force = false) => {
     if (!frame?.isValid()) return;
     const { x, y } = map.getSize();
-    const before = map.getZoom();
-    const bounds = map.getBounds();
-    if (
-      !force &&
-      before === lastZoom &&
-      lastFrame &&
-      frame.equals(lastFrame) &&
-      bounds.contains(frame) &&
-      lastSize?.x === x &&
-      lastSize.y === y
-    )
+    // The user may have panned or zoomed to compare a particular transfer.
+    // Leave that view alone until the trip changes or they press Fit trip.
+    if (!force && lastFrame && frame.equals(lastFrame) && lastSize?.x === x && lastSize.y === y)
       return;
     map.fitBounds(frame, {
       paddingTopLeft: [Math.min(x * 0.21, 155), Math.min(y * 0.25, 104)],
@@ -97,8 +92,23 @@ export default function TripMap(props: Props) {
       animate: false,
     });
     lastFrame = frame;
-    lastZoom = map.getZoom();
     lastSize = map.getSize();
+  };
+
+  const showStreets = () => {
+    if (streetsMounted) return;
+    streetsMounted = true;
+    for (const layer of [new Streets(false), new Streets(true)]) {
+      layer
+        .on("tileerror", ({ tile }) => {
+          missing.set(tile, layer);
+          setError(true);
+        })
+        .on("tileunload", ({ tile }) => {
+          if (missing.delete(tile)) setError(missing.size > 0);
+        })
+        .addTo(map);
+    }
   };
 
   onMount(() => {
@@ -120,17 +130,6 @@ export default function TripMap(props: Props) {
       '<a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>',
     );
     L.control.scale({ imperial: false, maxWidth: 88 }).addTo(map);
-    for (const layer of [new Streets(false), new Streets(true)]) {
-      layer
-        .on("tileerror", ({ tile }) => {
-          missing.set(tile, layer);
-          setError(true);
-        })
-        .on("tileunload", ({ tile }) => {
-          if (missing.delete(tile)) setError(missing.size > 0);
-        })
-        .addTo(map);
-    }
     window.addEventListener("online", retryMap);
     network.addTo(map);
     overlay.addTo(map);
@@ -153,6 +152,10 @@ export default function TripMap(props: Props) {
       resize.disconnect();
       map.remove();
     });
+  });
+
+  createEffect(() => {
+    void prefetchShapes(props.comparison.flatMap((trip) => trip.rides));
   });
 
   createEffect(() => {
@@ -196,13 +199,23 @@ export default function TripMap(props: Props) {
     onCleanup(() => controller.abort());
     overlay.clearLayers();
     setNotice(undefined);
-    const points = [
-      origin,
-      destination,
-      ...(journey?.rides.flatMap((ride) => ride.stops) ?? []),
-    ].flatMap((p) => (p ? [position(p)] : []));
-    frame = L.latLngBounds(points);
-    fit();
+    const points = [origin, destination].flatMap((p) => (p ? [position(p)] : []));
+    selectedFrame = L.latLngBounds(points);
+    for (const ride of journey?.rides ?? [])
+      for (const stop of ride.stops) selectedFrame.extend(position(stop));
+    // One camera for the first page. A later result can extend the frame
+    // if it takes a detour beyond the original choices.
+    const comparisonFrame = L.latLngBounds(points);
+    for (const option of props.comparison)
+      for (const ride of option.rides)
+        for (const stop of ride.stops) comparisonFrame.extend(position(stop));
+    if (selectedFrame.isValid()) comparisonFrame.extend(selectedFrame);
+    // Don't request the default Jakarta view, the endpoint-only view and then
+    // the actual routes in quick succession while the planner is running.
+    if (!props.planning) {
+      fit(comparisonFrame);
+      showStreets();
+    }
     const walk = (a: Point, b: Point) => {
       L.polyline([position(a), position(b)], {
         interactive: false,
@@ -262,7 +275,7 @@ export default function TripMap(props: Props) {
           !end &&
           map.getSize().y > 420 &&
           (!lastLabel || lastLabel.distanceTo(pt) > 46) &&
-          points.slice(0, 2).every((point) => pt.distanceTo(map.latLngToContainerPoint(point)) > 54)
+          points.every((point) => pt.distanceTo(map.latLngToContainerPoint(point)) > 54)
         ) {
           const text = stop.name.replace(
             / (Mastercard|Astra|Headquarters|BNI|Mandiri|Bank Jakarta)$/i,
@@ -354,7 +367,7 @@ export default function TripMap(props: Props) {
           class="map-btn"
           type="button"
           title={props.t("Fit trip", "Lihat seluruh rute")}
-          onClick={() => fit(true)}
+          onClick={() => fit(selectedFrame, true)}
         >
           <Scan size={20} />
         </button>

@@ -87,11 +87,54 @@ wait. The [rail research](data/jakarta-rail-sources.md) includes September
 rely on mapped data alone. Coverage is partial. Missing geometry is drawn
 between stops.
 
-The Jakarta and airport corridor base map uses compressed OpenFreeMap vector tiles under
-`public/artifacts/planner/map`. Run `node scripts/planner/fetch-map.mjs` for
-an optional refresh with network access. Other areas and zoom levels request
-tiles directly. A canceled tile cannot cancel the shared tile directory lookup.
-Failed loads can be retried on the map and retry automatically on reconnect.
+Shared trip URLs contain the selected coordinates and filters.
+
+## Map delivery
+
+The first three options share one view. Comparing them keeps the street
+canvases and any manual zoom in place. **Fit trip** frames the selected
+journey. The planner warms the bus geometry for the first three options and
+retains up to 24 recently decoded map tiles for panning back.
+
+The app serves 25 frequently used zoom 12 tiles for Jakarta and the airport
+from `public/artifacts/planner/map`. Other tiles in the region come directly
+from the `transit-jabodetabek` R2 bucket at `transit-maps.peculiarnewbie.com`.
+The map chunk includes the PMTiles header and root directory. Each tile then
+needs one HTTP range read. The archive covers zooms 8–14. Each tile spans
+1,024 CSS pixels, so the map displays these at zooms 10–16 and scales them
+at the extremes. OpenFreeMap supplies tiles outside the region and handles
+fallback if a range fails. Failed tiles retry on reconnect or by tapping Retry.
+
 Map data comes from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
 via [OpenMapTiles](https://openmaptiles.org/) and [OpenFreeMap](https://openfreemap.org/).
-Shared trip URLs contain the selected coordinates and filters.
+
+### Refresh the regional archive
+
+Use the [PMTiles CLI](https://docs.protomaps.com/pmtiles/cli) and a dated
+OpenFreeMap planet snapshot. These commands reproduce the current extract.
+When refreshing, update the snapshot and use a new filename. Older app
+versions still refer to byte offsets in their original archive.
+
+```sh
+mkdir -p var/transit
+snapshot=20261122_124456_pt
+file=var/transit/jabodetabek-20261122.pmtiles
+pmtiles extract "https://btrfs.openfreemap.com/areas/planet/$snapshot/tiles.pmtiles" "$file" \
+  --bbox=106.35,-6.86,107.25,-5.89 --minzoom=8 --maxzoom=14
+pmtiles verify "$file"
+node scripts/planner/index-map.mjs "$file"
+```
+
+Refresh the test tile at zoom 13, column 6517, row 4249 and its expected
+byte range with the same archive. Run the map tests before deploying.
+Upload the exact indexed file unmodified, with no extra compression.
+
+```sh
+npx wrangler r2 object put "transit-jabodetabek/${file##*/}" --remote --file "$file" \
+  --content-type application/vnd.pmtiles --cache-control 'public, max-age=31536000, immutable'
+```
+
+The read-only browser origins are listed in `scripts/planner/map-cors.json`.
+After any hostname changes, apply the file with `npx wrangler r2 bucket cors set
+transit-jabodetabek --file scripts/planner/map-cors.json`. Verify a tile range
+returns HTTP 206 from both staging and production before switching the app.

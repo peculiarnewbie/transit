@@ -1,4 +1,4 @@
-import { Effect, Schema } from "effect";
+import { Cache, Effect, Exit, Fiber, Schema } from "effect";
 
 import type { Point, Ride } from "./model.js";
 
@@ -83,14 +83,18 @@ const hashShard = (geometryId: string): number => {
 
 export type ShapeFetcher = typeof globalThis.fetch;
 
+type ShapeShardCache = Cache.Cache<number, ShapeShard, ShapeLoadError>;
+
+// Each map data source owns at most the eight shards of its current snapshot.
+const shapeShardCaches = new WeakMap<ShapeFetcher, ShapeShardCache>();
+
 const readShard = Effect.fn("PlannerShapes.readShard")(function* (
   shard: number,
-  signal: AbortSignal,
   fetcher: ShapeFetcher,
 ) {
   const url = `${shapeArtifactRoot}/${shard}.json`;
   const response = yield* Effect.tryPromise({
-    try: () => fetcher(url, { signal, cache: "force-cache" }),
+    try: () => fetcher(url, { signal: AbortSignal.timeout(20_000), cache: "force-cache" }),
     catch: (cause) =>
       new ShapeLoadError({ operation: "fetch", context: url, reason: String(cause) }),
   });
@@ -113,6 +117,28 @@ const readShard = Effect.fn("PlannerShapes.readShard")(function* (
       (cause) => new ShapeLoadError({ operation: "decode", context: url, reason: String(cause) }),
     ),
   );
+});
+
+const shapeShardCacheFor = Effect.fn("PlannerShapes.cacheFor")(function* (fetcher: ShapeFetcher) {
+  const remembered = shapeShardCaches.get(fetcher);
+  if (remembered) return remembered;
+  const cache = yield* Cache.makeWith((shard: number) => readShard(shard, fetcher), {
+    capacity: shapeShardCount,
+    timeToLive: (exit) => (Exit.isSuccess(exit) ? "30 minutes" : 0),
+  });
+  shapeShardCaches.set(fetcher, cache);
+  return cache;
+});
+
+// An abandoned overlay can stop waiting immediately. Other routes using
+// the same shard keep sharing the original, independently bounded download.
+const readCachedShard = Effect.fn("PlannerShapes.readCachedShard")(function* (
+  shard: number,
+  fetcher: ShapeFetcher,
+) {
+  const cache = yield* shapeShardCacheFor(fetcher);
+  const lookup = yield* Cache.get(cache, shard).pipe(Effect.forkDetach({ startImmediately: true }));
+  return yield* Fiber.join(lookup);
 });
 
 const distanceMeters = (left: Point, right: Point): number =>
@@ -205,7 +231,8 @@ const loadShapeEffect = Effect.fn("PlannerShapes.loadShape")(function* (
   if (embedded !== undefined) return clipShape(embedded, stops) ?? stops;
   const geometryId = ride.geometryId;
   if (geometryId === undefined || signal.aborted) return stops;
-  const shard = yield* readShard(hashShard(geometryId), signal, fetcher);
+  const shard = yield* readCachedShard(hashShard(geometryId), fetcher);
+  if (signal.aborted) return stops;
   const encoded = shard?.shapes[geometryId];
   if (encoded === undefined) return stops;
   const shape = decodePolyline(encoded);
@@ -217,6 +244,34 @@ export const loadShape = async (
   signal: AbortSignal,
   fetcher: ShapeFetcher = globalThis.fetch,
 ): Promise<readonly Point[]> =>
-  Effect.runPromise(loadShapeEffect(ride, signal, fetcher)).catch(() => fallbackShape(ride));
+  Effect.runPromise(loadShapeEffect(ride, signal, fetcher), { signal }).catch(() =>
+    fallbackShape(ride),
+  );
+
+const prefetchShapesEffect = Effect.fn("PlannerShapes.prefetchShapes")(function* (
+  rides: readonly Ride[],
+  fetcher: ShapeFetcher,
+) {
+  const shards = new Set<number>();
+  for (const ride of rides) {
+    if (ride.geometryId !== undefined) shards.add(hashShard(ride.geometryId));
+  }
+  if (shards.size === 0) return;
+
+  const cache = yield* shapeShardCacheFor(fetcher);
+  yield* Effect.forEach(
+    shards,
+    (shard) => Cache.get(cache, shard).pipe(Effect.catch(() => Effect.void)),
+    { concurrency: 2, discard: true },
+  );
+});
+
+/** Only warm the first options. Failures can retry when the user chooses a route. */
+export const prefetchShapes = async (
+  rides: readonly Ride[],
+  fetcher: ShapeFetcher = globalThis.fetch,
+): Promise<void> => {
+  await Effect.runPromise(prefetchShapesEffect(rides, fetcher)).catch(() => undefined);
+};
 
 export const decodeShapePolyline = decodePolyline;

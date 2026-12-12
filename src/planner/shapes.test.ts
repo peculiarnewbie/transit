@@ -1,9 +1,15 @@
 import { readFile } from "node:fs/promises";
-import { Schema } from "effect";
+import { Deferred, Effect, Schema } from "effect";
 import { describe, expect, it } from "vitest";
 
 import type { Ride } from "./model.js";
-import { decodeShapePolyline, loadShape, ShapeShard, type ShapeFetcher } from "./shapes.js";
+import {
+  decodeShapePolyline,
+  loadShape,
+  prefetchShapes,
+  ShapeShard,
+  type ShapeFetcher,
+} from "./shapes.js";
 
 const makeRide = (overrides: Partial<Ride>): Ride => ({
   mode: "bus",
@@ -109,21 +115,54 @@ describe("planner shape lookup", () => {
         headers: { "content-type": "application/json" },
       });
     };
-    const loaded = await loadShape(
-      makeRide({
-        geometryId,
-        stops: [
-          { id: "first", name: "First", ...first },
-          { id: "middle", name: "Middle", ...middle },
-          { id: "last", name: "Last", ...last },
-        ],
-      }),
-      new AbortController().signal,
-      fetcher,
-    );
+    const testRide = makeRide({
+      geometryId,
+      stops: [
+        { id: "first", name: "First", ...first },
+        { id: "middle", name: "Middle", ...middle },
+        { id: "last", name: "Last", ...last },
+      ],
+    });
+    const loaded = await loadShape(testRide, new AbortController().signal, fetcher);
+    const loadedAgain = await loadShape(testRide, new AbortController().signal, fetcher);
     expect(loaded.length).toBeGreaterThan(3);
     expect(loaded[0]).toEqual(first);
     expect(loaded.at(-1)).toEqual(last);
+    expect(loadedAgain).toEqual(loaded);
+    expect(fetchCalls).toBe(1);
+  });
+
+  it("shares an in-flight shard across prefetch and a canceled route selection", async () => {
+    const started = Effect.runSync(Deferred.make<void>());
+    const response = Effect.runSync(Deferred.make<Response>());
+    let fetchCalls = 0;
+    const fetcher: ShapeFetcher = async () => {
+      fetchCalls++;
+      Effect.runSync(Deferred.succeed(started, undefined));
+      return Effect.runPromise(Deferred.await(response));
+    };
+    const shard = Schema.decodeUnknownSync(ShapeShard)(
+      JSON.parse(await readFile("public/artifacts/planner/shapes/0.json", "utf8")),
+    );
+    const geometryId = Object.keys(shard.shapes)[0]!;
+    const points = decodeShapePolyline(shard.shapes[geometryId]!);
+    const ride = makeRide({
+      geometryId,
+      stops: [
+        { id: "first", name: "First", ...points[0]! },
+        { id: "last", name: "Last", ...points.at(-1)! },
+      ],
+    });
+    const previous = new AbortController();
+    const stale = loadShape(ride, previous.signal, fetcher);
+    await Effect.runPromise(Deferred.await(started));
+    const warming = prefetchShapes([ride, ride], fetcher);
+    const visible = loadShape(ride, new AbortController().signal, fetcher);
+    previous.abort();
+    expect(await stale).toHaveLength(2);
+    Effect.runSync(Deferred.succeed(response, Response.json(shard)));
+    await warming;
+    expect((await visible).length).toBeGreaterThan(2);
     expect(fetchCalls).toBe(1);
   });
 
