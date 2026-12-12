@@ -141,6 +141,24 @@ describe("planner place search", () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
+  it("cancels a pending remote delay without delaying local choices", async () => {
+    const events: string[] = [];
+    const controller = new AbortController();
+    const fetcher = vi.fn<typeof fetch>(async () => {
+      events.push("fetch");
+      return new Response("offline", { status: 503 });
+    });
+    const pending = searchPlaces("Grogol", stops, controller.signal, {
+      fetcher,
+      remoteDelayMs: 50,
+      onLocal: (places) => events.push(`local:${places[0]?.id ?? "none"}`),
+    });
+    expect(events).toEqual(["local:bus:grogol"]);
+    controller.abort();
+    await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
   it("lets an exact geocoder landmark beat a weak local stop prefix", async () => {
     const fetcher: typeof fetch = async () =>
       Response.json({
@@ -248,6 +266,43 @@ describe("planner place search", () => {
       );
       expect(result[0]?.id.startsWith("bus:")).toBe(true);
     }
+  });
+
+  it("keeps an official stop ahead of a distant same-name map result", async () => {
+    const fetcher: typeof fetch = async () =>
+      Response.json({
+        query: "lebak",
+        tookMs: 1,
+        hits: [
+          {
+            name: "Lebak Bulus",
+            district: "Cilandak",
+            city: "Jakarta Selatan",
+            lat: -6.30167,
+            lng: 106.77969,
+            score: 6,
+          },
+        ],
+      });
+    const result = await searchPlaces(
+      "lebak",
+      [
+        {
+          id: "gtfs:transjakarta:stop:G00359",
+          name: "Lebak Bulus",
+          lat: -6.28938,
+          lon: 106.774076,
+        },
+      ],
+      new AbortController().signal,
+      { fetcher },
+    );
+    expect(result[0]).toMatchObject({
+      id: "gtfs:transjakarta:stop:G00359",
+      name: "Lebak Bulus",
+      detail: "TransJakarta",
+    });
+    expect(result[1]).toMatchObject({ name: "Lebak Bulus", detail: "Peta · Cilandak" });
   });
 
   it("does not turn Manhattan into an unrelated Hatta geocoder result", async () => {

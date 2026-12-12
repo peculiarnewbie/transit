@@ -12,6 +12,7 @@ import Scan from "lucide-solid/icons/scan";
 import X from "lucide-solid/icons/x";
 
 import { Streets } from "./basemap.js";
+import { extendsWest, mapExtent } from "./local-map.js";
 import type { Itinerary, Point, Station } from "./model.js";
 import type { PlannerPlace } from "./places.js";
 import { badge, routeColor, type Translate } from "./display.js";
@@ -63,11 +64,30 @@ export default function TripMap(props: Props) {
   const [ready, setReady] = createSignal(false);
   const [transit, setTransit] = createSignal(false);
   const [error, setError] = createSignal(false);
-  const missing = new Map<HTMLElement, Streets>();
+  const missing = new Set<HTMLElement>();
+  let streets: Streets | undefined;
+  let extent = L.latLngBounds(mapExtent(false));
+  const showStreets = () => {
+    const layer = new Streets();
+    // Clip the grid as well as the camera. Even a partially visible tile is
+    // requested by Leaflet when zooming out or moving along the boundary.
+    layer.options.bounds = extent;
+    layer
+      .on("tileerror", ({ tile }) => {
+        missing.add(tile);
+        setError(true);
+      })
+      .on("tileunload", ({ tile }) => {
+        if (missing.delete(tile)) setError(missing.size > 0);
+      })
+      .addTo(map);
+    streets = layer;
+  };
   const retryMap = () => {
-    // GridLayer.redraw() uses fractional zoom as a tile URL and can activate
-    // a hidden layer. Remount only the failed layers to reuse normal zoom selection.
-    for (const layer of new Set(missing.values())) layer.remove().addTo(map);
+    if (!missing.size) return;
+    // Recreate the layer so Leaflet reselects the integer native tile zoom.
+    streets?.remove();
+    showStreets();
   };
   const [sizeVersion, setSizeVersion] = createSignal(0);
   const [notice, setNotice] = createSignal<Point>();
@@ -75,7 +95,6 @@ export default function TripMap(props: Props) {
     context = L.layerGroup(),
     network = L.layerGroup();
   let selectedFrame: L.LatLngBounds | undefined;
-  let streetsMounted = false;
   let lastSize: L.Point | undefined;
   let lastFrame: L.LatLngBounds | undefined;
   const fit = (frame: L.LatLngBounds | undefined, force = false) => {
@@ -85,46 +104,33 @@ export default function TripMap(props: Props) {
     // Leave that view alone until the trip changes or they press Fit trip.
     if (!force && lastFrame && frame.equals(lastFrame) && lastSize?.x === x && lastSize.y === y)
       return;
+    // Resize and unusually long journeys can require a wider view. Compute
+    // the zoom floor after fitting so every stop still fits on narrow phones.
+    map.setMinZoom(9);
     map.fitBounds(frame, {
       paddingTopLeft: [Math.min(x * 0.21, 155), Math.min(y * 0.25, 104)],
       paddingBottomRight: [Math.min(x * 0.22, 165), Math.min(y * 0.21, 94)],
       maxZoom: 16,
       animate: false,
     });
+    map.setMinZoom(Math.min(map.getZoom(), map.getBoundsZoom(extent, true)));
     lastFrame = frame;
     lastSize = map.getSize();
   };
 
-  const showStreets = () => {
-    if (streetsMounted) return;
-    streetsMounted = true;
-    for (const layer of [new Streets(false), new Streets(true)]) {
-      layer
-        .on("tileerror", ({ tile }) => {
-          missing.set(tile, layer);
-          setError(true);
-        })
-        .on("tileunload", ({ tile }) => {
-          if (missing.delete(tile)) setError(missing.size > 0);
-        })
-        .addTo(map);
-    }
-  };
-
   onMount(() => {
     map = L.map(host, {
+      trackResize: false, // ResizeObserver also catches panel and fullscreen changes.
       zoomControl: false,
       attributionControl: false,
       minZoom: 9,
       maxZoom: 18,
       zoomSnap: 0.1,
       zoomDelta: 1,
-      maxBounds: [
-        [-7.23, 105.44],
-        [-5.48, 107.82],
-      ],
+      maxBounds: extent,
       maxBoundsViscosity: 1,
     }).setView([-6.217, 106.813], 13.5);
+    map.setMinZoom(map.getBoundsZoom(extent, true));
     const attribution = L.control.attribution({ prefix: false }).addTo(map);
     attribution.addAttribution(
       '<a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>',
@@ -142,7 +148,10 @@ export default function TripMap(props: Props) {
     map.on("click", selectPoint).on("contextmenu", selectPoint);
     map.on("movestart", () => setNotice(undefined));
     const resize = new ResizeObserver(() => {
+      const size = map.getSize();
+      if (size.x === host.clientWidth && size.y === host.clientHeight) return;
       map.invalidateSize({ animate: false });
+      if (!selectedFrame?.isValid()) map.setMinZoom(map.getBoundsZoom(extent, true));
       setSizeVersion((n) => n + 1);
     });
     resize.observe(host);
@@ -155,7 +164,13 @@ export default function TripMap(props: Props) {
   });
 
   createEffect(() => {
-    void prefetchShapes(props.comparison.flatMap((trip) => trip.rides));
+    const controller = new AbortController();
+    void prefetchShapes(
+      props.comparison.flatMap((trip) => trip.rides),
+      globalThis.fetch,
+      controller.signal,
+    );
+    onCleanup(() => controller.abort());
   });
 
   createEffect(() => {
@@ -213,8 +228,17 @@ export default function TripMap(props: Props) {
     // Don't request the default Jakarta view, the endpoint-only view and then
     // the actual routes in quick succession while the planner is running.
     if (!props.planning) {
+      const westernRail =
+        [origin, destination].some((p) => p && extendsWest(p)) ||
+        journey?.rides.some((ride) => ride.stops.some(extendsWest));
+      const bounds = L.latLngBounds(mapExtent(!!westernRail));
+      if (!extent.equals(bounds)) {
+        extent = bounds;
+        if (streets) streets.options.bounds = extent;
+        map.setMaxBounds(extent);
+      }
       fit(comparisonFrame);
-      showStreets();
+      if (!streets) showStreets();
     }
     const walk = (a: Point, b: Point) => {
       L.polyline([position(a), position(b)], {
@@ -231,7 +255,7 @@ export default function TripMap(props: Props) {
       }).addTo(overlay);
     };
     let previous: Point | undefined = origin;
-    let lastLabel: L.Point | undefined;
+    const names: { stop: Station; element: HTMLElement }[] = [];
     for (const ride of journey?.rides ?? []) {
       const color = routeColor(ride);
       const first = ride.stops[0],
@@ -270,19 +294,12 @@ export default function TripMap(props: Props) {
         const tooltip = document.createElement("span");
         tooltip.textContent = stop.name;
         circle.bindTooltip(tooltip).addTo(overlay);
-        const pt = map.latLngToContainerPoint(position(stop));
-        if (
-          !end &&
-          map.getSize().y > 420 &&
-          (!lastLabel || lastLabel.distanceTo(pt) > 46) &&
-          points.every((point) => pt.distanceTo(map.latLngToContainerPoint(point)) > 54)
-        ) {
+        if (!end && map.getSize().y > 420) {
           const text = stop.name.replace(
             / (Mastercard|Astra|Headquarters|BNI|Mandiri|Bank Jakarta)$/i,
             "",
           );
-          label(stop, text, "station-name", overlay);
-          lastLabel = pt;
+          names.push({ stop, element: label(stop, text, "station-name", overlay) });
         }
       });
       const mid = ride.stops[Math.floor((ride.stops.length - 1) / 2)];
@@ -294,6 +311,19 @@ export default function TripMap(props: Props) {
     if (previous && destination && journey && journey.walkAfter > 0) walk(previous, destination);
     const start = origin && endpoint(origin, false, overlay);
     const finish = destination && endpoint(destination, true, overlay);
+    // Recheck spacing after zooming out. Leaflet moves the labels closer
+    // together but their text stays the same size.
+    const spaceNames = () => {
+      const endpoints = points.map((point) => map.latLngToContainerPoint(point));
+      let lastLabel: L.Point | undefined;
+      for (const { stop, element } of names) {
+        const pt = map.latLngToContainerPoint(position(stop));
+        element.hidden =
+          (!!lastLabel && lastLabel.distanceTo(pt) < 46) ||
+          endpoints.some((point) => point.distanceTo(pt) < 54);
+        if (!element.hidden) lastLabel = pt;
+      }
+    };
     const positionLabels = () => {
       const width = map.getSize().x;
       if (start && origin) {
@@ -313,9 +343,12 @@ export default function TripMap(props: Props) {
         );
       }
     };
+    spaceNames();
     positionLabels();
+    map.on("zoomend", spaceNames);
     map.on("moveend", positionLabels);
     onCleanup(() => {
+      map.off("zoomend", spaceNames);
       map.off("moveend", positionLabels);
     });
   });

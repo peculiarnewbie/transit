@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import type { PlannerPlace } from "./places.js";
 import type { BusService } from "./bus-data.js";
 
 export const Mode = Schema.Literals(["brt", "bus", "jak", "mrt", "krl", "lrt", "airport"]);
@@ -64,11 +65,17 @@ export interface Itinerary {
 
 export type ResponseMessage =
   | { type: "ready"; stops: readonly Station[] }
+  | { type: "suggestions"; id: number; matches: readonly PlannerPlace[]; pending: boolean }
+  | { type: "examples"; places: ReadonlyMap<string, PlannerPlace> }
   | { type: "results"; id: number; journeys: readonly Itinerary[] }
   | { type: "failure"; id?: number };
 
-export const RequestMessage = Schema.Struct({ id: Schema.Int, query: Query });
-export interface RequestMessage extends Schema.Schema.Type<typeof RequestMessage> {}
+export const RequestMessage = Schema.Union([
+  Schema.Struct({ type: Schema.Literal("plan"), id: Schema.Int, query: Query }),
+  Schema.Struct({ type: Schema.Literal("suggest"), id: Schema.Int, text: Schema.String }),
+  Schema.Struct({ type: Schema.Literal("examples") }),
+]);
+export type RequestMessage = Schema.Schema.Type<typeof RequestMessage>;
 
 // A local equirectangular projection around Jakarta, to within ~1% across the region.
 export const meters = (a: Point, b: Point) =>

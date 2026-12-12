@@ -3,7 +3,7 @@ import { Cache, Effect, Exit, Schedule, Schema } from "effect";
 import Pbf from "pbf";
 import { PMTiles } from "pmtiles";
 
-import { isBundledTile } from "./local-map.js";
+import { bundledTilePath, isBundledTile } from "./local-map.js";
 import regionalIndex from "./map-index.json";
 
 export const regionalArchive = `https://transit-maps.peculiarnewbie.com/${regionalIndex.key}`;
@@ -124,11 +124,13 @@ export const makeTileLoader = Effect.fn("Basemap.makeTileLoader")(function* (
     const { x, y, z } = tile;
     const nearby = regional(tile).pipe(Effect.catch(() => remote(tile)));
     if (!isBundledTile(x, y, z)) return yield* nearby;
-    // The airport overview can queue 25 tiles on a single connection.
-    // Keep pending downloads alive while visible. Tile unload still cancels them.
-    return yield* readTile(fetcher, `/artifacts/planner/map/${x}-${y}.pbf.gz`, 45_000).pipe(
-      Effect.catch(() => nearby),
-    );
+    // Keep slow downloads alive only while visible. Unloading interrupts the
+    // Effect, so an abandoned tile never proceeds to the fallback sources.
+    return yield* readTile(
+      fetcher,
+      `/artifacts/planner/map/${bundledTilePath(x, y, z)}`,
+      20_000,
+    ).pipe(Effect.catch(() => nearby));
   });
   // Keep a few recent viewports. Only cache completed reads, never aborted
   // requests or failures. Panning back can repaint without another network trip.

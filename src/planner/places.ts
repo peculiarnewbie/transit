@@ -34,6 +34,8 @@ export interface PlannerSearchOptions {
   /** Injectable for tests and embedders that own their HTTP client. */
   readonly fetcher?: typeof globalThis.fetch;
   readonly geocoderTimeoutMs?: number;
+  /** Optional debounce for the remote enhancement. Local results stay immediate. */
+  readonly remoteDelayMs?: number;
   /** Called synchronously with local choices before an optional network lookup. */
   readonly onLocal?: (places: readonly PlannerPlace[]) => void;
 }
@@ -53,8 +55,13 @@ interface RankedPlace {
   readonly distanceMeters?: number;
 }
 
+// Reuse these two forms for every keystroke instead of splitting and
+// compacting tens of thousands of names on each lookup.
+const indexName = (text: string) => ({ text, compact: compactSearchText(text) });
+type IndexedName = ReturnType<typeof indexName>;
+
 interface IndexedStop extends PlannerStop {
-  readonly names: ReadonlyArray<string>;
+  readonly names: ReadonlyArray<IndexedName>;
   readonly operatorKey: string;
 }
 
@@ -68,7 +75,7 @@ interface OfflineLandmark {
 }
 
 interface IndexedLandmark extends OfflineLandmark {
-  readonly names: ReadonlyArray<string>;
+  readonly names: ReadonlyArray<IndexedName>;
 }
 
 const RESULT_LIMIT = 8;
@@ -213,7 +220,8 @@ const indexedLandmarks: ReadonlyArray<IndexedLandmark> = OFFLINE_LANDMARKS.map((
   ...landmark,
   names: [landmark.name, ...landmark.aliases]
     .map(normalizeSearchText)
-    .filter((value) => value.length > 0),
+    .filter((value) => value.length > 0)
+    .map(indexName),
 }));
 
 const indexedStopsCache = new WeakMap<object, ReadonlyArray<IndexedStop>>();
@@ -262,7 +270,7 @@ const haversineMeters = (left: Coordinate, right: Coordinate): number => {
 const compactForMatch = (value: string): string => compactSearchText(normalizeSearchText(value));
 
 const namesWithAliases = (names: readonly string[]): ReadonlyArray<string> => {
-  const expanded = new Set(names.map(normalizeSearchText).filter((value) => value.length > 0));
+  const expanded = new Set(names.filter((value) => value.length > 0));
   for (const name of expanded) {
     const group = aliasToGroup.get(name);
     if (group !== undefined) for (const alias of group) expanded.add(alias);
@@ -315,9 +323,9 @@ const requestedOperatorKey = (query: string): string | undefined => {
 };
 
 const searchNamesForStop = (stop: PlannerStop, operatorKey: string): ReadonlyArray<string> => {
-  const names = [stop.name, ...(stop.aliases ?? [])];
+  const names = [stop.name, ...(stop.aliases ?? [])].map(normalizeSearchText);
   const labels = new Set<string>();
-  const normalizedName = normalizeSearchText(stop.name);
+  const normalizedName = names[0]!;
   const add = (label: string): void => {
     labels.add(`${label} ${normalizedName}`);
   };
@@ -362,7 +370,7 @@ const indexStops = (stops: readonly PlannerStop[]): ReadonlyArray<IndexedStop> =
     return [
       {
         ...stop,
-        names: searchNamesForStop(stop, operatorKey),
+        names: searchNamesForStop(stop, operatorKey).map(indexName),
         operatorKey,
       },
     ];
@@ -371,25 +379,28 @@ const indexStops = (stops: readonly PlannerStop[]): ReadonlyArray<IndexedStop> =
   return indexed;
 };
 
-const scoreName = (name: string, query: string, queryTokens: readonly string[]): number => {
-  if (name === query) return 1_000;
-  if (name.startsWith(query)) return 860;
-  const nameTokens = tokenize(name);
-  if (
-    queryTokens.length > 0 &&
-    queryTokens.every((token) => nameTokens.some((nameToken) => nameToken.startsWith(token)))
-  )
-    return 760;
-  if (compactSearchText(name).includes(compactSearchText(query))) return 560;
-  if (name.includes(query)) return 460;
-  return 0;
+const scoreNamesFor = (query: string) => {
+  const tokens = tokenize(query);
+  const compact = compactSearchText(query);
+  const score = ({ text, compact: joined }: IndexedName): number => {
+    if (text === query) return 1_000;
+    if (text.startsWith(query)) return 860;
+    if (
+      tokens.length &&
+      tokens.every((token) => text.startsWith(token) || text.includes(" " + token))
+    )
+      return 760;
+    return joined.includes(compact) ? 560 : 0;
+  };
+  return (names: readonly IndexedName[]) => {
+    let best = 0;
+    for (const name of names) {
+      best = Math.max(best, score(name));
+      if (best === 1_000) break;
+    }
+    return best;
+  };
 };
-
-const bestNameScore = (
-  names: readonly string[],
-  query: string,
-  queryTokens: readonly string[],
-): number => names.reduce((best, name) => Math.max(best, scoreName(name, query, queryTokens)), 0);
 
 const inferredDetail = (stop: PlannerStop): string => {
   if (stop.detail?.trim() !== undefined && stop.detail.trim() !== "") return stop.detail.trim();
@@ -409,15 +420,15 @@ const localStopResults = (
   stops: ReadonlyArray<IndexedStop>,
   nearby: Coordinate | undefined,
 ): ReadonlyArray<RankedPlace> => {
-  const queryTokens = tokenize(query);
+  const scoreStop = scoreNamesFor(query);
   const requestedOperator = requestedOperatorKey(query);
   return stops.flatMap((stop): ReadonlyArray<RankedPlace> => {
     const distanceMeters = nearby === undefined ? undefined : haversineMeters(nearby, stop);
     const textScore =
       nearby === undefined
-        ? stop.names[0] === query
+        ? stop.names[0]?.text === query
           ? 1_040
-          : bestNameScore(stop.names, query, queryTokens)
+          : scoreStop(stop.names)
         : distanceMeters !== undefined && distanceMeters <= 5_000
           ? Math.max(1, 500 - distanceMeters / 20)
           : 0;
@@ -449,10 +460,10 @@ const localLandmarkResults = (
   nearby: Coordinate | undefined,
 ): ReadonlyArray<RankedPlace> => {
   const normalizedQuery = normalizeSearchText(query);
-  const queryTokens = tokenize(normalizedQuery);
+  const scoreLandmark = scoreNamesFor(normalizedQuery);
   return indexedLandmarks.flatMap((landmark): ReadonlyArray<RankedPlace> => {
     const distanceMeters = nearby === undefined ? undefined : haversineMeters(nearby, landmark);
-    const textScore = bestNameScore(landmark.names, normalizedQuery, queryTokens);
+    const textScore = scoreLandmark(landmark.names);
     const matchScore =
       nearby === undefined
         ? textScore > 0
@@ -576,14 +587,14 @@ const requestGeocoder = Effect.fn("PlannerPlaces.requestGeocoder")(function* (
   });
   if (payload === undefined) return [] as ReadonlyArray<RankedPlace>;
   const decoded = yield* Schema.decodeUnknownEffect(GeocodeResponse)(payload);
+  const scoreHit = scoreNamesFor(normalizeSearchText(query));
   return decoded.hits.flatMap((hit): ReadonlyArray<RankedPlace> => {
     const context = [hit.district, hit.city, hit.state].find(
       (item) => item !== undefined && item.trim() !== "",
     );
     const label = hit.housenumber === undefined ? hit.name : `${hit.name} ${hit.housenumber}`;
     const normalizedName = normalizeSearchText(hit.name);
-    const normalizedQuery = normalizeSearchText(query);
-    const nameScore = scoreName(normalizedName, normalizedQuery, tokenize(normalizedQuery));
+    const nameScore = scoreHit([indexName(normalizedName)]);
     // A fuzzy backend result must still share a meaningful token with the
     // query. This prevents "Manhattan" from surfacing Soekarno-Hatta merely
     // because the backend saw the substring "hattan".
@@ -617,17 +628,21 @@ const mergeResults = (
 ): ReadonlyArray<PlannerPlace> => {
   const merged: RankedPlace[] = [...local];
   for (const candidate of remote) {
-    const duplicate = merged.some((existing) => {
-      const sameName =
-        normalizeSearchText(existing.place.name) === normalizeSearchText(candidate.place.name);
-      const near = haversineMeters(existing.place, candidate.place) <= STOP_DEDUPE_RADIUS_METERS;
-      if (!sameName && !near) return false;
-      if (existing.source === "stop" && candidate.source === "stop")
-        return existing.operator === candidate.operator && near;
-      if (existing.source === "geocoder" || candidate.source === "geocoder")
-        return sameName && near;
-      return near || sameName;
-    });
+    // A prefix like "lebak" can match both an official stop and a
+    // neighbourhood over a kilometre away. Keep both recognizable choices,
+    // with the stop first. Nearby duplicates need just one entry.
+    const name = normalizeSearchText(candidate.place.name);
+    const sameName = (match: RankedPlace) => normalizeSearchText(match.place.name) === name;
+    const index = merged.findIndex((match) => match.source === "stop" && sameName(match));
+    const stop = merged[index];
+    if (stop && stop.score <= candidate.score) {
+      merged[index] = { ...stop, score: candidate.score + 1 };
+    }
+    const duplicate = merged.some(
+      (match) =>
+        sameName(match) &&
+        haversineMeters(match.place, candidate.place) <= STOP_DEDUPE_RADIUS_METERS,
+    );
     if (!duplicate) merged.push(candidate);
   }
   return merged
@@ -679,13 +694,18 @@ export const searchPlaces = async (
   if (coordinate === undefined && typeof fetcher === "function") {
     try {
       remote = await Effect.runPromise(
-        requestGeocoder(
-          fetcher,
-          text,
-          coordinate,
-          signal,
-          options.geocoderTimeoutMs ?? DEFAULT_GEOCODER_TIMEOUT_MS,
-        ),
+        Effect.gen(function* () {
+          const delay = options.remoteDelayMs ?? 0;
+          if (delay > 0) yield* Effect.sleep(`${delay} millis`);
+          return yield* requestGeocoder(
+            fetcher,
+            text,
+            coordinate,
+            signal,
+            options.geocoderTimeoutMs ?? DEFAULT_GEOCODER_TIMEOUT_MS,
+          );
+        }),
+        { signal },
       );
     } catch {
       if (signal.aborted) throw abortError(signal);

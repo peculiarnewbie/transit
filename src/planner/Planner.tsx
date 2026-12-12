@@ -36,12 +36,13 @@ import {
   type Itinerary,
   type Point,
   type Preferences,
+  type RequestMessage,
   type ResponseMessage,
   type Station,
 } from "./model.js";
 import { airportStation, terminals } from "./airport.js";
 import { examples } from "./examples.js";
-import { localPlace, searchPlaces, type PlannerPlace } from "./places.js";
+import type { PlannerPlace } from "./places.js";
 import {
   asQuery,
   fromQuery,
@@ -148,6 +149,9 @@ export default function Planner() {
   );
   const inputs: Partial<Record<Field, HTMLInputElement>> = {};
   let worker: Worker | undefined;
+  const post = (request: RequestMessage) => worker?.postMessage(request);
+  const [examplePlaces, setExamplePlaces] = createSignal<ReadonlyMap<string, PlannerPlace>>();
+  let lookupId = 0;
   let serial = 0,
     locating = 0;
   let list!: HTMLElement;
@@ -182,12 +186,13 @@ export default function Planner() {
       if (list) list.scrollTop = 0;
     } else setStatus("expanding");
     if (!trip || !worker || !stops().length) return;
-    worker.postMessage({ id, query: { ...trip, deeper: more } });
+    post({ type: "plan", id, query: { ...trip, deeper: more } });
   };
 
   const connect = () => {
     worker?.terminate();
     setStops([]);
+    setExamplePlaces(undefined);
     setStatus("loading");
     try {
       worker = new Worker(new URL("./planner.worker.ts", import.meta.url), { type: "module" });
@@ -197,6 +202,29 @@ export default function Planner() {
         if (message.type === "ready") {
           setStops(message.stops);
           plan();
+          return;
+        }
+        if (message.type === "examples") {
+          setExamplePlaces(message.places);
+          return;
+        }
+        if (message.type === "suggestions") {
+          if (message.id !== lookupId) return;
+          // Structured cloning gives the worker's second response new object
+          // identities. Reuse unchanged rows so a pending click keeps its target.
+          const previous = matches();
+          const highlighted = previous[active()];
+          batch(() => {
+            setMatches(message.matches.map((p) => previous.find((old) => old.id === p.id) ?? p));
+            setBusy(message.pending);
+            if (highlighted && active() > 0)
+              setActive(
+                Math.max(
+                  0,
+                  message.matches.findIndex((p) => p.id === highlighted.id),
+                ),
+              );
+          });
           return;
         }
         if (message.id !== undefined && message.id !== serial) return;
@@ -266,10 +294,14 @@ export default function Planner() {
       closeDetail();
       return;
     }
-    setDetails(false);
+    // Update the endpoints and invalidate the old journeys together. Otherwise
+    // the map briefly fits the new places to the previous route and fetches
+    // an entire intermediate viewport before the worker can reply.
     batch(() => {
+      setDetails(false);
       setDraft(next);
       setPanel(undefined);
+      plan();
     });
     replaceHistorySearch(asQuery(next));
     const trip = complete();
@@ -278,7 +310,6 @@ export default function Planner() {
       setRecent(items);
       store("recent", items);
     }
-    plan();
   };
   const changePreferences = (preferences: Preferences) => {
     store("settings", preferences);
@@ -403,8 +434,10 @@ export default function Planner() {
       }
       const next = fromQuery(window.location.search, readSettings());
       if (asQuery({ ...next, route: undefined }) !== asQuery({ ...draft(), route: undefined })) {
-        setDraft(next);
-        plan();
+        batch(() => {
+          setDraft(next);
+          plan();
+        });
       }
     };
     const outside = (e: PointerEvent) => {
@@ -434,37 +467,15 @@ export default function Planner() {
   });
 
   createEffect(() => {
-    const query = text().trim(),
-      stationList = stops();
-    if (!focus() || query.length < 2) {
-      setBusy(false);
-      setMatches([]);
-      return;
-    }
-    setBusy(true);
+    const query = text().trim();
+    const id = ++lookupId;
+    const searching = !!focus() && query.length >= 2;
+    setBusy(searching);
     setMatches([]);
-    const controller = new AbortController();
-    const timer = setTimeout(() => {
-      void searchPlaces(query, stationList, controller.signal, {
-        onLocal: (results) => {
-          if (!controller.signal.aborted) setMatches(results);
-        },
-      })
-        .then((results) => {
-          if (!controller.signal.aborted) {
-            setMatches(results);
-            setBusy(false);
-            setActive(0);
-          }
-        })
-        .catch(() => {
-          if (!controller.signal.aborted) setBusy(false);
-        });
-    }, 130);
-    onCleanup(() => {
-      clearTimeout(timer);
-      controller.abort();
-    });
+    // Repeat a query typed during startup once official stops are available.
+    stops();
+    // An empty query also cancels a pending geocoder request on blur or clear.
+    post({ type: "suggest", id, text: searching ? query : "" });
   });
 
   const endpoint = (field: Field) => {
@@ -540,26 +551,39 @@ export default function Planner() {
       </div>
     );
   };
-  const tryTrips = () => (
-    <div class="examples">
-      <h3>{t("Try a trip", "Contoh perjalanan")}</h3>
-      <For each={examples}>
-        {([from, to]) => (
-          <button
-            class="link"
-            disabled={!stops().length}
-            onClick={() => {
-              const origin = localPlace(from, stops()),
-                destination = localPlace(to, stops());
-              if (origin && destination) update({ origin, destination, preferences: prefs() });
-            }}
-          >
-            {from} <ArrowRight size={15} /> {to}
-          </button>
-        )}
-      </For>
-    </div>
-  );
+  // A recent or shared trip can still point at a neighbourhood whose name
+  // matches a station. Offer the station without silently moving a chosen pin.
+  const stationAlternative = (field: Field) => {
+    const place = draft()[field];
+    if (!place?.id.startsWith("geocode:")) return;
+    const stop = stops().find((s) => s.name === place.name);
+    if (stop) return { ...stop, detail: t("Transit stop", "Halte atau stasiun") };
+  };
+  const tryTrips = () => {
+    createEffect(() => {
+      if (stops().length && !examplePlaces()) post({ type: "examples" });
+    });
+    return (
+      <div class="examples">
+        <h3>{t("Try a trip", "Contoh perjalanan")}</h3>
+        <For each={examples}>
+          {([from, to]) => (
+            <button
+              class="link"
+              disabled={!examplePlaces()?.has(from) || !examplePlaces()?.has(to)}
+              onClick={() => {
+                const origin = examplePlaces()?.get(from),
+                  destination = examplePlaces()?.get(to);
+                if (origin && destination) update({ origin, destination, preferences: prefs() });
+              }}
+            >
+              {from} <ArrowRight size={15} /> {to}
+            </button>
+          )}
+        </For>
+      </div>
+    );
+  };
   const labelFor = (trip: Itinerary, i: number) => {
     if (i === 0 && prefs().sort === "best") return t("Best match", "Pilihan terbaik");
     if (
@@ -805,6 +829,17 @@ export default function Planner() {
                   "Coba jalan lebih jauh atau tambahkan moda dan transit.",
                 )}
               </p>
+              <For each={["origin", "destination"] as const}>
+                {(field) => (
+                  <Show when={stationAlternative(field)} keyed>
+                    {(stop) => (
+                      <button class="primary" onClick={() => choose(field, stop)}>
+                        {t("Use the stop", "Gunakan halte")} · {stop.name}
+                      </button>
+                    )}
+                  </Show>
+                )}
+              </For>
               <button class="primary" onClick={() => setPanel("filters")}>
                 {t("Adjust filters", "Ubah filter")}
               </button>

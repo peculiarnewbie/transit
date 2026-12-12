@@ -258,10 +258,11 @@ const prefetchShapesEffect = Effect.fn("PlannerShapes.prefetchShapes")(function*
   }
   if (shards.size === 0) return;
 
-  const cache = yield* shapeShardCacheFor(fetcher);
+  // Stop scheduling work as soon as the comparison changes. Preserve a
+  // download already shared with another route or the selected overlay.
   yield* Effect.forEach(
     shards,
-    (shard) => Cache.get(cache, shard).pipe(Effect.catch(() => Effect.void)),
+    (shard) => readCachedShard(shard, fetcher).pipe(Effect.catch(() => Effect.void)),
     { concurrency: 2, discard: true },
   );
 });
@@ -270,8 +271,9 @@ const prefetchShapesEffect = Effect.fn("PlannerShapes.prefetchShapes")(function*
 export const prefetchShapes = async (
   rides: readonly Ride[],
   fetcher: ShapeFetcher = globalThis.fetch,
+  signal?: AbortSignal,
 ): Promise<void> => {
-  await Effect.runPromise(prefetchShapesEffect(rides, fetcher)).catch(() => undefined);
+  await Effect.runPromise(prefetchShapesEffect(rides, fetcher), { signal }).catch(() => undefined);
 };
 
 export const decodeShapePolyline = decodePolyline;

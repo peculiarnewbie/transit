@@ -1,10 +1,15 @@
 # Jakarta passenger planner
 
 The SolidStart home page loads a local transit network in a Web Worker.
-Place suggestions combine a local stop and landmark index with optional
-results from `/api/geocode`. The geocoder supplies coordinates only. It
-cannot add transit services. A failed lookup still leaves stop search,
-examples and map pins available after the network has loaded.
+The same worker indexes stop names once and returns local suggestions as
+the passenger types. Only the optional `/api/geocode` request waits for a
+130 ms pause. Editing or leaving the field cancels the previous request.
+The geocoder supplies coordinates only. It cannot add transit services.
+
+When a stop and a distant map feature share a name, the stop ranks first.
+For example, the Lebak Bulus neighbourhood is about 1.5 km from the stop.
+If a saved or shared trip to the neighbourhood has no results, the planner
+offers the matching stop without changing the original pin automatically.
 
 ## Checking journeys
 
@@ -93,17 +98,31 @@ Shared trip URLs contain the selected coordinates and filters.
 
 The first three options share one view. Comparing them keeps the street
 canvases and any manual zoom in place. **Fit trip** frames the selected
-journey. The planner warms the bus geometry for the first three options and
-retains up to 24 recently decoded map tiles for panning back.
+journey. The planner warms bus geometry for those choices and cancels
+queued reads when they change. Shared, in-flight geometry can still serve
+the selected route.
 
-The app serves 25 frequently used zoom 12 tiles for Jakarta and the airport
-from `public/artifacts/planner/map`. Other tiles in the region come directly
-from the `transit-jabodetabek` R2 bucket at `transit-maps.peculiarnewbie.com`.
-The map chunk includes the PMTiles header and root directory. Each tile then
+One grid selects the map detail for the current zoom. The camera and tile
+grid normally stay inside the rectangular Jabodetabek extract. Trips using
+Citeras or Rangkasbitung can extend the western boundary to include those
+KRL stations. The camera can also zoom out enough to fit long trips on
+narrow screens.
+
+A separate worker loads up to three visible tiles at a time, starting near
+the center. It draws into OffscreenCanvas and transfers completed bitmaps
+to the page. Unloading a tile cancels its queued or in-flight work. Browsers
+without worker rendering draw one tile at a time on the page. The map keeps
+up to 24 decoded tiles to reuse when panning back.
+
+The app serves the 25 zoom 12 tiles covering central Jakarta and the airport,
+plus their 13 zoom 10 and 11 parents, from `public/artifacts/planner/map`.
+Only visible tiles are requested. Other regional tiles come directly from
+the `transit-jabodetabek` R2 bucket at `transit-maps.peculiarnewbie.com`.
+The renderer includes the PMTiles header and root directory, so each tile
 needs one HTTP range read. The archive covers zooms 8–14. Each tile spans
 1,024 CSS pixels, so the map displays these at zooms 10–16 and scales them
-at the extremes. OpenFreeMap supplies tiles outside the region and handles
-fallback if a range fails. Failed tiles retry on reconnect or by tapping Retry.
+at the extremes. OpenFreeMap supplies missing tiles and handles failed
+ranges. Failed tiles retry on reconnect or by tapping Retry.
 
 Map data comes from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
 via [OpenMapTiles](https://openmaptiles.org/) and [OpenFreeMap](https://openfreemap.org/).
@@ -124,6 +143,10 @@ pmtiles extract "https://btrfs.openfreemap.com/areas/planet/$snapshot/tiles.pmti
 pmtiles verify "$file"
 node scripts/planner/index-map.mjs "$file"
 ```
+
+The indexing script also regenerates the zoom 10 and 11 overview assets
+from that archive. The original zoom 12 tiles can be refreshed separately
+with `node scripts/planner/fetch-map.mjs`.
 
 Refresh the test tile at zoom 13, column 6517, row 4249 and its expected
 byte range with the same archive. Run the map tests before deploying.

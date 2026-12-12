@@ -29,6 +29,34 @@ describe("map tile loading", () => {
     expect(calls).toEqual([[regionalArchive, "bytes=10087122-10089678"]]);
   });
 
+  it("aborts a stale range without a fallback request and can load it again", async () => {
+    const started = Effect.runSync(Deferred.make<void>());
+    const calls: string[] = [];
+    let canceled = false;
+    const load = Effect.runSync(
+      makeTileLoader(async (url, init) => {
+        calls.push(String(url));
+        if (calls.length > 1) return new Response(new Uint8Array(regionalBytes), { status: 206 });
+        return new Promise<Response>((_, reject) => {
+          init?.signal?.addEventListener("abort", () => {
+            canceled = true;
+            reject(new DOMException("Canceled", "AbortError"));
+          });
+          Effect.runSync(Deferred.succeed(started, undefined));
+        });
+      }),
+    );
+    const controller = new AbortController();
+    const stale = Effect.runPromiseExit(load(regionalTile), { signal: controller.signal });
+    await Effect.runPromise(Deferred.await(started));
+    controller.abort();
+    expect(Exit.isFailure(await stale)).toBe(true);
+    expect(canceled).toBe(true);
+    expect(calls).toEqual([regionalArchive]);
+    expect((await Effect.runPromise(load(regionalTile))).layers.transportation).toBeDefined();
+    expect(calls).toEqual([regionalArchive, regionalArchive]);
+  });
+
   it("discards a full archive response without buffering it and falls back to OpenFreeMap", async () => {
     let canceled = false;
     const calls: string[] = [];
@@ -124,7 +152,13 @@ describe("map tile loading", () => {
       }),
     );
     await Effect.runPromise(load({ x: 3261, y: 2118, z: 12 }));
-    expect(calls).toEqual(["/artifacts/planner/map/3261-2118.pbf.gz"]);
+    await Effect.runPromise(load({ x: 1630, y: 1059, z: 11 }));
+    await Effect.runPromise(load({ x: 815, y: 529, z: 10 }));
+    expect(calls).toEqual([
+      "/artifacts/planner/map/3261-2118.pbf.gz",
+      "/artifacts/planner/map/11-1630-1059.pbf.gz",
+      "/artifacts/planner/map/10-815-529.pbf.gz",
+    ]);
   });
 
   it("falls back to the same remote tile after an asset failure and retries a transient error", async () => {

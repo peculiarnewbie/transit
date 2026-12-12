@@ -166,6 +166,26 @@ describe("planner shape lookup", () => {
     expect(fetchCalls).toBe(1);
   });
 
+  it("stops prefetching queued geometry when a new trip replaces the old one", async () => {
+    const started = Effect.runSync(Deferred.make<void>());
+    const finish = Effect.runSync(Deferred.make<void>());
+    const calls = new Set<string>();
+    const fetcher: ShapeFetcher = async (url) => {
+      calls.add(String(url));
+      if (calls.size === 2) Effect.runSync(Deferred.succeed(started, undefined));
+      await Effect.runPromise(Deferred.await(finish));
+      return new Response(null, { status: 503 });
+    };
+    const controller = new AbortController();
+    const rides = ["a", "b", "c", "d"].map((geometryId) => makeRide({ geometryId }));
+    const warming = prefetchShapes(rides, fetcher, controller.signal);
+    await Effect.runPromise(Deferred.await(started));
+    controller.abort();
+    await warming;
+    Effect.runSync(Deferred.succeed(finish, undefined));
+    expect(calls.size).toBe(2);
+  });
+
   it("falls back to ordered stops when geometry is unavailable", async () => {
     const stops = [
       { id: "first", name: "First", lat: -6.2, lon: 106.8 },

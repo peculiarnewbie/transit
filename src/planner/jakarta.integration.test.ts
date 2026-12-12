@@ -75,6 +75,54 @@ describe("Jakarta trips from passenger search", () => {
     }),
   );
   itEffect(
+    "partial Lebak search keeps the official stop and line 8 works in both directions",
+    Effect.gen(function* () {
+      const selected = yield* Effect.promise(async (signal) => {
+        const [candidate] = await searchPlaces("lebak", network.stops, signal, {
+          fetcher: async () =>
+            Response.json({
+              query: "lebak",
+              tookMs: 0,
+              hits: [
+                {
+                  name: "Lebak Bulus",
+                  district: "Cilandak",
+                  city: "Jakarta",
+                  state: "Jawa",
+                  lat: -6.30167,
+                  lng: 106.77969,
+                  score: 5.1264706,
+                },
+              ],
+            }),
+        });
+        if (candidate === undefined) throw new Error("No place result for partial Lebak");
+        return candidate;
+      });
+      expect(selected).toMatchObject({
+        id: "gtfs:transjakarta:stop:G00359",
+        name: "Lebak Bulus",
+      });
+
+      const tomang = localPlace("Tomang Raya", network.stops);
+      if (tomang === undefined) throw new Error("No local result for Tomang Raya");
+      for (const [origin, destination] of [
+        [selected, tomang],
+        [tomang, selected],
+      ] as const) {
+        const trips = yield* search(network, {
+          origin,
+          destination,
+          preferences: defaults,
+          deeper: false,
+        });
+        const direct = trips.slice(0, 3).find((trip) => lines(trip)?.join("/") === "8");
+        expect(direct?.rides[0]?.stops[0]?.name).toBe(origin.name);
+        expect(direct?.rides[0]?.stops.at(-1)?.name).toBe(destination.name);
+      }
+    }),
+  );
+  itEffect(
     "JIS → Blok M changes from 14A to 1 at Monas, with an alternative via Senen",
     Effect.gen(function* () {
       const trips = yield* plan("JIS", "Blok M");
