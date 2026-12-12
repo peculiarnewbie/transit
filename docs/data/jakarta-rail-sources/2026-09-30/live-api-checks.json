@@ -1,0 +1,22 @@
+[
+  {
+    "key": "krl-api",
+    "url": "https://kci.id/api/krl/stations",
+    "error": "HTTP Error 429: Too Many Requests"
+  },
+  {
+    "key": "mrt-api",
+    "url": "https://beweb-dev.jakartamrt.co.id/middleware/api/datum?fields%5B%5D=id&fields%5B%5D=slug&fields%5B%5D=name&fields%5B%5D=object&filters%5Bfield%5D%5Bslug%5D=stasiun&locale=id",
+    "status": 200,
+    "bytes": 93864,
+    "records": 13,
+    "exampleKeys": ["id", "slug", "name", "object"]
+  },
+  {
+    "key": "lrt-jabodebek-schedule",
+    "url": "https://lrtjabodebek.kai.id/jadwal-keberangkatan",
+    "status": 200,
+    "bytes": 3822024,
+    "stationTabs": 18
+  }
+]

@@ -31,3 +31,6 @@ skills-lock.json
 # Generated transit artifacts
 var/transit/**
 var/route-guide-evaluation/
+
+# Rust WASM build output
+crates/tachyon-wasm/target/

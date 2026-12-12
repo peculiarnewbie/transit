@@ -1,7 +1,16 @@
 # Jakarta rail data source research
 
-Checked 2026-09-26. Scope: Greater Jakarta KRL, MRT Jakarta, LRT Jabodebek,
+Initial acquisition 2026-09-26; follow-up 2026-09-30. Scope: Greater Jakarta KRL, MRT Jakarta, LRT Jabodebek,
 and LRT Jakarta (the two LRT systems are separate).
+
+**September 30 update:** [further research](jakarta-rail-sources/2026-09-30/README.md)
+adds 201 mapped entrance points, 123 station-area relations, station-code
+evidence, a successful MRT API snapshot with all 13 stations and 6,024
+directional departure entries, and 146 LRT Jakarta timetable rows from an official sheet valid from
+September 19. That sheet explicitly bypasses **Pramuka, Matraman, and
+Proklamasi**. The 11 LRT Jakarta coordinate candidates below are mapped
+infrastructure, with only eight stations having published stopping times in
+that edition. The OSM route patterns are not authoritative service patterns.
 
 Public coordinates do exist. The useful approach is to reconcile operator
 station identities and current service information with government GIS and
@@ -165,13 +174,15 @@ validate every departure or build a routable timetable.
 
 ## Current-service corrections
 
-- **LRT Jakarta now has 11 stations.** The [DKI opening announcement](https://www.jakarta.go.id/siaran-pers/7039-SP-HMS-09-2026)
+- **LRT Jakarta has 11 mapped station locations, not necessarily 11 served stops.** The [DKI opening announcement](https://www.jakarta.go.id/siaran-pers/7039-SP-HMS-09-2026)
   confirms the Kelapa Gading–Manggarai service opened on September 16, 2026.
   The [government's station list](https://www.jakarta.go.id/siaran-pers/6984-SP-HMS-08-2026)
   names Kelapa Gading, Boulevard Utara, Boulevard Selatan, Pulomas, Equestrian,
   Velodrome, Rawamangun, Pramuka, Matraman, Proklamasi, and Manggarai.
   Resolve the old Pegangsaan Dua / new Kelapa Gading naming against operator
   identities. The five extension stations have no candidates in this GIS subset.
+  The subsequently acquired official September 19 timetable bypasses Pramuka,
+  Matraman, and Proklamasi; see the September 30 correction above.
 - **Karet must not be accepted as a currently served stop from an old map.**
   The [KAI Commuter news index](https://www.kci.id/id/informasi-publik/berita?page=3)
   contains its August 29, 2026 announcement moving boarding/alighting to

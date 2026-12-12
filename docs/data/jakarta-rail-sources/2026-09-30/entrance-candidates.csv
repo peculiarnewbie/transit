@@ -1,0 +1,202 @@
+system,candidate_station_name,candidate_stop_node_id,stop_area_id,osm_type,osm_id,name,longitude,latitude,ref,railway_ref,access,wheelchair,entrance,source_url,review_status
+krl,BNI City,10312804213,17363437,node,12761855431,,106.8184353,-6.2014157,C,,yes,unknown,gate,https://www.openstreetmap.org/node/12761855431,unreviewed
+krl,BNI City,10312804213,17363437,node,12304294672,,106.8223499,-6.2021218,A2,,,,yes,https://www.openstreetmap.org/node/12304294672,unreviewed
+krl,BNI City,10312804213,17363437,node,14140442650,,106.8203633,-6.2017322,,,,,yes,https://www.openstreetmap.org/node/14140442650,unreviewed
+krl,Bekasi,3469731308,17362656,node,11145431503,Pintu Masuk Utara Stasiun Bekasi,106.9997291,-6.2363946,,,,,main,https://www.openstreetmap.org/node/11145431503,unreviewed
+krl,Bekasi,3469731308,17362656,node,11145431502,Pintu Masuk Selatan Stasiun Bekasi,106.9993906,-6.236943,,,,,main,https://www.openstreetmap.org/node/11145431502,unreviewed
+krl,Bekasi Timur,8433579909,17360383,node,13782258619,,107.0183531,-6.247044,,,,,yes,https://www.openstreetmap.org/node/13782258619,unreviewed
+krl,Bekasi Timur,8433579909,17360383,node,14148752114,,107.018438,-6.2468351,,,,,yes,https://www.openstreetmap.org/node/14148752114,unreviewed
+krl,Bekasi Timur,8433579909,17360383,node,14148752112,,107.0181425,-6.2469803,,,,,,https://www.openstreetmap.org/node/14148752112,unreviewed
+krl,Bekasi Timur,8433579909,17360383,node,13782258618,,107.0179462,-6.2468863,,,,,yes,https://www.openstreetmap.org/node/13782258618,unreviewed
+krl,Klender Baru,3865048772,17362660,node,10117417500,,106.9398947,-6.2177075,,,,,yes,https://www.openstreetmap.org/node/10117417500,unreviewed
+krl,Kranji,3865048818,17362657,node,11145418621,Pintu Masuk Utama Statiun Kranji,106.9795327,-6.2244731,,,,,yes,https://www.openstreetmap.org/node/11145418621,unreviewed
+krl,Metland Telagamurni,10312804532,17362659,node,14150200070,,107.1110832,-6.2571782,A,,,,yes,https://www.openstreetmap.org/node/14150200070,unreviewed
+krl,Tambun,316744644,17360382,node,14149871769,,107.0560827,-6.2588648,,,,,yes,https://www.openstreetmap.org/node/14149871769,unreviewed
+krl,Tambun,316744644,17360382,node,14149871762,,107.0558421,-6.2583996,,,,,yes,https://www.openstreetmap.org/node/14149871762,unreviewed
+lrt-jabodebek,Bekasi Barat,4909917394,16086396,node,13778592813,,106.9902037,-6.2526481,Elevator Akses A-B,,,designated,,https://www.openstreetmap.org/node/13778592813,unreviewed
+lrt-jabodebek,Bekasi Barat,4909917394,16086396,node,12264011246,A,106.9904751,-6.252828,A,,,no,,https://www.openstreetmap.org/node/12264011246,unreviewed
+lrt-jabodebek,Bekasi Barat,4909917394,16086396,node,13778592814,B,106.9898411,-6.2525939,B,,,no,,https://www.openstreetmap.org/node/13778592814,unreviewed
+lrt-jabodebek,Bekasi Barat,4909917394,16086396,node,11415068296,,106.9900087,-6.2534794,C,,,,yes,https://www.openstreetmap.org/node/11415068296,unreviewed
+lrt-jabodebek,Cawang,11040204410,16085614,node,13778676174,,106.8720018,-6.2463553,E,,,,,https://www.openstreetmap.org/node/13778676174,unreviewed
+lrt-jabodebek,Cawang,11040204410,16085614,node,13778668058,,106.8711713,-6.2461039,C,,,,,https://www.openstreetmap.org/node/13778668058,unreviewed
+lrt-jabodebek,Cawang,11040204410,16085614,node,13778687810,,106.8708333,-6.2460213,B,,,,,https://www.openstreetmap.org/node/13778687810,unreviewed
+lrt-jabodebek,Cawang,11040204410,16085614,node,13778713696,,106.8704319,-6.2458563,A2,,,,,https://www.openstreetmap.org/node/13778713696,unreviewed
+lrt-jabodebek,Cawang,11040204410,16085614,node,13778631933,A1,106.8700105,-6.2456361,A1,,,,,https://www.openstreetmap.org/node/13778631933,unreviewed
+lrt-jabodebek,Cawang,11040204410,16085614,node,13778684902,,106.8712875,-6.2456969,J,,,,,https://www.openstreetmap.org/node/13778684902,unreviewed
+lrt-jabodebek,Cawang,11040204410,16085614,node,13778930391,,106.8719387,-6.2450715,G,,,no,,https://www.openstreetmap.org/node/13778930391,unreviewed
+lrt-jabodebek,Cawang,11040204410,16085614,node,13778684903,,106.8713548,-6.2457144,H,,,,,https://www.openstreetmap.org/node/13778684903,unreviewed
+lrt-jabodebek,Cawang,11040204410,16085614,node,13778982410,,106.8714918,-6.2461859,D,,,,,https://www.openstreetmap.org/node/13778982410,unreviewed
+lrt-jabodebek,Cawang,11040204410,16085614,node,13779063111,,106.8709006,-6.2456043,K,,,,,https://www.openstreetmap.org/node/13779063111,unreviewed
+lrt-jabodebek,Cawang,11040204410,16085614,node,13779161674,,106.8706928,-6.2459408,Elevator Akses B,,,,,https://www.openstreetmap.org/node/13779161674,unreviewed
+lrt-jabodebek,Cikoko,11040204408,16085612,node,11365102450,A,106.8577705,-6.2434578,A,,,,,https://www.openstreetmap.org/node/11365102450,unreviewed
+lrt-jabodebek,Cikoko,11040204408,16085612,node,13784386630,B,106.8561512,-6.2435034,B,,,,,https://www.openstreetmap.org/node/13784386630,unreviewed
+lrt-jabodebek,Cikoko,11040204408,16085612,node,13784353781,Elevator Akses B,106.856459,-6.2435021,Elevator Akses B,,,designated,,https://www.openstreetmap.org/node/13784353781,unreviewed
+lrt-jabodebek,Cikunir 1,11040189493,16086394,node,13778642095,,106.9514706,-6.2564372,Elevator Akses A,,,designated,,https://www.openstreetmap.org/node/13778642095,unreviewed
+lrt-jabodebek,Cikunir 1,11040189493,16086394,node,11382851957,Pintu Keluar Masuk LRT,106.9512665,-6.2563992,A,,,,yes,https://www.openstreetmap.org/node/11382851957,unreviewed
+lrt-jabodebek,Cikunir 2,11040189491,16086395,node,11583698331,,106.9629262,-6.2543684,A,,,,staircase,https://www.openstreetmap.org/node/11583698331,unreviewed
+lrt-jabodebek,Cikunir 2,11040189491,16086395,node,13778630202,Elevator Akses A,106.9628996,-6.2546198,Elevator Akses A,,,designated,,https://www.openstreetmap.org/node/13778630202,unreviewed
+lrt-jabodebek,Ciliwung,9124369397,16085613,node,5639219805,,106.8631277,-6.2433846,A,,,,,https://www.openstreetmap.org/node/5639219805,unreviewed
+lrt-jabodebek,Ciliwung,9124369397,16085613,node,13779321273,,106.8651681,-6.2437301,C,,,,,https://www.openstreetmap.org/node/13779321273,unreviewed
+lrt-jabodebek,Ciracas,11040189470,16085617,node,11453116129,,106.8862733,-6.3237846,Elevator Akses A,,,designated,,https://www.openstreetmap.org/node/11453116129,unreviewed
+lrt-jabodebek,Ciracas,11040189470,16085617,node,11453116133,A,106.8863882,-6.324076,A,,,no,,https://www.openstreetmap.org/node/11453116133,unreviewed
+lrt-jabodebek,Ciracas,11040189470,16085617,node,11453116136,B,106.8862706,-6.3233615,B,,,no,,https://www.openstreetmap.org/node/11453116136,unreviewed
+lrt-jabodebek,Dukuh Atas Bank Syariah Indonesia,11040189499,16085607,node,13784553057,,106.8249393,-6.2048407,,,,designated,,https://www.openstreetmap.org/node/13784553057,unreviewed
+lrt-jabodebek,Dukuh Atas Bank Syariah Indonesia,11040189499,16085607,node,13784553059,A,106.8253696,-6.2049219,A,,,,yes,https://www.openstreetmap.org/node/13784553059,unreviewed
+lrt-jabodebek,Dukuh Atas Bank Syariah Indonesia,11040189499,16085607,node,13784634607,B,106.8250622,-6.2046245,B,,,,,https://www.openstreetmap.org/node/13784634607,unreviewed
+lrt-jabodebek,Dukuh Atas Bank Syariah Indonesia,11040189499,16085607,node,13784634608,,106.8250834,-6.2045657,,,,designated,,https://www.openstreetmap.org/node/13784634608,unreviewed
+lrt-jabodebek,Halim,11040189497,16086392,node,9761865809,,106.886736,-6.245822,A,,,,yes,https://www.openstreetmap.org/node/9761865809,unreviewed
+lrt-jabodebek,Harjamukti,11040189468,16036577,node,13752241957,,106.89554,-6.3739637,Elevator Akses B,,,designated,,https://www.openstreetmap.org/node/13752241957,unreviewed
+lrt-jabodebek,Harjamukti,11040189468,16036577,node,13752213754,A,106.8954753,-6.3736569,A,,,no,,https://www.openstreetmap.org/node/13752213754,unreviewed
+lrt-jabodebek,Harjamukti,11040189468,16036577,node,13752225295,B,106.8955746,-6.3741781,B,,,no,,https://www.openstreetmap.org/node/13752225295,unreviewed
+lrt-jabodebek,Jatibening Baru,11040189495,16086393,node,13778684254,,106.927628,-6.2575849,Elevator Akses A,,,designated,,https://www.openstreetmap.org/node/13778684254,unreviewed
+lrt-jabodebek,Jatibening Baru,11040189495,16086393,node,11743373671,,106.9273487,-6.2575899,A,,,,yes,https://www.openstreetmap.org/node/11743373671,unreviewed
+lrt-jabodebek,Jatimulya,11040189489,18793610,node,13778581067,Elevator Akses A-B,107.0217799,-6.2639562,Elevator Akses A-B,,,designated,,https://www.openstreetmap.org/node/13778581067,unreviewed
+lrt-jabodebek,Jatimulya,11040189489,18793610,node,13778581062,B,107.0214602,-6.2638251,B,,,no,,https://www.openstreetmap.org/node/13778581062,unreviewed
+lrt-jabodebek,Jatimulya,11040189489,18793610,node,13778581063,A,107.0221468,-6.2640715,A,,,no,,https://www.openstreetmap.org/node/13778581063,unreviewed
+lrt-jabodebek,Kampung Rambutan,11040189486,16085616,node,13766839045,,106.8842059,-6.3094394,Elevator Akses A,,yes,designated,,https://www.openstreetmap.org/node/13766839045,unreviewed
+lrt-jabodebek,Kampung Rambutan,11040189486,16085616,node,11576541975,A,106.8839152,-6.3095983,A,,,no,,https://www.openstreetmap.org/node/11576541975,unreviewed
+lrt-jabodebek,Kuningan,11040189504,17800365,node,12031334791,,106.8332514,-6.2294656,,,,,yes,https://www.openstreetmap.org/node/12031334791,unreviewed
+lrt-jabodebek,Kuningan,11040189504,17800365,node,11529377127,,106.8331659,-6.2282378,,,,,yes,https://www.openstreetmap.org/node/11529377127,unreviewed
+lrt-jabodebek,Kuningan,11040189504,17800365,node,12031334773,C1,106.8330356,-6.2294285,C1,,,,yes,https://www.openstreetmap.org/node/12031334773,unreviewed
+lrt-jabodebek,Kuningan,11040189504,17800365,node,12031334771,C2,106.8330344,-6.2298568,C2,,,,yes,https://www.openstreetmap.org/node/12031334771,unreviewed
+lrt-jabodebek,Kuningan,11040189504,17800365,node,12031297565,D,106.8334407,-6.2291291,D,,,,yes,https://www.openstreetmap.org/node/12031297565,unreviewed
+lrt-jabodebek,Kuningan,11040189504,17800365,node,11529377125,A,106.8329589,-6.227883,A,,,,yes,https://www.openstreetmap.org/node/11529377125,unreviewed
+lrt-jabodebek,Kuningan,11040189504,17800365,node,12031334808,,106.8329781,-6.2283945,,,,,,https://www.openstreetmap.org/node/12031334808,unreviewed
+lrt-jabodebek,Kuningan,11040189504,17800365,node,12031334805,,106.833404,-6.2282156,,,,,,https://www.openstreetmap.org/node/12031334805,unreviewed
+lrt-jabodebek,Pancoran,11040204405,16085611,node,12108411891,,106.8377215,-6.2419333,B1,,,,yes,https://www.openstreetmap.org/node/12108411891,unreviewed
+lrt-jabodebek,Pancoran,11040204405,16085611,node,11882803009,C,106.8388258,-6.2423583,C,,,,,https://www.openstreetmap.org/node/11882803009,unreviewed
+lrt-jabodebek,Pancoran,11040204405,16085611,node,13784406397,A,106.838137,-6.2421775,A,,,,,https://www.openstreetmap.org/node/13784406397,unreviewed
+lrt-jabodebek,Pancoran,11040204405,16085611,node,13784418901,,106.837937,-6.24217,Elevator Akses A,,,designated,,https://www.openstreetmap.org/node/13784418901,unreviewed
+lrt-jabodebek,Rasuna Said,11040189501,16085609,node,12031514931,,106.8324145,-6.2222507,,,,,yes,https://www.openstreetmap.org/node/12031514931,unreviewed
+lrt-jabodebek,Rasuna Said,11040189501,16085609,node,11516232038,A,106.8319569,-6.2213815,A,,,,yes,https://www.openstreetmap.org/node/11516232038,unreviewed
+lrt-jabodebek,Rasuna Said,11040189501,16085609,node,12031514940,,106.8318778,-6.2210782,,,,,,https://www.openstreetmap.org/node/12031514940,unreviewed
+lrt-jabodebek,Rasuna Said,11040189501,16085609,node,11516232036,B,106.832371,-6.2212075,B,,,,yes,https://www.openstreetmap.org/node/11516232036,unreviewed
+lrt-jabodebek,Rasuna Said,11040189501,16085609,node,11785366792,,106.832306,-6.2209336,,,,,,https://www.openstreetmap.org/node/11785366792,unreviewed
+lrt-jabodebek,Rasuna Said,11040189501,16085609,node,12031514934,C1,106.8321459,-6.2220129,C1,,,,yes,https://www.openstreetmap.org/node/12031514934,unreviewed
+lrt-jabodebek,Rasuna Said,11040189501,16085609,node,12031514936,C2,106.8323241,-6.2227182,C2,,,,yes,https://www.openstreetmap.org/node/12031514936,unreviewed
+lrt-jabodebek,Setiabudi,9124369263,16085608,node,11507279419,,106.8300658,-6.2087028,,,,,yes,https://www.openstreetmap.org/node/11507279419,unreviewed
+lrt-jabodebek,Setiabudi,9124369263,16085608,node,11507279423,,106.8303212,-6.2099043,,,,,yes,https://www.openstreetmap.org/node/11507279423,unreviewed
+lrt-jabodebek,Setiabudi,9124369263,16085608,node,11507279424,C,106.8301178,-6.2097783,C,,,,yes,https://www.openstreetmap.org/node/11507279424,unreviewed
+lrt-jabodebek,Setiabudi,9124369263,16085608,node,11507279415,A,106.830047,-6.2093471,A,,,,yes,https://www.openstreetmap.org/node/11507279415,unreviewed
+lrt-jabodebek,Setiabudi,9124369263,16085608,node,13784454296,,106.8298821,-6.20873,,,,designated,,https://www.openstreetmap.org/node/13784454296,unreviewed
+lrt-jabodebek,Setiabudi,9124369263,16085608,node,11844544368,,106.8303367,-6.2086083,,,,,,https://www.openstreetmap.org/node/11844544368,unreviewed
+lrt-jabodebek,Setiabudi,9124369263,16085608,node,11804907916,B,106.8304093,-6.2088626,B,,,,yes,https://www.openstreetmap.org/node/11804907916,unreviewed
+lrt-jabodebek,Taman Mini,11040189488,16085615,node,13767166161,A,106.8806444,-6.2928996,A,,,,,https://www.openstreetmap.org/node/13767166161,unreviewed
+lrt-jakarta,Boulevard Selatan,6196137584,10696189,node,13751664244,A,106.900644,-6.1688682,A,,,no,yes,https://www.openstreetmap.org/node/13751664244,unreviewed
+lrt-jakarta,Boulevard Selatan,6196137584,10696189,node,13751676817,D,106.8998031,-6.1683357,D,,,no,yes,https://www.openstreetmap.org/node/13751676817,unreviewed
+lrt-jakarta,Boulevard Selatan,6196137584,10696189,node,13751660024,C,106.8992501,-6.1696031,C,,,no,yes,https://www.openstreetmap.org/node/13751660024,unreviewed
+lrt-jakarta,Boulevard Selatan,6196137584,10696189,node,13751675920,B,106.9001688,-6.1694272,B,,,no,yes,https://www.openstreetmap.org/node/13751675920,unreviewed
+lrt-jakarta,Boulevard Selatan,6196137584,10696189,node,13751677149,,106.9004005,-6.1687864,LA,,yes,designated,,https://www.openstreetmap.org/node/13751677149,unreviewed
+lrt-jakarta,Boulevard Selatan,6196137584,10696189,node,13751682520,,106.9001042,-6.1685239,LB,,,designated,,https://www.openstreetmap.org/node/13751682520,unreviewed
+lrt-jakarta,Boulevard Utara Summarecon Mall,6196137582,10696190,node,13751619261,,106.9064709,-6.1589767,A,,,no,yes,https://www.openstreetmap.org/node/13751619261,unreviewed
+lrt-jakarta,Boulevard Utara Summarecon Mall,6196137582,10696190,node,13751633899,B,106.9058284,-6.1600041,B,,,no,yes,https://www.openstreetmap.org/node/13751633899,unreviewed
+lrt-jakarta,Boulevard Utara Summarecon Mall,6196137582,10696190,node,13751461695,C,106.9056091,-6.1598506,C,,,no,yes,https://www.openstreetmap.org/node/13751461695,unreviewed
+lrt-jakarta,Boulevard Utara Summarecon Mall,6196137582,10696190,node,13751625978,,106.9057931,-6.1594881,LB,,yes,designated,,https://www.openstreetmap.org/node/13751625978,unreviewed
+lrt-jakarta,Boulevard Utara Summarecon Mall,6196137582,10696190,node,13760418627,,106.9060413,-6.1596689,LA,,,designated,,https://www.openstreetmap.org/node/13760418627,unreviewed
+lrt-jakarta,Boulevard Utara Summarecon Mall,6196137582,10696190,node,14063726155,,106.9062559,-6.1593803,E,,,,yes,https://www.openstreetmap.org/node/14063726155,unreviewed
+lrt-jakarta,Equestrian,6196137578,10696187,node,13751704290,B,106.8914377,-6.1840758,B,,,no,yes,https://www.openstreetmap.org/node/13751704290,unreviewed
+lrt-jakarta,Equestrian,6196137578,10696187,node,13751724801,C,106.8911549,-6.1841095,C,,,no,yes,https://www.openstreetmap.org/node/13751724801,unreviewed
+lrt-jakarta,Equestrian,6196137578,10696187,node,13751699397,D,106.8913443,-6.1824785,D,,,no,yes,https://www.openstreetmap.org/node/13751699397,unreviewed
+lrt-jakarta,Equestrian,6196137578,10696187,node,13751699386,A,106.8915542,-6.1829981,A,,,no,yes,https://www.openstreetmap.org/node/13751699386,unreviewed
+lrt-jakarta,Equestrian,6196137578,10696187,node,13762468136,,106.8914829,-6.1835479,LA,,yes,designated,,https://www.openstreetmap.org/node/13762468136,unreviewed
+lrt-jakarta,Equestrian,6196137578,10696187,node,13762460658,,106.8912228,-6.1835286,LB,,yes,designated,,https://www.openstreetmap.org/node/13762460658,unreviewed
+lrt-jakarta,Kelapa Gading,11630425911,17227231,node,13751649255,A,106.9137291,-6.1574445,A,,,yes,,https://www.openstreetmap.org/node/13751649255,unreviewed
+lrt-jakarta,Kelapa Gading,11630425911,17227231,node,13751649256,B,106.9137875,-6.1581905,,,,yes,,https://www.openstreetmap.org/node/13751649256,unreviewed
+lrt-jakarta,Manggarai,14122057557,20679162,node,14122057543,,106.8455257,-6.2091281,A,,,,yes,https://www.openstreetmap.org/node/14122057543,unreviewed
+lrt-jakarta,Manggarai,14122057557,20679162,node,14122057549,,106.8455819,-6.2087548,LA,,,,,https://www.openstreetmap.org/node/14122057549,unreviewed
+lrt-jakarta,Pulomas,6196137581,10696188,node,13751682584,,106.8939257,-6.1767587,A,,,no,yes,https://www.openstreetmap.org/node/13751682584,unreviewed
+lrt-jakarta,Pulomas,6196137581,10696188,node,13751626000,,106.8929558,-6.1777258,C,,,no,yes,https://www.openstreetmap.org/node/13751626000,unreviewed
+lrt-jakarta,Pulomas,6196137581,10696188,node,11251026808,,106.8937654,-6.1765135,D,,,no,yes,https://www.openstreetmap.org/node/11251026808,unreviewed
+lrt-jakarta,Pulomas,6196137581,10696188,node,13762425663,,106.893572,-6.1772687,LA,,yes,designated,,https://www.openstreetmap.org/node/13762425663,unreviewed
+lrt-jakarta,Pulomas,6196137581,10696188,node,13762425664,,106.8933166,-6.1771122,LB,,yes,designated,,https://www.openstreetmap.org/node/13762425664,unreviewed
+lrt-jakarta,Rawamangun,14073320424,18896516,node,14073320481,,106.8813446,-6.1928231,,,,,emergency,https://www.openstreetmap.org/node/14073320481,unreviewed
+lrt-jakarta,Rawamangun,14073320424,18896516,node,14073320484,,106.8817331,-6.1932258,,,,,yes,https://www.openstreetmap.org/node/14073320484,unreviewed
+lrt-jakarta,Rawamangun,14073320424,18896516,node,14073320485,,106.8835257,-6.193428,,,,,yes,https://www.openstreetmap.org/node/14073320485,unreviewed
+lrt-jakarta,Rawamangun,14073320424,18896516,node,14073339603,,106.8833804,-6.1930507,,,,,yes,https://www.openstreetmap.org/node/14073339603,unreviewed
+lrt-jakarta,Rawamangun,14073320424,18896516,node,14073339614,,106.8835686,-6.1932634,,,,,yes,https://www.openstreetmap.org/node/14073339614,unreviewed
+lrt-jakarta,Velodrome,6196137576,10696186,node,13751707969,A,106.8913015,-6.1913994,A,,,no,yes,https://www.openstreetmap.org/node/13751707969,unreviewed
+lrt-jakarta,Velodrome,6196137576,10696186,node,13752179018,B,106.891301,-6.1929172,B,,,no,yes,https://www.openstreetmap.org/node/13752179018,unreviewed
+lrt-jakarta,Velodrome,6196137576,10696186,node,13752169406,C,106.891009,-6.1928715,C,,,no,yes,https://www.openstreetmap.org/node/13752169406,unreviewed
+lrt-jakarta,Velodrome,6196137576,10696186,node,13752145698,D,106.8910037,-6.1917423,D,,,no,yes,https://www.openstreetmap.org/node/13752145698,unreviewed
+lrt-jakarta,Velodrome,6196137576,10696186,node,13752169172,Elevator Akses C-D,106.8910628,-6.1921403,Elevator Akses C-D,,yes,designated,,https://www.openstreetmap.org/node/13752169172,unreviewed
+lrt-jakarta,Velodrome,6196137576,10696186,node,6776108884,,106.8912602,-6.1926286,,,,,yes,https://www.openstreetmap.org/node/6776108884,unreviewed
+lrt-jakarta,Velodrome,6196137576,10696186,node,14064132579,,106.8913441,-6.192314,LB,,,,,https://www.openstreetmap.org/node/14064132579,unreviewed
+mrt,ASEAN Headquarters,6195583573,9732479,node,9811053911,C,106.7986165,-6.2381814,,,,,,https://www.openstreetmap.org/node/9811053911,unreviewed
+mrt,ASEAN Headquarters,6195583573,9732479,node,9811053912,B,106.7986206,-6.2387011,,,,,,https://www.openstreetmap.org/node/9811053912,unreviewed
+mrt,ASEAN Headquarters,6195583573,9732479,node,9811053913,A,106.7983319,-6.2384058,,,yes,,,https://www.openstreetmap.org/node/9811053913,unreviewed
+mrt,ASEAN Headquarters,6195583573,9732479,node,12033397117,Elevator Akses A,106.7981314,-6.239707,,,yes,designated,,https://www.openstreetmap.org/node/12033397117,unreviewed
+mrt,ASEAN Headquarters,6195583573,9732479,node,11368580702,,106.7984382,-6.2400903,E,,,,yes,https://www.openstreetmap.org/node/11368580702,unreviewed
+mrt,ASEAN Headquarters,6195583573,9732479,node,11368580750,,106.7987345,-6.2399051,D,,,,yes,https://www.openstreetmap.org/node/11368580750,unreviewed
+mrt,ASEAN Headquarters,6195583573,9732479,node,11368580761,,106.798165,-6.2398881,F,,,,yes,https://www.openstreetmap.org/node/11368580761,unreviewed
+mrt,ASEAN Headquarters,6195583573,9732479,node,12033396852,Elevator Akses B-C,106.7986114,-6.2384227,,,yes,designated,,https://www.openstreetmap.org/node/12033396852,unreviewed
+mrt,Bendungan Hilir,6195583569,9732477,node,10121357657,,106.8174466,-6.2150956,A,,,no,,https://www.openstreetmap.org/node/10121357657,unreviewed
+mrt,Bendungan Hilir,6195583569,9732477,node,10121357653,,106.8179693,-6.2146608,B,,,no,,https://www.openstreetmap.org/node/10121357653,unreviewed
+mrt,Bendungan Hilir,6195583569,9732477,node,10121357656,,106.8177998,-6.2154778,C,,,no,,https://www.openstreetmap.org/node/10121357656,unreviewed
+mrt,Blok A VISA,6195584499,9732481,node,4908429960,C,106.7972098,-6.2561489,,,,,,https://www.openstreetmap.org/node/4908429960,unreviewed
+mrt,Blok A VISA,6195584499,9732481,node,12033813715,D,106.7972876,-6.255381,,,,,,https://www.openstreetmap.org/node/12033813715,unreviewed
+mrt,Blok A VISA,6195584499,9732481,node,12033813753,A,106.7970105,-6.2560844,,,,,,https://www.openstreetmap.org/node/12033813753,unreviewed
+mrt,Blok A VISA,6195584499,9732481,node,12033813759,B,106.7970844,-6.2553607,,,,,,https://www.openstreetmap.org/node/12033813759,unreviewed
+mrt,Blok A VISA,6195584499,9732481,node,12033813721,Elevator Akses C-D,106.7973089,-6.2554252,,,yes,designated,,https://www.openstreetmap.org/node/12033813721,unreviewed
+mrt,Blok A VISA,6195584499,9732481,node,12033813762,Elevator Akses A-B,106.7970441,-6.2553057,,,yes,designated,,https://www.openstreetmap.org/node/12033813762,unreviewed
+mrt,Blok M BCA,6195584486,9732480,node,12029431504,F,106.7982898,-6.2435181,,,,,,https://www.openstreetmap.org/node/12029431504,unreviewed
+mrt,Blok M BCA,6195584486,9732480,node,12029431503,E,106.7985714,-6.2436934,,,,,,https://www.openstreetmap.org/node/12029431503,unreviewed
+mrt,Blok M BCA,6195584486,9732480,node,12029431513,,106.7979773,-6.2439715,,,,,,https://www.openstreetmap.org/node/12029431513,unreviewed
+mrt,Blok M BCA,6195584486,9732480,node,12029431514,D,106.7982614,-6.2449165,,,,,,https://www.openstreetmap.org/node/12029431514,unreviewed
+mrt,Blok M BCA,6195584486,9732480,node,12033476987,,106.7979777,-6.2438821,,,,,,https://www.openstreetmap.org/node/12033476987,unreviewed
+mrt,Blok M BCA,6195584486,9732480,node,12033477003,A,106.7979733,-6.2449373,,,,,,https://www.openstreetmap.org/node/12033477003,unreviewed
+mrt,Blok M BCA,6195584486,9732480,node,12033477013,,106.7979974,-6.2438176,,,,,,https://www.openstreetmap.org/node/12033477013,unreviewed
+mrt,Blok M BCA,6195584486,9732480,node,12033477014,Elevator Akses B-C,106.7979974,-6.2437864,,,yes,designated,,https://www.openstreetmap.org/node/12033477014,unreviewed
+mrt,Blok M BCA,6195584486,9732480,node,12033475891,Elevator Akses E-F,106.7983184,-6.2438625,,,yes,designated,,https://www.openstreetmap.org/node/12033475891,unreviewed
+mrt,Bundaran HI Bank Jakarta,6195583567,9732470,node,11871166077,F,106.8231563,-6.1908686,F,,,,,https://www.openstreetmap.org/node/11871166077,unreviewed
+mrt,Bundaran HI Bank Jakarta,6195583567,9732470,node,11871166078,A,106.8227902,-6.192899,A,,,,,https://www.openstreetmap.org/node/11871166078,unreviewed
+mrt,Bundaran HI Bank Jakarta,6195583567,9732470,node,11871166079,B,106.8226944,-6.1912043,B,,,,,https://www.openstreetmap.org/node/11871166079,unreviewed
+mrt,Bundaran HI Bank Jakarta,6195583567,9732470,node,13456511730,E,106.8231663,-6.1915126,E,,,,,https://www.openstreetmap.org/node/13456511730,unreviewed
+mrt,Bundaran HI Bank Jakarta,6195583567,9732470,node,13456511728,C,106.8230221,-6.1927272,C,,,,,https://www.openstreetmap.org/node/13456511728,unreviewed
+mrt,Bundaran HI Bank Jakarta,6195583567,9732470,node,13724394468,D,106.823175,-6.192259,D,,,,,https://www.openstreetmap.org/node/13724394468,unreviewed
+mrt,Cipete Raya TUKU,5015723484,9732483,node,12041984687,A,106.7971235,-6.2786329,,,,,,https://www.openstreetmap.org/node/12041984687,unreviewed
+mrt,Cipete Raya TUKU,5015723484,9732483,node,12041984706,C,106.7973008,-6.2779199,,,,,,https://www.openstreetmap.org/node/12041984706,unreviewed
+mrt,Cipete Raya TUKU,5015723484,9732483,node,12041984705,B,106.7972577,-6.2780684,,,,,,https://www.openstreetmap.org/node/12041984705,unreviewed
+mrt,Cipete Raya TUKU,5015723484,9732483,node,12041984807,E,106.7974014,-6.278655,,,,,,https://www.openstreetmap.org/node/12041984807,unreviewed
+mrt,Cipete Raya TUKU,5015723484,9732483,node,12041984808,D,106.7973837,-6.2787201,,,,,,https://www.openstreetmap.org/node/12041984808,unreviewed
+mrt,Cipete Raya TUKU,5015723484,9732483,node,12041984815,F,106.7975292,-6.2780505,,,,,,https://www.openstreetmap.org/node/12041984815,unreviewed
+mrt,Cipete Raya TUKU,5015723484,9732483,node,12041984713,Elevator Akses B-C,106.7972746,-6.2779853,,,,designated,,https://www.openstreetmap.org/node/12041984713,unreviewed
+mrt,Cipete Raya TUKU,5015723484,9732483,node,12041984818,Elevator Akses E-F,106.797563,-6.2780783,,,,designated,,https://www.openstreetmap.org/node/12041984818,unreviewed
+mrt,Dukuh Atas BNI,5850566188,9732471,node,10121357647,,106.8223296,-6.2018917,A,,,no,,https://www.openstreetmap.org/node/10121357647,unreviewed
+mrt,Dukuh Atas BNI,5850566188,9732471,node,10121357645,,106.8225143,-6.201129,B,,,no,,https://www.openstreetmap.org/node/10121357645,unreviewed
+mrt,Dukuh Atas BNI,5850566188,9732471,node,10121357644,,106.822652,-6.2004303,C,,,no,,https://www.openstreetmap.org/node/10121357644,unreviewed
+mrt,Dukuh Atas BNI,5850566188,9732471,node,10121357646,Elevator Akses B-C,106.822574,-6.2007874,,,yes,designated,,https://www.openstreetmap.org/node/10121357646,unreviewed
+mrt,Dukuh Atas BNI,5850566188,9732471,node,5909160193,,106.822665,-6.2018529,D,,,no,,https://www.openstreetmap.org/node/5909160193,unreviewed
+mrt,Dukuh Atas BNI,5850566188,9732471,node,5909160192,,106.8229039,-6.2004845,E,,,no,,https://www.openstreetmap.org/node/5909160192,unreviewed
+mrt,Fatmawati Indomaret,6195584511,9732484,node,12042877807,D,106.793238,-6.2925798,,,,,,https://www.openstreetmap.org/node/12042877807,unreviewed
+mrt,Fatmawati Indomaret,6195584511,9732484,node,12042877815,A,106.7932315,-6.2923659,,,,,,https://www.openstreetmap.org/node/12042877815,unreviewed
+mrt,Fatmawati Indomaret,6195584511,9732484,node,12042877900,C,106.7918068,-6.2925839,,,,,,https://www.openstreetmap.org/node/12042877900,unreviewed
+mrt,Fatmawati Indomaret,6195584511,9732484,node,12042877899,B,106.7917628,-6.292584,B,,,,,https://www.openstreetmap.org/node/12042877899,unreviewed
+mrt,Fatmawati Indomaret,6195584511,9732484,node,12042877905,Elevator Akses D,106.7932101,-6.2926064,,,,designated,,https://www.openstreetmap.org/node/12042877905,unreviewed
+mrt,Haji Nawi,6195584505,9732482,node,10119754535,E,106.7974647,-6.2662624,,,,,,https://www.openstreetmap.org/node/10119754535,unreviewed
+mrt,Haji Nawi,6195584505,9732482,node,12041655730,C,106.7974495,-6.2670552,,,,,,https://www.openstreetmap.org/node/12041655730,unreviewed
+mrt,Haji Nawi,6195584505,9732482,node,12041655731,D,106.7974546,-6.2669636,,,,,,https://www.openstreetmap.org/node/12041655731,unreviewed
+mrt,Haji Nawi,6195584505,9732482,node,10119709555,A,106.7971975,-6.2670047,,,,,,https://www.openstreetmap.org/node/10119709555,unreviewed
+mrt,Haji Nawi,6195584505,9732482,node,10119709559,B,106.7972391,-6.2662668,,,,,,https://www.openstreetmap.org/node/10119709559,unreviewed
+mrt,Haji Nawi,6195584505,9732482,node,12041655718,Elevator Akses D-E,106.7974918,-6.2662938,,,yes,designated,,https://www.openstreetmap.org/node/12041655718,unreviewed
+mrt,Haji Nawi,6195584505,9732482,node,13739242082,Elevator Akses A-B,106.7972284,-6.2662889,,,yes,designated,,https://www.openstreetmap.org/node/13739242082,unreviewed
+mrt,Istora Mandiri,6195583570,9748152,node,10121357663,,106.8078918,-6.2225743,A,,,no,,https://www.openstreetmap.org/node/10121357663,unreviewed
+mrt,Istora Mandiri,6195583570,9748152,node,10121357658,,106.8084989,-6.2221811,B,,,no,,https://www.openstreetmap.org/node/10121357658,unreviewed
+mrt,Istora Mandiri,6195583570,9748152,node,10121357662,,106.8081741,-6.223003,C,,,no,,https://www.openstreetmap.org/node/10121357662,unreviewed
+mrt,Istora Mandiri,6195583570,9748152,node,10121357661,,106.809395,-6.2221363,D,,,no,,https://www.openstreetmap.org/node/10121357661,unreviewed
+mrt,Lebak Bulus Bank Syariah Indonesia,6195584521,17677826,node,11512591660,F,106.7753954,-6.2894336,,,,,,https://www.openstreetmap.org/node/11512591660,unreviewed
+mrt,Lebak Bulus Bank Syariah Indonesia,6195584521,17677826,node,11512591636,,106.7753946,-6.2894658,,,,,,https://www.openstreetmap.org/node/11512591636,unreviewed
+mrt,Lebak Bulus Bank Syariah Indonesia,6195584521,17677826,node,11512593774,B,106.775311,-6.289146,,,,,,https://www.openstreetmap.org/node/11512593774,unreviewed
+mrt,Lebak Bulus Bank Syariah Indonesia,6195584521,17677826,node,11512593771,C,106.7757645,-6.2891859,,,,,,https://www.openstreetmap.org/node/11512593771,unreviewed
+mrt,Lebak Bulus Bank Syariah Indonesia,6195584521,17677826,node,11512591668,A,106.7738932,-6.2891429,,,,,,https://www.openstreetmap.org/node/11512591668,unreviewed
+mrt,Lebak Bulus Bank Syariah Indonesia,6195584521,17677826,node,11512591650,D,106.7744743,-6.2894375,,,,,,https://www.openstreetmap.org/node/11512591650,unreviewed
+mrt,Lebak Bulus Bank Syariah Indonesia,6195584521,17677826,node,13724422004,E,106.7749018,-6.2894585,,,,,,https://www.openstreetmap.org/node/13724422004,unreviewed
+mrt,Lebak Bulus Bank Syariah Indonesia,6195584521,17677826,node,12042877951,Elevator Akses B-C,106.7753009,-6.2891208,,,yes,designated,,https://www.openstreetmap.org/node/12042877951,unreviewed
+mrt,Lebak Bulus Bank Syariah Indonesia,6195584521,17677826,node,13736824753,Elevator Akses E-F,106.7753066,-6.2894758,,,yes,designated,,https://www.openstreetmap.org/node/13736824753,unreviewed
+mrt,Senayan Mastercard,6195583571,9732478,node,10121357638,,106.8020237,-6.2267562,A,,,no,,https://www.openstreetmap.org/node/10121357638,unreviewed
+mrt,Senayan Mastercard,6195583571,9732478,node,10121357641,,106.8027417,-6.2262094,B,,,no,,https://www.openstreetmap.org/node/10121357641,unreviewed
+mrt,Senayan Mastercard,6195583571,9732478,node,4908434444,C,106.802465,-6.2270679,C,,,no,,https://www.openstreetmap.org/node/4908434444,unreviewed
+mrt,Senayan Mastercard,6195583571,9732478,node,10121357642,,106.802866,-6.2267586,D,,,no,,https://www.openstreetmap.org/node/10121357642,unreviewed
+mrt,Setiabudi Astra,6124539277,9732476,node,10121357652,,106.8212311,-6.2095325,A,,,no,,https://www.openstreetmap.org/node/10121357652,unreviewed
+mrt,Setiabudi Astra,6124539277,9732476,node,9676624767,,106.8215016,-6.2088453,B,,,no,,https://www.openstreetmap.org/node/9676624767,unreviewed
+mrt,Setiabudi Astra,6124539277,9732476,node,10121357650,,106.8216078,-6.209952,C,,,no,,https://www.openstreetmap.org/node/10121357650,unreviewed
+mrt,Setiabudi Astra,6124539277,9732476,node,10121357648,,106.8220722,-6.2087343,D,,,no,,https://www.openstreetmap.org/node/10121357648,unreviewed

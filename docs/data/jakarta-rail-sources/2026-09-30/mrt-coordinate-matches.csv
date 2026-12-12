@@ -1,0 +1,14 @@
+operator_id,operator_slug,operator_name,osm_name,osm_node_id,longitude,latitude,match_basis,review_status
+4,stasiun-lebak-bulus, Stasiun MRT Lebak Bulus Bank Syariah Indonesia,Lebak Bulus Bank Syariah Indonesia,6195584521,106.7749323,-6.2892957,explicit-station-identity-and-name-alias,coordinate-candidate; service and entrance review separate
+5,stasiun-asean,ASEAN Headquarter,ASEAN Headquarters,6195583573,106.7984696,-6.2387709,explicit-station-identity-and-name-alias,coordinate-candidate; service and entrance review separate
+6,bundaran-hi-bank-jakarta,Bundaran HI Bank Jakarta,Bundaran HI Bank Jakarta,6195583567,106.8230619,-6.1918487,explicit-station-identity-and-name-alias,coordinate-candidate; service and entrance review separate
+32,stasiun-cipete-raya,Stasiun MRT Cipete Raya TUKU,Cipete Raya TUKU,5015723484,106.7973416,-6.2783724,explicit-station-identity-and-name-alias,coordinate-candidate; service and entrance review separate
+33,stasiun-fatmawati-indomaret,Stasiun MRT Fatmawati Indomaret,Fatmawati Indomaret,6195584511,106.7924632,-6.2924711,explicit-station-identity-and-name-alias,coordinate-candidate; service and entrance review separate
+34,stasiun-haji-nawi,Stasiun MRT Haji Nawi,Haji Nawi,6195584505,106.7973445,-6.2666958,explicit-station-identity-and-name-alias,coordinate-candidate; service and entrance review separate
+35,stasiun-blok-a,Stasiun MRT Blok A,Blok A VISA,6195584499,106.7971718,-6.2557872,explicit-station-identity-and-name-alias,coordinate-candidate; service and entrance review separate
+36,stasiun-blok-m-bca,Stasiun MRT Blok M BCA,Blok M BCA,6195584486,106.7982388,-6.2444226,explicit-station-identity-and-name-alias,coordinate-candidate; service and entrance review separate
+37,stasiun-senayan-mastercard,Stasiun MRT Senayan Mastercard,Senayan Mastercard,6195583571,106.8025236,-6.2267836,explicit-station-identity-and-name-alias,coordinate-candidate; service and entrance review separate
+38,stasiun-istora-mandiri,Stasiun MRT Istora Mandiri,Istora Mandiri,6195583570,106.8086648,-6.2224417,explicit-station-identity-and-name-alias,coordinate-candidate; service and entrance review separate
+39,stasiun-bendungan-hilir,Stasiun MRT Bendungan Hilir,Bendungan Hilir,6195583569,106.817995,-6.2150625,explicit-station-identity-and-name-alias,coordinate-candidate; service and entrance review separate
+40,stasiun-setiabudi-astra,Stasiun MRT Setiabudi Astra,Setiabudi Astra,6124539277,106.8217621,-6.209095,explicit-station-identity-and-name-alias,coordinate-candidate; service and entrance review separate
+41,stasiun-dukuh-atas-bni,Stasiun MRT Dukuh Atas BNI,Dukuh Atas BNI,5850566188,106.8228278,-6.2008018,explicit-station-identity-and-name-alias,coordinate-candidate; service and entrance review separate

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as ApiArtifactVersionsRouteImport } from './routes/api/artifact-versions'
+import { Route as ApiGeocodeRouteImport } from './routes/api/geocode'
 import { Route as ApiJourneysRouteImport } from './routes/api/journeys'
 import { Route as ApiNearbyTransitRouteImport } from './routes/api/nearby-transit'
 import { Route as ApiPlacesRouteImport } from './routes/api/places'
@@ -31,6 +32,11 @@ const ApiSplatRoute = ApiSplatRouteImport.update({
 const ApiArtifactVersionsRoute = ApiArtifactVersionsRouteImport.update({
   id: '/api/artifact-versions',
   path: '/api/artifact-versions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiGeocodeRoute = ApiGeocodeRouteImport.update({
+  id: '/api/geocode',
+  path: '/api/geocode',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiJourneysRoute = ApiJourneysRouteImport.update({
@@ -63,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api/$': typeof ApiSplatRoute
   '/api/artifact-versions': typeof ApiArtifactVersionsRoute
+  '/api/geocode': typeof ApiGeocodeRoute
   '/api/journeys': typeof ApiJourneysRoute
   '/api/nearby-transit': typeof ApiNearbyTransitRoute
   '/api/places': typeof ApiPlacesRoute
@@ -73,6 +80,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api/$': typeof ApiSplatRoute
   '/api/artifact-versions': typeof ApiArtifactVersionsRoute
+  '/api/geocode': typeof ApiGeocodeRoute
   '/api/journeys': typeof ApiJourneysRoute
   '/api/nearby-transit': typeof ApiNearbyTransitRoute
   '/api/places': typeof ApiPlacesRoute
@@ -84,6 +92,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/api/$': typeof ApiSplatRoute
   '/api/artifact-versions': typeof ApiArtifactVersionsRoute
+  '/api/geocode': typeof ApiGeocodeRoute
   '/api/journeys': typeof ApiJourneysRoute
   '/api/nearby-transit': typeof ApiNearbyTransitRoute
   '/api/places': typeof ApiPlacesRoute
@@ -96,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/api/$'
     | '/api/artifact-versions'
+    | '/api/geocode'
     | '/api/journeys'
     | '/api/nearby-transit'
     | '/api/places'
@@ -106,6 +116,7 @@ export interface FileRouteTypes {
     | '/'
     | '/api/$'
     | '/api/artifact-versions'
+    | '/api/geocode'
     | '/api/journeys'
     | '/api/nearby-transit'
     | '/api/places'
@@ -116,6 +127,7 @@ export interface FileRouteTypes {
     | '/'
     | '/api/$'
     | '/api/artifact-versions'
+    | '/api/geocode'
     | '/api/journeys'
     | '/api/nearby-transit'
     | '/api/places'
@@ -127,6 +139,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApiSplatRoute: typeof ApiSplatRoute
   ApiArtifactVersionsRoute: typeof ApiArtifactVersionsRoute
+  ApiGeocodeRoute: typeof ApiGeocodeRoute
   ApiJourneysRoute: typeof ApiJourneysRoute
   ApiNearbyTransitRoute: typeof ApiNearbyTransitRoute
   ApiPlacesRoute: typeof ApiPlacesRoute
@@ -155,6 +168,13 @@ declare module '@tanstack/solid-router' {
       path: '/api/artifact-versions'
       fullPath: '/api/artifact-versions'
       preLoaderRoute: typeof ApiArtifactVersionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/geocode': {
+      id: '/api/geocode'
+      path: '/api/geocode'
+      fullPath: '/api/geocode'
+      preLoaderRoute: typeof ApiGeocodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/journeys': {
@@ -199,6 +219,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiSplatRoute: ApiSplatRoute,
   ApiArtifactVersionsRoute: ApiArtifactVersionsRoute,
+  ApiGeocodeRoute: ApiGeocodeRoute,
   ApiJourneysRoute: ApiJourneysRoute,
   ApiNearbyTransitRoute: ApiNearbyTransitRoute,
   ApiPlacesRoute: ApiPlacesRoute,

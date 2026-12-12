@@ -1,0 +1,869 @@
+{
+  "retrievedOn": "2026-09-30",
+  "scope": "Research acquisition; current service and pedestrian routing not certified.",
+  "osmLicense": "ODbL-1.0",
+  "osmAttribution": "\u00a9 OpenStreetMap contributors",
+  "countsBySystem": {
+    "krl": {
+      "candidateStations": 83,
+      "withStopArea": 81,
+      "withMappedEntrances": 7,
+      "entranceMemberships": 14,
+      "stationFeatures": 79
+    },
+    "lrt-jabodebek": {
+      "candidateStations": 18,
+      "withStopArea": 18,
+      "withMappedEntrances": 18,
+      "entranceMemberships": 69,
+      "stationFeatures": 18
+    },
+    "lrt-jakarta": {
+      "candidateStations": 11,
+      "withStopArea": 11,
+      "withMappedEntrances": 8,
+      "entranceMemberships": 39,
+      "stationFeatures": 11
+    },
+    "mrt": {
+      "candidateStations": 13,
+      "withStopArea": 13,
+      "withMappedEntrances": 13,
+      "entranceMemberships": 79,
+      "stationFeatures": 13
+    }
+  },
+  "entranceMembershipCount": 201,
+  "uniqueEntranceElements": 201,
+  "stationFeatureCount": 121,
+  "stationFeaturesWithCode": 94,
+  "stationsWithoutArea": [
+    {
+      "system": "krl",
+      "name": "Pondok Rajeg",
+      "osmNodeId": 1228345121,
+      "stopAreas": []
+    },
+    {
+      "system": "krl",
+      "name": "Rawa Buntu",
+      "osmNodeId": 5459506704,
+      "stopAreas": []
+    }
+  ],
+  "osmSources": [
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17193011/full.json",
+      "sha256": "d4bb38f77e0f1bac8a95d3ff1cef3fb98d2454480cdc9fa3479567a3d5aeb10a",
+      "version": 1,
+      "updatedAt": "2024-02-11T23:47:08Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17363441/full.json",
+      "sha256": "85e0d264ca019847810e701d04bb0c0de0f2a17782e631dbfe9d30dd24153066",
+      "version": 2,
+      "updatedAt": "2026-09-18T10:11:20Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17363437/full.json",
+      "sha256": "ba464eb0b02192c4ec137d4a381398c03377795fbf5bebe7b3b8585fb3a02e98",
+      "version": 5,
+      "updatedAt": "2026-09-01T16:08:14Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17213177/full.json",
+      "sha256": "7941d186aeef8e8378ba095e16d6e4704a6fdf6d32558da2ed2ee4f945c9ae8c",
+      "version": 3,
+      "updatedAt": "2024-08-29T15:12:25Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17362656/full.json",
+      "sha256": "b88711c77e0335d6a0aa5d4ff1d7ac3380487277c1950f2db391d16ba64b73ec",
+      "version": 4,
+      "updatedAt": "2026-09-10T19:18:34Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17360383/full.json",
+      "sha256": "2d2a728b8fe208bb35dceaa0141effdbc82e87abddb80af556bc27c7c8f8a9c4",
+      "version": 3,
+      "updatedAt": "2026-09-18T10:11:20Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16877444/full.json",
+      "sha256": "51a8f505d9d835ac1a93db6a70ed950c794efede6427770ae24740ac376d333b",
+      "version": 2,
+      "updatedAt": "2024-02-11T23:16:06Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17213173/full.json",
+      "sha256": "481006d6363bf5fb5771dad99fa595ba9d15731861264d8bc6f31329f97605fe",
+      "version": 1,
+      "updatedAt": "2024-02-14T16:33:06Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17192806/full.json",
+      "sha256": "9cd7f5139b57c6c829fc78ed463c55ed55cacf61dc6457d58877c614998745d7",
+      "version": 1,
+      "updatedAt": "2024-02-11T22:32:03Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17362661/full.json",
+      "sha256": "db9de7d190501e94c8bac50b66d6e7bc984d05ffea713e9c3a1c81c6b6253f0f",
+      "version": 2,
+      "updatedAt": "2026-09-18T10:11:20Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17362658/full.json",
+      "sha256": "90468af937cecf3c76ad6f0714a3e4c490e34a22109c3e563cf3d221138d1c66",
+      "version": 2,
+      "updatedAt": "2026-09-18T10:11:20Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17055740/full.json",
+      "sha256": "237f065a876d1be01154fe66a07db4e84bc5adc856dd8820568108a721a14de3",
+      "version": 3,
+      "updatedAt": "2025-03-04T04:54:21Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17193021/full.json",
+      "sha256": "7440887773b827e2e09eddf049908971862ed0cbbed41f48bb0345bdb44a33fa",
+      "version": 1,
+      "updatedAt": "2024-02-12T00:01:06Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17360381/full.json",
+      "sha256": "8f5bf67067e132cdcab9e31c5f2f792c158cb8902593d26e166ef2ac01923af8",
+      "version": 2,
+      "updatedAt": "2026-09-18T10:11:20Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/19177193/full.json",
+      "sha256": "39a7b5b2189353c6c31454832e3894af6ce60ffe212b2810787c7e2d1e954d4f",
+      "version": 1,
+      "updatedAt": "2025-05-26T17:01:56Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/18012655/full.json",
+      "sha256": "611cd3fd578811a8f9c3cce9a8e19e18df9f718cf9668e8e82b119b44506d703",
+      "version": 5,
+      "updatedAt": "2026-09-18T10:11:20Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16877221/full.json",
+      "sha256": "8ee93a419198d8d1ec852ab39e10a4e8cde4644ec8e0a08022dfcfc5a78655b8",
+      "version": 3,
+      "updatedAt": "2026-09-18T10:31:30Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/19175715/full.json",
+      "sha256": "355c264320ac4c9e6514ad267ff3de064b4e9670cc00797aafd421359e45d0b7",
+      "version": 1,
+      "updatedAt": "2025-05-26T07:21:09Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17192959/full.json",
+      "sha256": "b75dca43d32457ca397a58056d8d741e482054cdf514f2f548c2de6805f43016",
+      "version": 1,
+      "updatedAt": "2024-02-11T23:04:25Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/19176988/full.json",
+      "sha256": "0c01cb92ca90c83a89eacafa934287f1f317788a12f835666d49c0b781e6c7ef",
+      "version": 1,
+      "updatedAt": "2025-05-26T15:47:40Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/19177194/full.json",
+      "sha256": "09ce411e2e8e04253e26fd7b25dd644230ca8ea1c3fd23fb4542b3a8c28208fb",
+      "version": 1,
+      "updatedAt": "2025-05-26T17:01:56Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17192805/full.json",
+      "sha256": "b145c8df7900582dd15fa4abd26fc003769823ebbfc490f8f0756062c7ab0539",
+      "version": 1,
+      "updatedAt": "2024-02-11T22:32:03Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/19175714/full.json",
+      "sha256": "26d5a4a3381558ce8322420a4d8d83f53496a54a26096154e25b300ccd9ae62a",
+      "version": 1,
+      "updatedAt": "2025-05-26T07:21:09Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/19176987/full.json",
+      "sha256": "076dfcc01898cb05980722813b6dcd633b6deeb32f9af21f70c8692669f646c7",
+      "version": 1,
+      "updatedAt": "2025-05-26T15:47:40Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17192804/full.json",
+      "sha256": "ef868727e92e038537ac3eaa713c2dc4339d5745b2442a67471b12387fae18fb",
+      "version": 1,
+      "updatedAt": "2024-02-11T22:32:03Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17192803/full.json",
+      "sha256": "d8a97f508c34661bd69d355a76c6eecb80adcee2e903bcd469495971cb0c739f",
+      "version": 1,
+      "updatedAt": "2024-02-11T22:32:03Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17055741/full.json",
+      "sha256": "d8d10f54dea950d909d7baee3d7faf135e881b95ea5ed1bec6051bd2a06f386e",
+      "version": 2,
+      "updatedAt": "2024-02-11T20:50:55Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17193465/full.json",
+      "sha256": "c06d4330877560a46b50c8ab4612a26627bc0fae280a38d84a7da10dffcb6a88",
+      "version": 3,
+      "updatedAt": "2026-09-18T10:11:20Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17363445/full.json",
+      "sha256": "d7b3d132f19c409cfda32dfc5c6d0540bd537cd3b6df1c2e02be88388431e0df",
+      "version": 1,
+      "updatedAt": "2024-03-19T13:45:00Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16877220/full.json",
+      "sha256": "e865194317c0eb9603894b2e13c1ebf4f2b06cb7d6c5c03788373a4ce3b79733",
+      "version": 6,
+      "updatedAt": "2026-09-18T10:31:30Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17193466/full.json",
+      "sha256": "bbdb761e73d5d07afb542be764bdcda0ae192f4a779db4e497c4d08c08597d32",
+      "version": 1,
+      "updatedAt": "2024-02-12T05:28:15Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16877215/full.json",
+      "sha256": "510b48e66b4e2727b13ddde7b30230a272517bb09271ce7e3f9f14ca3f010197",
+      "version": 4,
+      "updatedAt": "2024-09-05T21:37:24Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/20147184/full.json",
+      "sha256": "aeb6bf8a2db686d83b95c0e771e9eae6b1fa014d1ce0dc687a3e904854a08d7a",
+      "version": 2,
+      "updatedAt": "2026-01-29T04:07:55Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17003344/full.json",
+      "sha256": "4d5356393954054d898c9b5b96b58f51ce318bdacdc96cec70d108b18a13616e",
+      "version": 8,
+      "updatedAt": "2026-09-18T10:11:20Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16877216/full.json",
+      "sha256": "404f524bc75cc7c181051d2b756ea62215944d59d24d9cd1f2485a3614fd4aea",
+      "version": 1,
+      "updatedAt": "2023-12-26T16:00:57Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16877219/full.json",
+      "sha256": "f3466864944f7d7e8ce1f777af21ec223d354e4fb106a912177fd8e27acc47f7",
+      "version": 1,
+      "updatedAt": "2023-12-26T16:00:57Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/19179462/full.json",
+      "sha256": "ac423b0dfd240624d1a1af36956852bcba6f914ae92abb3edce7b3bd21f51618",
+      "version": 1,
+      "updatedAt": "2025-05-27T09:06:51Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17213175/full.json",
+      "sha256": "844db35a8f8abcebea80bc131fc4a8bb8ce8984793be2cecb289d7c538a5e564",
+      "version": 1,
+      "updatedAt": "2024-02-14T16:33:06Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17193010/full.json",
+      "sha256": "8d6f841a48dd9092e724e0dbe11e92b6be1bf7640055435f7db847cf69883b7a",
+      "version": 3,
+      "updatedAt": "2026-09-18T10:11:20Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17985861/full.json",
+      "sha256": "c66cef124add6809b93fc025b1f5ad144ef9efd6b0a3c07bb3348828d3422d58",
+      "version": 2,
+      "updatedAt": "2025-06-11T03:21:00Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17363442/full.json",
+      "sha256": "05a2c590f31867bf2089055ccbfdb38fd3cc32f4c100895128cce2c7c0c06384",
+      "version": 2,
+      "updatedAt": "2026-09-18T10:11:20Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17362663/full.json",
+      "sha256": "555fdd1bd7ec62092aac6842a302a5677c4510975b032b1c48d2351bcf685585",
+      "version": 2,
+      "updatedAt": "2026-09-18T10:11:20Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17362660/full.json",
+      "sha256": "25baa0dd73016841970dea1e86bac77ece7807b2a1b6966a023af7e24a6a1cf4",
+      "version": 3,
+      "updatedAt": "2025-01-28T04:12:20Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17363446/full.json",
+      "sha256": "ac15509d69767d9edbc9bba5f6193768e3ec5807bff163dd8a54d1e1344ec266",
+      "version": 2,
+      "updatedAt": "2026-09-18T10:31:30Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17362657/full.json",
+      "sha256": "089e2f45367428a5bc04bf57e9436e95f868f965cc726e068d4115c88240e3a0",
+      "version": 3,
+      "updatedAt": "2026-09-18T10:11:20Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17060555/full.json",
+      "sha256": "f2a0537fe05068996387b807f3397a2bedda793fc9e2b7f7424a2f4ff5d91806",
+      "version": 4,
+      "updatedAt": "2026-05-30T10:45:14Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/19175716/full.json",
+      "sha256": "b0a1b6724a6e3051e03a366c2b76e6675d32983d9caf0744d8969226ece1b7be",
+      "version": 1,
+      "updatedAt": "2025-05-26T07:21:09Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16877217/full.json",
+      "sha256": "40f3a30fbccf8ed804dbd1fa30daed316a54ce07e813802d7717fa436de0d028",
+      "version": 1,
+      "updatedAt": "2023-12-26T16:00:57Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/14640460/full.json",
+      "sha256": "89a361f4f2a2d185c53ae2633f4b4052b22bb2ad09bc042e89fdd68114d84e73",
+      "version": 9,
+      "updatedAt": "2026-09-01T18:08:54Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17362666/full.json",
+      "sha256": "746ecfa8fb194d8d25e0e490efb177122e40a50ed600e31abe11c1d71c5c5192",
+      "version": 3,
+      "updatedAt": "2026-09-18T10:11:20Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17362659/full.json",
+      "sha256": "7d712d14d9feea9eb5624aa9b083784fe72bbaa2508a40c4a99e24b8fb7a202a",
+      "version": 3,
+      "updatedAt": "2026-09-18T10:11:20Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17193022/full.json",
+      "sha256": "c60d9c604962a08a3457d0ced5b22e47ef765e9250883c68d2836ceff5220e03",
+      "version": 1,
+      "updatedAt": "2024-02-12T00:01:06Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17378708/full.json",
+      "sha256": "ae7925c4b7db59ea6b5f9953d13bae180b9841ad18e86acde9dd8bdf89fdc7b7",
+      "version": 1,
+      "updatedAt": "2024-03-24T00:41:39Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/19176989/full.json",
+      "sha256": "7db0af1e5539e94c0ba4ce9e48b1e528690e5f68f93a04fbada32f1c21603c1b",
+      "version": 1,
+      "updatedAt": "2025-05-26T15:47:40Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17059920/full.json",
+      "sha256": "d4a2b310a3c0fe99f74e971d4e5d4bcca2ba0111a63d7974825302aefe5c8151",
+      "version": 5,
+      "updatedAt": "2024-07-01T06:10:02Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17059919/full.json",
+      "sha256": "94a54632871def79eb30ac3f7af81358da10d2af8184439e8366794b3ff64021",
+      "version": 2,
+      "updatedAt": "2024-02-11T20:50:55Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17363444/full.json",
+      "sha256": "ce6d65a4ea3140129fa7ca61dff4fc86868c7a84042b5eb1ec68c19353f7babf",
+      "version": 3,
+      "updatedAt": "2025-04-02T19:40:52Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17193467/full.json",
+      "sha256": "dd2296b058373f1b0dd54524131880d28e3cc2b20f1d5cbc9a247cdf5bcad274",
+      "version": 1,
+      "updatedAt": "2024-02-12T05:28:15Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17192802/full.json",
+      "sha256": "045c207818a481a959a658de8ad3df8f82e2e6b045dfc37397035e56eecbdd36",
+      "version": 1,
+      "updatedAt": "2024-02-11T22:32:03Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17363447/full.json",
+      "sha256": "c6a8fe5ad9ef3c58e6e66cea0b4861f52003ee66fe2dcb18ff9660c0058ffee4",
+      "version": 2,
+      "updatedAt": "2026-09-18T10:31:30Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/19180232/full.json",
+      "sha256": "390996c3e887610d5e5ba005c13ede9aa3e18acbcb65f4579667b1b7f3b7a60e",
+      "version": 1,
+      "updatedAt": "2025-05-27T12:23:56Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17213176/full.json",
+      "sha256": "556b835428d9e8df70619e0faebd70a5875bab81a683478cfb8f7a77a48eda16",
+      "version": 1,
+      "updatedAt": "2024-02-14T16:33:06Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17363443/full.json",
+      "sha256": "b063a8aef573db6eff3278057c62092d68828adde9b15577fb032decdaece3d0",
+      "version": 2,
+      "updatedAt": "2026-09-18T10:11:20Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/21019239/full.json",
+      "sha256": "280898611d12f67fc1f69ff1a98cbefecd8f7fb516749156777edcb3d19597a9",
+      "version": 1,
+      "updatedAt": "2026-06-22T23:15:29Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17213174/full.json",
+      "sha256": "6d388836e285530d5e30f65286d1bb807a0dbb60a2fd4af81b66c31141808730",
+      "version": 2,
+      "updatedAt": "2025-04-29T13:10:34Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16877218/full.json",
+      "sha256": "55da05cbc39fa4122c6a3706c142b112cd809a20f6fd553272e1fd8a330bfaa7",
+      "version": 1,
+      "updatedAt": "2023-12-26T16:00:57Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/19179460/full.json",
+      "sha256": "4f1e09dbfb600c31aacb868cd728e94ad7fbf49dae80ca7ecf420d9d965e1603",
+      "version": 1,
+      "updatedAt": "2025-05-27T09:06:51Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/19179461/full.json",
+      "sha256": "a746da069f648f208c5fe6330e7e28d8f2575578a4cb5b6b46d9a9b07d3d678e",
+      "version": 1,
+      "updatedAt": "2025-05-27T09:06:51Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17362668/full.json",
+      "sha256": "90b4a88cbd8154149ce5807f1c8a70057d549008d9ee30561eaede32e2682c26",
+      "version": 3,
+      "updatedAt": "2026-09-17T19:16:26Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17213172/full.json",
+      "sha256": "64020cdde70fb9212eef5230a179c8e1b863da2f6b70cb1446e41d1e5c07272b",
+      "version": 1,
+      "updatedAt": "2024-02-14T16:33:06Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17360382/full.json",
+      "sha256": "d08bccff7dcd54034d1aef88065267c5da526ae3ce444beda0c9a08de97b14db",
+      "version": 6,
+      "updatedAt": "2026-09-18T10:11:20Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17363439/full.json",
+      "sha256": "0a9997b78e5d2b7066099e8bc8484b8ad944bb25210dff170c37d07e43047442",
+      "version": 5,
+      "updatedAt": "2026-09-18T10:11:20Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17213178/full.json",
+      "sha256": "0e257803354af1f677d0f6f684fee2582681bcdc95403a9e1ab75077545e3a8c",
+      "version": 1,
+      "updatedAt": "2024-02-14T16:33:06Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17213179/full.json",
+      "sha256": "b84b5579c9940babd731eb85af51851e4896b91eed03b3fe94ae27ef6e8edbe0",
+      "version": 3,
+      "updatedAt": "2025-02-18T19:32:26Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17060470/full.json",
+      "sha256": "fac70478c2e31efa25eae9f0ad869461af72b908a6a2cdf1925459478cbe87e9",
+      "version": 2,
+      "updatedAt": "2024-02-11T20:50:55Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17193012/full.json",
+      "sha256": "9504d0de54b4fe5c089898944338f57923180e8d6b788cf26efbb57406b84d32",
+      "version": 1,
+      "updatedAt": "2024-02-11T23:47:08Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17055739/full.json",
+      "sha256": "ba2a959e91b3b59a41f98ac596af76c4ba22e91c11763807e037cc41cfb35466",
+      "version": 1,
+      "updatedAt": "2024-01-20T12:12:19Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/19176986/full.json",
+      "sha256": "5928236295ee3a409cf6cc902a11b4380094b1b5cd271e903c3e682f8c3a4b3d",
+      "version": 3,
+      "updatedAt": "2026-06-28T23:46:52Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/19176985/full.json",
+      "sha256": "58727ff78896f04808e691b40aa7289d8b96f25549d83a8fbde924a25c207fe1",
+      "version": 1,
+      "updatedAt": "2025-05-26T15:47:40Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17192535/full.json",
+      "sha256": "3902e2eea9cbec632a71733bbaf19de4ce614761d688b5d5583dcf24e882155c",
+      "version": 1,
+      "updatedAt": "2024-02-11T20:50:55Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17060556/full.json",
+      "sha256": "0195c57c16aef62925d0e1a46583e34fb3eca9fad4bf5bbbc76b8ae1d069c618",
+      "version": 2,
+      "updatedAt": "2024-02-11T20:50:55Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16086396/full.json",
+      "sha256": "326f1921d94695b818780e9943191204fa1685d92a220df8b7f2c848122542ef",
+      "version": 3,
+      "updatedAt": "2026-04-30T03:15:12Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16085614/full.json",
+      "sha256": "87d2b90f70841a7ace03cee75e5de898cf7ffbf68c8d35fc9fa464095290e125",
+      "version": 16,
+      "updatedAt": "2026-09-11T10:43:31Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16085612/full.json",
+      "sha256": "c729a25cc0c40c313309b0653d639e5ef16e2e601b0d039dc2546a9c9d2f3d26",
+      "version": 7,
+      "updatedAt": "2026-05-01T08:54:52Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16086394/full.json",
+      "sha256": "547e5969896c8a3bb0f0623916409fdf6c5a820b63f67b004a560d1fa9cb774f",
+      "version": 2,
+      "updatedAt": "2026-04-30T03:36:26Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16086395/full.json",
+      "sha256": "867fed15782d677559b51c6c927c6e0be23b6bce155e2d7eee011a8a760e02a0",
+      "version": 2,
+      "updatedAt": "2026-04-30T03:26:34Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16085613/full.json",
+      "sha256": "374d5f875ecb4d45989ba48d4c5932c946b9a42a828df06853c329f1562abb31",
+      "version": 2,
+      "updatedAt": "2026-09-11T10:44:45Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16085617/full.json",
+      "sha256": "e57665661938450bbc1fc0e52d93629de3ae5a1407cab22e96a581d16c72b7c3",
+      "version": 5,
+      "updatedAt": "2026-04-27T13:11:01Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16085607/full.json",
+      "sha256": "0e2eab2fcdd48e964bb4d89f570e5f9c06348ed615f4343105684f19f864c2f8",
+      "version": 9,
+      "updatedAt": "2026-05-01T12:04:26Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16086392/full.json",
+      "sha256": "d2b5e0258b90cbafb6b10f9ff424f929ec20c6c2ab5fd2298e329ee30643b159",
+      "version": 2,
+      "updatedAt": "2026-04-30T03:50:24Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16036577/full.json",
+      "sha256": "f721fdb46e8505c9ec9f6efb4d711eeeb2201d3abf72bdff674143845a3415de",
+      "version": 6,
+      "updatedAt": "2026-04-22T10:42:49Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16086393/full.json",
+      "sha256": "50ce1fe3dbf0e0205a558cfd38c9bfc08260366d6e9346fb478ed504acf4f577",
+      "version": 3,
+      "updatedAt": "2026-04-30T03:45:05Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/18793610/full.json",
+      "sha256": "094300b480c064b0b744dce352ae5aa60f9241aa477b0f4c3f243f4df797bc88",
+      "version": 3,
+      "updatedAt": "2026-04-30T02:59:39Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16085616/full.json",
+      "sha256": "4f31bc916537ce5e4dc66f1ddf01de46da3a17e2ea4f0a82b730e6e9aa06dd50",
+      "version": 3,
+      "updatedAt": "2026-04-27T13:32:05Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17800365/full.json",
+      "sha256": "e43202c4881a2479e22162235dfde4668d9daddfb6851b3cbb41b1ebfd4dfdbd",
+      "version": 2,
+      "updatedAt": "2026-05-01T09:47:05Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16085611/full.json",
+      "sha256": "79f43c170b0592a10e60bab880ad183ee7d790f3565689d214767de567675740",
+      "version": 4,
+      "updatedAt": "2026-05-01T09:18:56Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16085609/full.json",
+      "sha256": "947aafc5aec8676ce27d7f435200853dcc9ab91aa985d8dc19c0ac2fb430aadf",
+      "version": 3,
+      "updatedAt": "2026-05-01T10:07:55Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16085608/full.json",
+      "sha256": "159a6d69de4d3c1cdeb5be3036db311f72edc8fbbb9fbf9e293dd7cab0fa8bac",
+      "version": 4,
+      "updatedAt": "2026-05-01T10:23:46Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/16085615/full.json",
+      "sha256": "15e9cd1876e2bab145fc999ef21eb6206740e759af6fb1b4c35e6984a81d5f4b",
+      "version": 3,
+      "updatedAt": "2026-04-27T14:15:49Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/10696189/full.json",
+      "sha256": "e55ed4da30b0daf7fae84ea575e23978a68ad6202dc4bdc15572069d63209369",
+      "version": 4,
+      "updatedAt": "2026-07-31T13:24:48Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/10696190/full.json",
+      "sha256": "8db4ae53a4e72fa0f0c5f44fce9cd4b98e97b3715d9f3d7fc6e7bf97fd4bdb24",
+      "version": 6,
+      "updatedAt": "2026-07-31T11:05:23Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/10696187/full.json",
+      "sha256": "34c0f90551c18752bdaf034bcf71e611cf526ef83f11fa9be1af626c44a7b0a0",
+      "version": 3,
+      "updatedAt": "2026-07-31T15:20:23Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17227231/full.json",
+      "sha256": "c4a3a41eeb1af7ef3625ab8568874ea10ed6eea914ee2ddf40ea87d6c68f8c98",
+      "version": 4,
+      "updatedAt": "2026-07-28T15:23:10Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/20679162/full.json",
+      "sha256": "5dc1acb77695636c42bb368b017945ef745dbe73f619f973dd7185ba9cc0867a",
+      "version": 4,
+      "updatedAt": "2026-09-17T19:10:00Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/20679160/full.json",
+      "sha256": "52b7be15d21f44fae615023a48762563af564ffd99694c87badfdca9cfc9196d",
+      "version": 3,
+      "updatedAt": "2026-09-10T11:22:32Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/20679159/full.json",
+      "sha256": "b6dc364ac4fc9d54aa338d68ddc6063ff8f465773e25be5ae2fdb1370c490a45",
+      "version": 2,
+      "updatedAt": "2026-08-05T04:22:57Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/20679161/full.json",
+      "sha256": "62cb14bb6924a2516090e286d5d96012f969cc6aecc1d3e9929b943177f7fc9a",
+      "version": 2,
+      "updatedAt": "2026-09-10T11:22:32Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/10696188/full.json",
+      "sha256": "6e181a880451cf7238d1eeafdbedec2a66832590edccc676f7287c6e2238d060",
+      "version": 4,
+      "updatedAt": "2026-07-31T13:24:48Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/18896516/full.json",
+      "sha256": "cc3736cb1056cae7e2273a587b8b943acc6fef6d25e45fff2f43fdff09aec457",
+      "version": 4,
+      "updatedAt": "2026-09-10T11:22:32Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/10696186/full.json",
+      "sha256": "750ba36d316da8d3b82bd7b39bdb08f4665dd748858b10e7f860667e29163666",
+      "version": 8,
+      "updatedAt": "2026-07-31T14:30:09Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/9732479/full.json",
+      "sha256": "5efb5d43acab9bc99cca59508b526365bc4852f4c88b4ebc9a24b840914d3754",
+      "version": 10,
+      "updatedAt": "2026-04-18T07:32:16Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/9732477/full.json",
+      "sha256": "274f1b8b36183a34c772139681fe03148a1c52e03aeb68af1109f656d7946671",
+      "version": 6,
+      "updatedAt": "2026-04-18T08:40:19Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/9732481/full.json",
+      "sha256": "6e1dc8297721b012833174d3e726cb4896028ee1f8b6daddaee8f2b47bea6696",
+      "version": 6,
+      "updatedAt": "2026-06-21T16:34:04Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/9732480/full.json",
+      "sha256": "bcf96e845a235605a4971530f787bc69c73fdedeb59b43a2dfb91ede8309457a",
+      "version": 8,
+      "updatedAt": "2026-04-18T06:53:15Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/9732470/full.json",
+      "sha256": "28039ccdd8d8ce209e91c741cbece63b5ae284f4ba08950050364dfe73d2f556",
+      "version": 13,
+      "updatedAt": "2026-04-18T09:02:51Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/9732483/full.json",
+      "sha256": "d3716a0cdf9b413112a9c590a2e83f50a90386c349066d73d1444cff6bd456b6",
+      "version": 7,
+      "updatedAt": "2026-04-18T06:25:41Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/9732471/full.json",
+      "sha256": "12612e6782f7944027632fabf392c1265d029be3becdef3d70a57a690e168729",
+      "version": 8,
+      "updatedAt": "2026-04-18T08:59:13Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/9732484/full.json",
+      "sha256": "e8f96cf962256baccf5ef75a01fd0a6dc40c4a610637d392faa5f863eb949dc9",
+      "version": 7,
+      "updatedAt": "2026-04-18T06:13:41Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/9732482/full.json",
+      "sha256": "511c5c9923469f87ceeec5fe395bc89ef75252c58a7a039341104f5ab266ceae",
+      "version": 6,
+      "updatedAt": "2026-04-18T06:36:50Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/9748152/full.json",
+      "sha256": "3d163e753b9098bc921dbd2b34ba0bc7e6f09743be14f97bfc6e9a142374d353",
+      "version": 9,
+      "updatedAt": "2026-04-18T07:41:47Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/17677826/full.json",
+      "sha256": "546b5ba669319d74c23b7c8badcd0184125fcf9b1a191e4aacc192ef966e7616",
+      "version": 11,
+      "updatedAt": "2026-04-18T05:57:55Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/9732478/full.json",
+      "sha256": "339d2f2b4d21c48297c1ebc5b91012fc90eeebdb91e79bd834e4442a30c9bf8f",
+      "version": 8,
+      "updatedAt": "2026-04-18T07:43:46Z"
+    },
+    {
+      "url": "https://api.openstreetmap.org/api/0.6/relation/9732476/full.json",
+      "sha256": "b658b7fd9bb3808255859f98f120b7595f55c70557f0570a99601e4666f62ccb",
+      "version": 8,
+      "updatedAt": "2026-04-18T08:43:26Z"
+    }
+  ],
+  "lrtJakartaTimetable": {
+    "operatorLinkPage": "https://linktr.ee/lrtjkt",
+    "folder": "https://drive.google.com/drive/folders/1gZnM3zLUC1wwksAzZXhnL-4vR-LchaLO",
+    "source": "https://drive.google.com/file/d/1mBXkx0-9OHVZCXrU-1FCK2yzHjCZMcfh/view",
+    "download": "https://drive.google.com/uc?export=download&id=1mBXkx0-9OHVZCXrU-1FCK2yzHjCZMcfh",
+    "sourceFilename": "Jadwal LRT Printable 18 September 2026.pdf",
+    "validFrom": "2026-09-19",
+    "rawFile": "var/transit/research/jakarta-rail-2026-09-30/lrt-jakarta-timetable-2026-09-19.pdf",
+    "sha256": "719a9e1ef4a1813b6d7ae7d4b129cc64bcf938e2db8b07e15b31596a5a9e8892",
+    "trainRows": 146,
+    "cellCount": 1606,
+    "cellStatuses": {
+      "scheduled-time": 1093,
+      "pass-through": 348,
+      "not-published": 165
+    },
+    "unresolved": [
+      "Footer spells Pramuka PRM; column and key use PKA. PKA retained.",
+      "Late toward-Manggarai table rows publish no Velodrome time; dash retained, no terminal time invented.",
+      "Operating-day calendar and expiry are not specified in this sheet.",
+      "PDF metadata title says Draft Excel; public operator-linked filename and visible effective date retained."
+    ]
+  },
+  "lrtJakartaMap": {
+    "source": "https://drive.google.com/file/d/1M1kMSOqWo7lGUMZxRVQHUMmCwOuVLR3M/view",
+    "rawFile": "var/transit/research/jakarta-rail-2026-09-30/lrt-jakarta-route-map.pdf",
+    "sha256": "b7546d77e8f15b69f1cdf0a1ffd80f52d932e305211b5c7a60c79b1d20d3c218"
+  },
+  "outputs": {
+    "entrance-candidates.csv": "fc6013642abb6475c98a0ab70e35fac555bf91aa60132eacfac5fbe3de8a8a54",
+    "station-features-and-codes.csv": "dc42ed00b6e164d7ecdb6a64dbce35263a5500fd641edf87ce054dc17b1435a7",
+    "station-area-evidence.json": "99d1da736c4c0beba8feae13975cdf85751ab1a376bd948c3fff2e4025789621",
+    "lrt-jakarta-timetable-cells.csv": "8ea1461a5988be7b068e939c672b2a8ed821d14faaa65d490cb96c5cd1f24d5b",
+    "mrt-official-stations-and-departures.json": "4ce33f669b2fb69bdc0cd2c6c0ee9fd8785557a91e81f0a83ee2bfbd04a5c64d",
+    "mrt-coordinate-matches.csv": "2ece439d1ef46a343bc29bcc9dbbe83a29b7e39b22b675bb722c9c9881351a57",
+    "live-api-checks.json": "5295a4e1c5c6a1216e66021c5de27a05adbc02d1918d1a6a8f1c55a6ae45a714"
+  },
+  "mrt": {
+    "source": "https://beweb-dev.jakartamrt.co.id/middleware/api/datum?fields%5B%5D=id&fields%5B%5D=slug&fields%5B%5D=name&fields%5B%5D=object&filters%5Bfield%5D%5Bslug%5D=stasiun&locale=id",
+    "status": 200,
+    "stationCount": 13,
+    "directionDayListCount": 48,
+    "departureEntryCount": 6024,
+    "distinctMapLinks": 1,
+    "rawFile": "var/transit/research/jakarta-rail-2026-09-30/mrt-api.json",
+    "sha256": "d3499181a52079b2bb949160a609fe4dfd61f1d0a4e0e359ec22ba205862d90c",
+    "notes": [
+      "No publication effective date in fetched fields.",
+      "All 13 map links identical; rejected as station-coordinate evidence.",
+      "First/last-train summary fields repeat across many stations; kept separately from departure lists.",
+      "Current station IDs differ from legacy third-party MRT constants."
+    ]
+  },
+  "liveEndpointChecks": [
+    {
+      "key": "krl-api",
+      "url": "https://kci.id/api/krl/stations",
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    {
+      "key": "mrt-api",
+      "url": "https://beweb-dev.jakartamrt.co.id/middleware/api/datum?fields%5B%5D=id&fields%5B%5D=slug&fields%5B%5D=name&fields%5B%5D=object&filters%5Bfield%5D%5Bslug%5D=stasiun&locale=id",
+      "status": 200,
+      "bytes": 93864,
+      "records": 13,
+      "exampleKeys": ["id", "slug", "name", "object"]
+    },
+    {
+      "key": "lrt-jabodebek-schedule",
+      "url": "https://lrtjabodebek.kai.id/jadwal-keberangkatan",
+      "status": 200,
+      "bytes": 3822024,
+      "stationTabs": 18
+    }
+  ]
+}
