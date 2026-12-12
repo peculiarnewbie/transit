@@ -60,9 +60,11 @@ export default function TripMap(props: Props) {
   const [ready, setReady] = createSignal(false);
   const [transit, setTransit] = createSignal(false);
   const [error, setError] = createSignal(false);
-  const streets = [new Streets(false), new Streets(true)];
+  const missing = new Map<HTMLElement, Streets>();
   const retryMap = () => {
-    if (error()) for (const layer of streets) layer.redraw();
+    // GridLayer.redraw() uses fractional zoom as a tile URL and can activate
+    // a hidden layer. Remount only the failed layers to reuse normal zoom selection.
+    for (const layer of new Set(missing.values())) layer.remove().addTo(map);
   };
   const [sizeVersion, setSizeVersion] = createSignal(0);
   const [notice, setNotice] = createSignal<Point>();
@@ -118,11 +120,10 @@ export default function TripMap(props: Props) {
       '<a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>',
     );
     L.control.scale({ imperial: false, maxWidth: 88 }).addTo(map);
-    const missing = new Set<HTMLElement>();
-    for (const layer of streets) {
+    for (const layer of [new Streets(false), new Streets(true)]) {
       layer
         .on("tileerror", ({ tile }) => {
-          missing.add(tile);
+          missing.set(tile, layer);
           setError(true);
         })
         .on("tileunload", ({ tile }) => {
