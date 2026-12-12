@@ -39,7 +39,9 @@ describe("planner camera limits", () => {
 
   it("still includes the two western KRL stations when selected", () => {
     for (const id of ["krl:citeras", "krl:rangkasbitung"]) {
-      expect(mapExtent(extendsWest({ id }))[0][1]).toBeLessThan(106.253);
+      const west = mapExtent(extendsWest({ id }))[0][1];
+      const pixelsAtZoomNine = ((106.2531322 - west) * 256 * 2 ** 9) / 360;
+      expect(pixelsAtZoomNine).toBeGreaterThan(18);
     }
   });
 });

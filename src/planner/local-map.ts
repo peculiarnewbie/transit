@@ -22,6 +22,7 @@ export const extendsWest = (stop: { readonly id: string }) =>
   stop.id === "krl:citeras" || stop.id === "krl:rangkasbitung";
 
 export const mapExtent = (westernRail: boolean): [[number, number], [number, number]] => [
-  [-6.86, westernRail ? 106.23 : 106.35],
+  // Keep the whole Rangkasbitung pin visible even at the phone zoom floor.
+  [-6.86, westernRail ? 106.19 : 106.35],
   [-5.89, 107.25],
 ];
