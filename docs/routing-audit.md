@@ -1,5 +1,8 @@
 # Routing and state audit — 2026-09-08
 
+> Historical reference for the bus-only passenger interface. The current home
+> page uses the [multimodal planner](planner.md).
+
 This audit covers the passenger entry point, all six API routes, artifact runtime
 composition, both routing engines, persisted offline search, and curation
 publication. Existing uncommitted route-helper work was retained. This is a

@@ -19,10 +19,14 @@
     "lint": "oxlint .",
     "check": "npm run generate-routes && tsc --noEmit && npm run lint && oxfmt --check . '!src/routeTree.gen.ts' '!public/artifacts/**' '!var/**'",
     "build:route-catalog": "jiti scripts/route-catalog/build.ts",
-    "evaluate:route-guide": "ROUTE_GUIDE_EVALUATE=1 vitest run src/qualification/route-guide-evaluation.test.ts --testTimeout=1200000"
+    "evaluate:route-guide": "ROUTE_GUIDE_EVALUATE=1 vitest run src/qualification/route-guide-evaluation.test.ts --testTimeout=1200000",
+    "verify:trips": "vitest run --config scripts/planner/vitest.config.ts",
+    "build:planner": "jiti scripts/planner/build-bus.ts && jiti scripts/planner/build-shapes.ts"
   },
   "dependencies": {
     "@cloudflare/vite-plugin": "latest",
+    "@fontsource-variable/inter": "^5.2.8",
+    "@mapbox/vector-tile": "^2.0.5",
     "@stylexjs/stylex": "0.19.0",
     "@tanstack/router-plugin": "latest",
     "@tanstack/solid-router": "latest",
@@ -31,13 +35,17 @@
     "drizzle-orm": "1.0.0-beta.22",
     "effect": "4.0.0-beta.99",
     "fflate": "^0.8.3",
+    "leaflet": "^1.9.4",
+    "lucide-solid": "^0.577.0",
     "maplibre-gl": "^5.24.0",
+    "pbf": "^4.0.2",
     "pmtiles": "^4.4.1",
     "solid-js": "latest"
   },
   "devDependencies": {
     "@stylexjs/unplugin": "0.19.0",
     "@tanstack/router-cli": "latest",
+    "@types/leaflet": "^1.9.21",
     "@types/node": "latest",
     "drizzle-kit": "1.0.0-beta.22",
     "oxfmt": "latest",

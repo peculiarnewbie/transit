@@ -9,9 +9,10 @@ export const rootHead = () => ({
     { name: "viewport", content: "width=device-width, initial-scale=1" },
     { name: "color-scheme", content: "light" },
     { name: "theme-color", content: "#ffffff" },
-    { name: "description", content: "Panduan rute bus TransJakarta" },
+    { name: "description", content: "Plan bus and rail trips in Jakarta." },
   ],
   links: [
+    { rel: "icon", type: "image/svg+xml", href: "/transit.svg" },
     { rel: "stylesheet", href: styleCss },
     // StyleX serves collected rules from a virtual stylesheet in development only.
     ...(import.meta.env.DEV ? [{ rel: "stylesheet", href: "/virtual:stylex.css" }] : []),
@@ -28,7 +29,7 @@ function RootComponent() {
     if (import.meta.env.DEV) void import("virtual:stylex:runtime");
   });
   return (
-    <html lang="id">
+    <html lang="en">
       <head>
         <HydrationScript />
         <HeadContent />

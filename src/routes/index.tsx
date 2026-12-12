@@ -1,20 +1,21 @@
 import { createFileRoute } from "@tanstack/solid-router";
 
-import PlaceRouteHelper from "../features/passenger/PlaceRouteHelper.js";
+import Planner from "../planner/Planner.js";
 
 export const Route = createFileRoute("/")({
   component: Home,
   head: () => ({
     meta: [
-      { title: "Transit — Jakarta bus routes" },
+      { title: "Transit — Jakarta trip planner" },
       {
         name: "description",
-        content: "Low-bandwidth, bus-first journey planning for Jakarta.",
+        content:
+          "Find routes on TransJakarta, MRT, LRT and KRL with adjustable walking and transfer limits.",
       },
     ],
   }),
 });
 
 function Home() {
-  return <PlaceRouteHelper />;
+  return <Planner />;
 }

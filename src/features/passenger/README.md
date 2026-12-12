@@ -1,5 +1,8 @@
 # Passenger route helper
 
+> Historical reference for the bus-only passenger interface. The current home
+> page uses the [multimodal planner](../../../docs/planner.md).
+
 The `/` route renders `PlaceRouteHelper`: a map-first trip planner. Phones get a
 floating origin/destination card over the map and a draggable bottom sheet;
 screens 760 px and wider get a single side panel. Tapping a field opens place

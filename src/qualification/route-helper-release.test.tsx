@@ -58,7 +58,57 @@ const percentile = (values: ReadonlyArray<number>, ratio: number) => {
 const normalize = (value: string) => value.toLowerCase().trim();
 const qualification = process.env.ROUTE_HELPER_QUALIFY === "1" ? describe : describe.skip;
 
+const measurePlannerAssets = () => {
+  const clientAssetDirectory = "dist/client/assets";
+  const assetFiles = readdirSync(clientAssetDirectory).map((name) => ({
+    name,
+    path: path.join(clientAssetDirectory, name),
+  }));
+  const gzipBytes = (file: string) => gzipSync(readFileSync(file)).byteLength;
+  const shellStyle = assetFiles.find((asset) => /^styles-.*\.css$/.test(asset.name));
+  expect(shellStyle).toBeDefined();
+  const shellCss = readFileSync(shellStyle!.path, "utf8");
+  // The route panel sits beside the map on wide screens and below it on phones.
+  expect(shellCss).toContain('"form map"');
+  expect(shellCss).toContain('"results map"');
+  expect(shellCss).toMatch(/@media\s*\(width\s*<=\s*759\.98px\)/);
+  expect(shellCss).toMatch(/height:\s*100dvh/);
+  const assetBytes = (include: (name: string) => boolean) =>
+    assetFiles
+      .filter(({ name }) => include(name))
+      .reduce((total, asset) => total + gzipBytes(asset.path), 0);
+  const isMap = (name: string) => /TripMap|MapCanvas|PassengerMap/.test(name);
+  const isWorker = (name: string) => name.startsWith("planner.worker-");
+  const isFont = (name: string) => name.endsWith(".woff2");
+  const lazyMapAssetsGzipBytes = assetBytes(isMap);
+  const initialAssetsGzipBytes = assetBytes(
+    (name) => !isMap(name) && !isWorker(name) && !isFont(name),
+  );
+  const workerAssetsGzipBytes = assetBytes(isWorker);
+  const fontAssetsGzipBytes = assetBytes(isFont);
+  const config = Schema.decodeUnknownSync(QualificationConfig)(
+    readJson("config/route-helper-release.json"),
+  );
+  expect(lazyMapAssetsGzipBytes).toBeGreaterThan(0);
+  expect(workerAssetsGzipBytes).toBeGreaterThan(0);
+  expect(initialAssetsGzipBytes).toBeLessThanOrEqual(config.budgets.initialAssetsGzipBytes);
+  // Keep the existing combined ceiling, including the worker and font.
+  expect(lazyMapAssetsGzipBytes + workerAssetsGzipBytes + fontAssetsGzipBytes).toBeLessThanOrEqual(
+    config.budgets.lazyMapAssetsGzipBytes,
+  );
+  return {
+    initialAssetsGzipBytes,
+    lazyMapAssetsGzipBytes,
+    workerAssetsGzipBytes,
+    fontAssetsGzipBytes,
+  };
+};
+
 qualification("Plan 016 route-helper release qualification", () => {
+  it("checks the passenger planner layout and asset budgets", () => {
+    measurePlannerAssets();
+  });
+
   it("qualifies the exact production composition, complete corpus, payloads, and assets", async () => {
     const config = Schema.decodeUnknownSync(QualificationConfig)(
       readJson("config/route-helper-release.json"),
@@ -356,27 +406,7 @@ qualification("Plan 016 route-helper release qualification", () => {
     expect(rendered).toContain("Naik di");
     expect(rendered).not.toMatch(/walkMinutes|waitMinutes|departureSeconds|fare/i);
 
-    const clientAssetDirectory = "dist/client/assets";
-    const assetFiles = readdirSync(clientAssetDirectory).map((name) => ({
-      name,
-      path: path.join(clientAssetDirectory, name),
-    }));
-    const gzipBytes = (file: string) => gzipSync(readFileSync(file)).byteLength;
-    const shellStyle = assetFiles.find((asset) => /^styles-.*\.css$/.test(asset.name));
-    expect(shellStyle).toBeDefined();
-    const shellCss = readFileSync(shellStyle!.path, "utf8");
-    // Side panel on wide screens, draggable bottom sheet over a full-height map on phones.
-    expect(shellCss).toContain("@media (width >= 760px)");
-    expect(shellCss).toContain("max-height: var(--sheet-max)");
-    expect(shellCss).toContain("height: 100dvh");
-    const lazyMapAssetsGzipBytes = assetFiles
-      .filter((asset) => /MapCanvas|PassengerMap/.test(asset.name))
-      .reduce((total, asset) => total + gzipBytes(asset.path), 0);
-    const initialAssetsGzipBytes = assetFiles
-      .filter((asset) => !/MapCanvas|PassengerMap/.test(asset.name))
-      .reduce((total, asset) => total + gzipBytes(asset.path), 0);
-    expect(initialAssetsGzipBytes).toBeLessThanOrEqual(config.budgets.initialAssetsGzipBytes);
-    expect(lazyMapAssetsGzipBytes).toBeLessThanOrEqual(config.budgets.lazyMapAssetsGzipBytes);
+    const assetSizes = measurePlannerAssets();
     expect(statSync(snapshotPath).size).toBeGreaterThan(0);
 
     const report = {
@@ -410,8 +440,7 @@ qualification("Plan 016 route-helper release qualification", () => {
       payloads: {
         maximumPlaceResponseBytes,
         routeGuideResponseBytes: bytes(guideJson),
-        initialAssetsGzipBytes,
-        lazyMapAssetsGzipBytes,
+        ...assetSizes,
       },
       gates: {
         productionFixtureFallback: false,

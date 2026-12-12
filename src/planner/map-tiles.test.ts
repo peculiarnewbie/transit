@@ -1,0 +1,87 @@
+import { readFile } from "node:fs/promises";
+import { Deferred, Effect, Exit } from "effect";
+import { describe, expect, it } from "vitest";
+
+import { makeTileLoader } from "./map-tiles.js";
+
+const index = "https://tiles.openfreemap.org/planet";
+const manifest = () => Response.json({ tiles: [index + "/test/{z}/{x}/{y}.pbf"] });
+const outside = { x: 3259, y: 2118, z: 12 };
+const bytes = await readFile("public/artifacts/planner/map/3263-2118.pbf.gz");
+const tile = () => new Response(new Uint8Array(bytes));
+
+describe("map tile loading", () => {
+  it("shares a single directory even when the first request is canceled mid-lookup", async () => {
+    const opened = Effect.runSync(Deferred.make<void>());
+    const reply = Effect.runSync(Deferred.make<Response>());
+    const calls: string[] = [];
+    const load = Effect.runSync(
+      makeTileLoader(async (url) => {
+        calls.push(String(url));
+        if (url !== index) return tile();
+        Effect.runSync(Deferred.succeed(opened, undefined));
+        return Effect.runPromise(Deferred.await(reply));
+      }),
+    );
+    const first = new AbortController();
+    const abandoned = Effect.runPromiseExit(load(outside), { signal: first.signal });
+    await Effect.runPromise(Deferred.await(opened));
+    const visible = Effect.runPromise(load({ ...outside, y: 2119 }));
+    first.abort();
+    Effect.runSync(Deferred.succeed(reply, manifest()));
+    expect(Exit.isFailure(await abandoned)).toBe(true);
+    expect((await visible).layers.transportation).toBeDefined();
+    expect((await Effect.runPromise(load(outside))).layers.water).toBeDefined();
+    expect(calls).toEqual([
+      index,
+      index + "/test/12/3259/2119.pbf",
+      index + "/test/12/3259/2118.pbf",
+    ]);
+  });
+
+  it("does not keep failed directory lookups after the bounded retry", async () => {
+    let requests = 0;
+    const load = Effect.runSync(
+      makeTileLoader(async (url) => {
+        if (url !== index) return tile();
+        requests++;
+        return requests <= 2 ? new Response(null, { status: 503 }) : manifest();
+      }),
+    );
+    expect(Exit.isFailure(await Effect.runPromiseExit(load(outside)))).toBe(true);
+    expect(requests).toBe(2);
+    expect((await Effect.runPromise(load(outside))).layers.transportation).toBeDefined();
+    expect(requests).toBe(3);
+  });
+
+  it("reads the airport corridor locally without requesting a remote directory", async () => {
+    const calls: string[] = [];
+    const load = Effect.runSync(
+      makeTileLoader(async (url) => {
+        calls.push(String(url));
+        return tile();
+      }),
+    );
+    await Effect.runPromise(load({ x: 3261, y: 2118, z: 12 }));
+    expect(calls).toEqual(["/artifacts/planner/map/3261-2118.pbf.gz"]);
+  });
+
+  it("falls back to the same remote tile after an asset failure and retries a transient error", async () => {
+    const calls: string[] = [];
+    const load = Effect.runSync(
+      makeTileLoader(async (url) => {
+        calls.push(String(url));
+        if (url === index) return manifest();
+        return calls.length < 4 ? new Response(null, { status: 502 }) : tile();
+      }),
+    );
+    const result = await Effect.runPromise(load({ x: 3263, y: 2118, z: 12 }));
+    expect(result.layers.transportation).toBeDefined();
+    expect(calls).toEqual([
+      "/artifacts/planner/map/3263-2118.pbf.gz",
+      index,
+      index + "/test/12/3263/2118.pbf",
+      index + "/test/12/3263/2118.pbf",
+    ]);
+  });
+});

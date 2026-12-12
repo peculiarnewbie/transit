@@ -1,0 +1,77 @@
+import { Schema } from "effect";
+import type { BusService } from "./bus-data.js";
+
+export const Mode = Schema.Literals(["brt", "bus", "jak", "mrt", "krl", "lrt", "airport"]);
+export type Mode = typeof Mode.Type;
+export const Point = Schema.Struct({
+  lat: Schema.Finite.check(Schema.isBetween({ minimum: -90, maximum: 90 })),
+  lon: Schema.Finite.check(Schema.isBetween({ minimum: -180, maximum: 180 })),
+});
+export interface Point extends Schema.Schema.Type<typeof Point> {}
+
+export const Preferences = Schema.Struct({
+  modes: Schema.Array(Mode),
+  walk: Schema.Literals([300, 600, 1000, 1500, 2000]),
+  changes: Schema.Literals([0, 1, 2, 3]),
+  sort: Schema.Literals(["best", "walk", "changes"]),
+  avoid: Schema.Array(Schema.String),
+});
+export interface Preferences extends Schema.Schema.Type<typeof Preferences> {}
+export const defaults: Preferences = {
+  modes: ["brt", "bus", "mrt", "krl", "lrt", "airport"],
+  walk: 1000,
+  changes: 3,
+  sort: "best",
+  avoid: [],
+};
+
+export const Query = Schema.Struct({
+  origin: Point,
+  destination: Point,
+  preferences: Preferences,
+  deeper: Schema.Boolean,
+});
+export interface Query extends Schema.Schema.Type<typeof Query> {}
+
+export interface Station extends Point {
+  readonly id: string;
+  readonly name: string;
+}
+export interface Line {
+  readonly mode: Mode;
+  readonly code: string;
+  readonly name: string;
+  readonly color: string;
+  readonly service?: BusService;
+  readonly limited?: boolean;
+  readonly premium?: boolean;
+}
+export interface Ride extends Line {
+  readonly checkStops?: boolean;
+  readonly direction: string;
+  readonly stops: readonly Station[];
+  readonly seconds: number;
+  readonly walkBefore: number;
+  readonly geometryId?: string;
+}
+export interface Itinerary {
+  readonly id: string;
+  readonly rides: readonly Ride[];
+  readonly walkAfter: number;
+  readonly walking: number;
+  readonly minutes: number;
+}
+
+export type ResponseMessage =
+  | { type: "ready"; stops: readonly Station[] }
+  | { type: "results"; id: number; journeys: readonly Itinerary[] }
+  | { type: "failure"; id?: number };
+
+export const RequestMessage = Schema.Struct({ id: Schema.Int, query: Query });
+export interface RequestMessage extends Schema.Schema.Type<typeof RequestMessage> {}
+
+// A local equirectangular projection around Jakarta, to within ~1% across the region.
+export const meters = (a: Point, b: Point) =>
+  Math.round(Math.hypot((a.lat - b.lat) * 111_195, (a.lon - b.lon) * 110_545));
+export const walkSeconds = (distance: number) => distance / 1.2;
+export const lineId = (line: Line) => line.mode + ":" + line.code;

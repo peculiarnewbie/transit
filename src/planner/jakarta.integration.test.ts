@@ -1,0 +1,170 @@
+import { readFileSync } from "node:fs";
+
+import { Effect } from "effect";
+import { describe, expect } from "vitest";
+
+import { itEffect } from "../testing/effect.js";
+import { airportStation } from "./airport.js";
+import { examples } from "./examples.js";
+import { defaults, lineId, type Itinerary, type Preferences } from "./model.js";
+import { passengerNetwork } from "./passenger-network.js";
+import { localPlace, searchPlaces } from "./places.js";
+import { search } from "./search.js";
+
+const network = Effect.runSync(
+  passengerNetwork(
+    JSON.parse(
+      readFileSync(new URL("../../public/artifacts/planner/bus.json", import.meta.url), "utf8"),
+    ),
+  ),
+);
+const place = (text: string) =>
+  Effect.promise(async (signal) => {
+    const [selected] = await searchPlaces(text, network.stops, signal, {
+      fetcher: async () => new Response(null, { status: 503 }),
+    });
+    if (!selected) throw new Error("No local result for " + text);
+    expect(selected.id).toBe(localPlace(text, network.stops)?.id);
+    return selected;
+  });
+const plan = Effect.fn("Verification.plan")(function* (
+  from: string,
+  to: string,
+  options: Partial<Preferences> = {},
+  deeper = false,
+) {
+  const origin = yield* place(from);
+  const destination = yield* place(to);
+  const preferences = { ...defaults, ...options };
+  const trips = yield* search(network, { origin, destination, preferences, deeper });
+  expect(new Set(trips.map((t) => t.id)).size).toBe(trips.length);
+  for (const trip of trips) {
+    expect(trip.rides.length).toBeLessThanOrEqual(preferences.changes + 1);
+    expect(trip.walkAfter).toBeLessThanOrEqual(preferences.walk);
+    expect(trip.walking).toBe(trip.rides.reduce((sum, r) => sum + r.walkBefore, trip.walkAfter));
+    for (const [index, ride] of trip.rides.entries()) {
+      expect(preferences.modes).toContain(ride.mode);
+      expect(preferences.avoid).not.toContain(lineId(ride));
+      expect(ride.walkBefore).toBeLessThanOrEqual(
+        index === 0 ? preferences.walk : Math.min(500, preferences.walk),
+      );
+      expect(ride.stops.length).toBeGreaterThan(1);
+    }
+  }
+  return trips;
+});
+const lines = (trip?: Itinerary) => trip?.rides.map((ride) => ride.code);
+
+describe("Jakarta trips from passenger search", () => {
+  itEffect(
+    "Lebak Bulus → Tomang Raya offers direct 8 toward Pasar Baru and the MRT / 10H connection",
+    Effect.gen(function* () {
+      const trips = yield* plan("Lebak Bulus", "Tomang Raya");
+      const direct = trips
+        .slice(0, 3)
+        .find((x) => x.rides.length === 1 && x.rides[0]?.code === "8");
+      const bus = direct?.rides[0];
+      expect(bus?.stops[0]?.name).toBe("Lebak Bulus");
+      expect(bus?.stops.at(-1)?.name).toBe("Tomang Raya");
+      expect(bus?.direction).toBe("Pasar Baru");
+      expect(bus?.checkStops).toBe(true);
+      const viaSenayan = trips.find((x) => lines(x)?.join("/") === "mrt-north-south/10H");
+      expect(viaSenayan?.rides[1]?.stops[0]?.name).toBe("Bundaran Senayan");
+      expect(viaSenayan?.rides[1]?.direction).toBe("Tanjung Priok");
+      expect(lines((yield* plan("Lebak Bulus", "Tomang Raya", { changes: 0 }))[0])).toEqual(["8"]);
+    }),
+  );
+  itEffect(
+    "JIS → Blok M changes from 14A to 1 at Monas, with an alternative via Senen",
+    Effect.gen(function* () {
+      const trips = yield* plan("JIS", "Blok M");
+      const best = trips[0];
+      expect(lines(best)).toEqual(["14A", "1"]);
+      expect(trips.slice(0, 3).map(lines)).toContainEqual(["14", "1P"]);
+      expect(best?.rides[0]?.service).toMatchObject({ start: 5 * 3600, end: 22 * 3600 });
+      expect(best?.rides[0]?.stops[0]?.name).toBe("Jakarta International Stadium");
+      expect(best?.rides[0]?.stops.at(-1)?.name).toBe("Monumen Nasional");
+      expect(best?.rides[1]?.stops[0]?.name).toBe("Monumen Nasional");
+      expect(best?.rides[1]?.direction).toBe("Blok M");
+      const alternate = yield* plan("JIS", "Blok M", {
+        modes: ["bus", "brt"],
+        avoid: ["bus:14A"],
+        changes: 1,
+      });
+      expect(lines(alternate[0])).toEqual(["14", "1P"]);
+      expect(yield* plan("JIS", "Blok M", { changes: 0 })).toHaveLength(0);
+    }),
+  );
+  itEffect(
+    "Dukuh Atas → Soekarno Hatta uses BNI City, with a separate bus alternative on expansion",
+    Effect.gen(function* () {
+      const station = yield* place("Soekarno Hatta");
+      expect(station.id).toBe(airportStation.id);
+      const regular = yield* plan("Dukuh Atas", "Soekarno Hatta");
+      const first = regular[0];
+      expect(lines(first)).toEqual(["basoetta"]);
+      expect(first?.rides[0]?.stops.map((stop) => stop.name)).toEqual([
+        "BNI City",
+        "Duri",
+        "Rawa Buaya",
+        "Batu Ceper",
+        "Bandara Soekarno-Hatta",
+      ]);
+      expect(first?.rides[0]?.seconds).toBe(39 * 60);
+      expect(first?.walkAfter).toBe(0);
+      const more = yield* plan("Dukuh Atas", "CGK", {}, true);
+      expect(more.some((t) => lines(t)?.join("/") === "1/SH2")).toBe(true);
+      const bus = yield* plan("Dukuh Atas", "Soetta", { modes: ["brt", "bus"] });
+      expect(lines(bus[0])).toEqual(["1", "SH2"]);
+      expect(bus[0]?.rides.at(-1)?.stops.at(-1)?.name).toBe("Stasiun KA Bandara");
+    }),
+  );
+  for (const terminal of [1, 2, 3]) {
+    itEffect(
+      "Dukuh Atas ↔ Terminal " + terminal + " uses the airport interchange in both directions",
+      Effect.gen(function* () {
+        const out = yield* plan("Dukuh Atas", "Terminal " + terminal);
+        expect(lines(out[0])).toEqual(["basoetta", "skytrain"]);
+        expect(out[0]?.rides[1]?.stops.at(-1)?.id).toBe("skytrain:" + terminal);
+        const back = yield* plan("T" + terminal, "Dukuh Atas");
+        expect(lines(back[0])).toEqual(["skytrain", "basoetta"]);
+        expect(back[0]?.rides[1]?.stops.at(-1)?.name).toBe("BNI City");
+        expect(yield* plan("CGK", "Terminal " + terminal, { modes: [], walk: 2000 })).toHaveLength(
+          0,
+        );
+      }),
+    );
+  }
+  itEffect(
+    "Bogor → Jakarta Kota and Blok M → Bundaran HI are searchable from the example menu",
+    Effect.gen(function* () {
+      for (const [from, to] of examples) {
+        const origin = localPlace(from, network.stops);
+        const destination = localPlace(to, network.stops);
+        if (!origin || !destination) throw new Error("Unresolved example " + from + " to " + to);
+        const result = yield* search(network, {
+          origin,
+          destination,
+          deeper: false,
+          preferences: defaults,
+        });
+        expect(result.length).toBeGreaterThan(0);
+      }
+      expect(lines((yield* plan("Stasiun Bogor", "Jakarta Kota"))[0])).toEqual(["krl-bogor"]);
+      const downtown = yield* plan("Blok M", "Bundaran HI");
+      expect(downtown.slice(0, 3).map(lines)).toContainEqual(["1"]);
+      expect(downtown.slice(0, 3).map(lines)).toContainEqual(["mrt-north-south"]);
+    }),
+  );
+  itEffect(
+    "Short trips can be walked, and tighter walking limits never add an unselected service",
+    Effect.gen(function* () {
+      const walk = yield* plan("Grand Indonesia", "Bundaran HI", { modes: [], walk: 1000 });
+      expect(lines(walk[0])).toEqual([]);
+      expect(walk[0]?.walking).toBeGreaterThan(0);
+      expect(
+        yield* plan("Dukuh Atas", "CGK", { walk: 300, changes: 0, modes: ["airport"] }),
+      ).toHaveLength(0);
+    }),
+  );
+});
