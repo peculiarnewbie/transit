@@ -106,6 +106,16 @@ journey. The planner warms bus geometry for those choices and cancels
 queued reads when they change. Shared, in-flight geometry can still serve
 the selected route.
 
+On phones, tap **Routes** to give the map more room. The selected duration
+and lines stay visible. Tap that summary or **Show routes** to reopen the
+list. The diagonal arrows toggle fullscreen, the route icon fits the trip,
+and the crosshair sets the origin to the device location.
+
+The map labels boarding, transfer and arrival stops first. Close platforms
+share a label until zooming separates them. The layout accounts for the
+map controls and places optional intermediate names last. It runs when the
+view settles so dragging and zooming do not require repeated text measurement.
+
 One grid selects the map detail for the current zoom. The camera and tile
 grid normally stay inside the rectangular Jabodetabek extract. Trips using
 Citeras or Rangkasbitung can extend the western boundary to include those

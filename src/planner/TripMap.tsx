@@ -4,17 +4,18 @@ import * as L from "leaflet";
 import { createEffect, createSignal, onCleanup, onMount, Show } from "solid-js";
 import Crosshair from "lucide-solid/icons/crosshair";
 import Layers from "lucide-solid/icons/layers";
-import Maximize from "lucide-solid/icons/maximize";
-import Minimize from "lucide-solid/icons/minimize";
+import Maximize from "lucide-solid/icons/maximize-2";
+import Minimize from "lucide-solid/icons/minimize-2";
 import Minus from "lucide-solid/icons/minus";
 import Plus from "lucide-solid/icons/plus";
-import Scan from "lucide-solid/icons/scan";
+import Route from "lucide-solid/icons/route";
 import X from "lucide-solid/icons/x";
 
+import { layoutLabels, type MapLabel, type MapStop } from "./TripMap-labels.js";
 import { wheelZoom } from "./TripMap-zoom.js";
 import { Streets } from "./basemap.js";
 import { extendsWest, mapExtent } from "./local-map.js";
-import type { Itinerary, Point, Station } from "./model.js";
+import { meters, type Itinerary, type Point, type Ride, type Station } from "./model.js";
 import type { PlannerPlace } from "./places.js";
 import { badge, routeColor, type Translate } from "./display.js";
 import { loadShape, prefetchShapes } from "./shapes.js";
@@ -47,21 +48,23 @@ const label = (where: Point, name: string, className: string, layer: L.LayerGrou
   }).addTo(layer);
   return content;
 };
-const endpoint = (place: PlannerPlace, terminal: boolean, layer: L.LayerGroup) => {
-  const content = label(place, "", terminal ? "marker finish" : "marker start", layer, 2000);
-  const title = document.createElement("span");
-  title.textContent = place.name
-    .replace(/^Soekarno-Hatta Terminal /, "Terminal ")
-    .replace(/^Stasiun Bandara Soekarno-Hatta$/, "Stasiun Bandara")
-    .replace(/^Jakarta International Stadium$/, "JIS");
-  title.title = place.name;
-  content.appendChild(title);
-  return content;
+const stationName = (name: string) => name.replace(/^Stasiun\s+/i, "").toLowerCase();
+const stopName = (stop: Station, ride: Ride) => {
+  const row = document.createElement("div");
+  row.className = "stop-label";
+  const code = document.createElement("b");
+  code.textContent = badge(ride);
+  code.style.background = routeColor(ride);
+  row.appendChild(code);
+  row.appendChild(document.createTextNode(stop.name));
+  return row;
 };
 
 export default function TripMap(props: Props) {
   let host!: HTMLDivElement;
   let map: L.Map;
+  let topTools!: HTMLDivElement;
+  let mapTools!: HTMLDivElement;
   const [ready, setReady] = createSignal(false);
   const [transit, setTransit] = createSignal(false);
   const [error, setError] = createSignal(false);
@@ -108,9 +111,10 @@ export default function TripMap(props: Props) {
     // Resize and unusually long journeys can require a wider view. Compute
     // the zoom floor after fitting so every stop still fits on narrow phones.
     map.setMinZoom(9);
+    const phone = window.innerWidth < 760 || window.innerHeight <= 500;
     map.fitBounds(frame, {
-      paddingTopLeft: [Math.min(x * 0.21, 155), Math.min(y * 0.25, 104)],
-      paddingBottomRight: [Math.min(x * 0.22, 165), Math.min(y * 0.21, 94)],
+      paddingTopLeft: [Math.min(x * 0.21, 155), Math.min(y * (phone ? 0.18 : 0.25), 104)],
+      paddingBottomRight: [Math.min(x * 0.22, 165), Math.min(y * (phone ? 0.16 : 0.21), 94)],
       maxZoom: 16,
       animate: false,
     });
@@ -265,17 +269,64 @@ export default function TripMap(props: Props) {
       }).addTo(overlay);
     };
     let previous: Point | undefined = origin;
-    const names: { stop: Station; element: HTMLElement }[] = [];
-    for (const ride of journey?.rides ?? []) {
+    const labels: MapLabel[] = [];
+    const stops: MapStop[] = [];
+    const compact = map.getSize().y <= 420 || (window.innerWidth < 760 && !props.full);
+    const rides = journey?.rides ?? [];
+    const callout = (place: PlannerPlace | Station, parent: HTMLElement, text?: string) => {
+      const box = document.createElement("div");
+      box.className = "map-callout";
+      if (text) {
+        const title = document.createElement("span");
+        title.textContent = text;
+        box.appendChild(title);
+      }
+      parent.appendChild(box);
+      const item: MapLabel = { point: place, element: box, kind: text ? "endpoint" : "stop" };
+      labels.push(item);
+      return item;
+    };
+    const pin = (place: PlannerPlace, terminal: boolean) => {
+      const marker = label(place, "", terminal ? "marker finish" : "marker start", overlay, 2000);
+      const item = callout(place, marker, place.name);
+      item.terminal = terminal;
+      return item;
+    };
+    const start = origin && pin(origin, false);
+    const finish = destination && pin(destination, true);
+    const addStop = (stop: Station, ride: Ride, near?: MapLabel) => {
+      if (
+        near &&
+        meters(near.point, stop) < 100 &&
+        stationName(near.point.name) === stationName(stop.name)
+      )
+        return;
+      const item = callout(stop, label(stop, "", "stop-anchor", overlay, 1500));
+      const row = stopName(stop, ride);
+      item.element.appendChild(row);
+      if (near) item.merge = { near, row };
+      return item;
+    };
+    for (const [rideIndex, ride] of rides.entries()) {
       const color = routeColor(ride);
       const first = ride.stops[0],
         last = ride.stops.at(-1);
       if (!first || !last) continue;
+      if (!rideIndex) addStop(first, ride, start);
+      else {
+        const arriving = rides[rideIndex - 1]!;
+        const alight = arriving.stops.at(-1);
+        // A walk across the interchange can have different stop names at
+        // either end. Label both, grouping them when the pins are close.
+        const transfer = addStop(first, ride);
+        if (alight) addStop(alight, arriving, transfer);
+      }
+      if (rideIndex === rides.length - 1) addStop(last, ride, finish);
       if (previous && ride.walkBefore > 0) walk(previous, first);
       previous = last;
       const lines = [
-        [12, "#fff"],
-        [7, color],
+        [compact ? 8 : 12, "#fff"],
+        [compact ? 4.5 : 7, color],
       ] as const;
       const strokes = lines.map(([weight, stroke]) =>
         L.polyline(ride.stops.map(position), {
@@ -295,72 +346,46 @@ export default function TripMap(props: Props) {
       ride.stops.forEach((stop, i) => {
         const end = i === 0 || i === ride.stops.length - 1;
         const circle = L.circleMarker(position(stop), {
-          radius: end ? 6 : 4.5,
+          bubblingMouseEvents: props.picking,
+          radius: end ? (compact ? 5 : 6) : compact ? 3 : 4.5,
           color,
           fillColor: "#fff",
           fillOpacity: 1,
-          weight: end ? 3.5 : 2.5,
+          weight: end ? 3 : compact ? 2 : 2.5,
         });
         const tooltip = document.createElement("span");
         tooltip.textContent = stop.name;
         circle.bindTooltip(tooltip).addTo(overlay);
-        if (!end && map.getSize().y > 420) {
+        stops.push({ point: stop, end, circle });
+        if (!end && !compact) {
           const text = stop.name.replace(
             / (Mastercard|Astra|Headquarters|BNI|Mandiri|Bank Jakarta)$/i,
             "",
           );
-          names.push({ stop, element: label(stop, text, "station-name", overlay) });
+          labels.push({
+            point: stop,
+            element: label(stop, text, "station-name", overlay),
+            kind: "name",
+          });
         }
       });
       const mid = ride.stops[Math.floor((ride.stops.length - 1) / 2)];
-      if (mid && ride.stops.length > 3) {
+      if (mid && !compact && ride.stops.length > 3) {
         const marker = label(mid, badge(ride), "line-tag", overlay, 1000);
         marker.style.backgroundColor = color;
+        labels.push({ point: mid, element: marker, kind: "line" });
       }
     }
     if (previous && destination && journey && journey.walkAfter > 0) walk(previous, destination);
-    const start = origin && endpoint(origin, false, overlay);
-    const finish = destination && endpoint(destination, true, overlay);
-    // Recheck spacing after zooming out. Leaflet moves the labels closer
-    // together but their text stays the same size.
-    const spaceNames = () => {
-      const endpoints = points.map((point) => map.latLngToContainerPoint(point));
-      let lastLabel: L.Point | undefined;
-      for (const { stop, element } of names) {
-        const pt = map.latLngToContainerPoint(position(stop));
-        element.hidden =
-          (!!lastLabel && lastLabel.distanceTo(pt) < 46) ||
-          endpoints.some((point) => point.distanceTo(pt) < 54);
-        if (!element.hidden) lastLabel = pt;
-      }
-    };
-    const positionLabels = () => {
-      const width = map.getSize().x;
-      if (start && origin) {
-        const x = map.latLngToContainerPoint(position(origin)).x;
-        const labelWidth = (start.firstElementChild?.clientWidth ?? 0) + 38;
-        const access = journey?.rides[0]?.stops[0];
-        start.classList.toggle(
-          "east",
-          x < labelWidth || (x + labelWidth + 40 < width && !!access && origin.lon > access.lon),
-        );
-      }
-      if (finish && destination) {
-        const x = map.latLngToContainerPoint(position(destination)).x;
-        finish.classList.toggle(
-          "west",
-          x + (finish.firstElementChild?.clientWidth ?? 0) + 72 > width,
-        );
-      }
-    };
-    spaceNames();
+    const positionLabels = () => layoutLabels(map, labels, stops, [topTools, mapTools]);
     positionLabels();
-    map.on("zoomend", spaceNames);
+    if (document.fonts.status === "loading") {
+      void document.fonts.ready.then(() => {
+        if (!controller.signal.aborted) positionLabels();
+      });
+    }
     map.on("moveend", positionLabels);
-    onCleanup(() => {
-      map.off("zoomend", spaceNames);
-      map.off("moveend", positionLabels);
-    });
+    onCleanup(() => map.off("moveend", positionLabels));
   });
 
   createEffect(() => {
@@ -384,7 +409,12 @@ export default function TripMap(props: Props) {
         }}
         aria-label={props.t("Trip map", "Peta perjalanan")}
       />
-      <div class="top-tools">
+      <div
+        class="top-tools"
+        ref={(el) => {
+          topTools = el;
+        }}
+      >
         <button
           type="button"
           class="map-btn map-layers"
@@ -397,7 +427,12 @@ export default function TripMap(props: Props) {
         <button
           type="button"
           class="map-btn mobile-expand"
-          aria-label={props.t("Toggle full map", "Ubah ukuran peta")}
+          aria-label={
+            props.full
+              ? props.t("Exit fullscreen", "Keluar dari layar penuh")
+              : props.t("Fullscreen map", "Peta layar penuh")
+          }
+          aria-pressed={props.full}
           onClick={props.onFull}
         >
           <Show when={props.full} fallback={<Maximize size={18} />}>
@@ -405,14 +440,19 @@ export default function TripMap(props: Props) {
           </Show>
         </button>
       </div>
-      <div class="map-tools">
+      <div
+        class="map-tools"
+        ref={(el) => {
+          mapTools = el;
+        }}
+      >
         <button
           class="map-btn"
           type="button"
           title={props.t("Fit trip", "Lihat seluruh rute")}
           onClick={() => fit(selectedFrame, true)}
         >
-          <Scan size={20} />
+          <Route size={20} />
         </button>
         <button
           class="map-btn"

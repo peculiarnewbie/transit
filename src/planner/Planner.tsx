@@ -15,7 +15,7 @@ import {
 import ArrowDownUp from "lucide-solid/icons/arrow-down-up";
 import ArrowRight from "lucide-solid/icons/arrow-right";
 import Bookmark from "lucide-solid/icons/bookmark";
-import Check from "lucide-solid/icons/check";
+import ChevronDown from "lucide-solid/icons/chevron-down";
 import CircleHelp from "lucide-solid/icons/circle-help";
 import Clock3 from "lucide-solid/icons/clock-3";
 import Crosshair from "lucide-solid/icons/crosshair";
@@ -56,7 +56,7 @@ import {
 } from "./trips.js";
 import { Picker } from "./Picker.js";
 import { Modal, Options, withMode } from "./Options.js";
-import { RouteCard, RouteDetail } from "./RouteCards.js";
+import { Duration, RouteCard, RouteDetail, ServiceBadge } from "./RouteCards.js";
 import type { Translate } from "./display.js";
 import {
   currentHistoryView,
@@ -110,6 +110,7 @@ export default function Planner() {
   const [mounted, setMounted] = createSignal(false);
   const [panel, setPanel] = createSignal<Panel>();
   const [full, setFull] = createSignal(false);
+  const [folded, setFolded] = createSignal(false);
   const [draft, setDraft] = createSignal<Draft>(sample);
   const prefs = () => draft().preferences;
   const [stops, setStops] = createSignal<readonly Station[]>([]);
@@ -179,6 +180,7 @@ export default function Planner() {
     if (!more) {
       batch(() => {
         setExpanded(false);
+        setFolded(false);
         if (!sorting) setRoutes([]);
         setLimit(initialChoices);
         setSelected(draft().route);
@@ -546,6 +548,13 @@ export default function Planner() {
             }
           }}
         />
+        <Show when={focus() !== field && draft()[field]?.name}>
+          {(name) => (
+            <span class="place-value" aria-hidden="true">
+              {name()}
+            </span>
+          )}
+        </Show>
         <Show when={draft()[field] || focus() === field}>
           <button
             class="clear icon-btn"
@@ -613,7 +622,12 @@ export default function Planner() {
   return (
     <div
       class="planner"
-      classList={{ fullscreen: full() || !!picking(), detailing: details(), searching: !!focus() }}
+      classList={{
+        fullscreen: full() || !!picking(),
+        detailing: details(),
+        searching: !!focus(),
+        "routes-folded": folded() && !!current() && !details(),
+      }}
     >
       <header class="masthead">
         <Title />
@@ -868,7 +882,22 @@ export default function Planner() {
           <Match when={true}>
             <div class="heading-row routes-heading">
               <h2>
-                {t("Routes", "Rute")}
+                <span>{t("Routes", "Rute")}</span>
+                <button
+                  type="button"
+                  class="routes-toggle"
+                  aria-controls="route-options"
+                  aria-expanded={!folded()}
+                  aria-label={
+                    folded()
+                      ? t("Show routes", "Tampilkan rute")
+                      : t("Collapse routes", "Ciutkan rute")
+                  }
+                  onClick={() => setFolded(!folded())}
+                >
+                  <ChevronDown size={18} />
+                  {folded() ? t("Show routes", "Tampilkan rute") : t("Routes", "Rute")}
+                </button>
                 <button
                   class="about-times"
                   title={t("Estimated journey times", "Estimasi waktu perjalanan")}
@@ -877,6 +906,14 @@ export default function Planner() {
                   <Info size={15} />
                 </button>
               </h2>
+              <Show when={folded() && current()}>
+                {(trip) => (
+                  <button type="button" class="route-summary" onClick={() => setFolded(false)}>
+                    <Duration minutes={trip().minutes} t={t} />
+                    <For each={trip().rides}>{(ride) => <ServiceBadge ride={ride} />}</For>
+                  </button>
+                )}
+              </Show>
               <Picker<Preferences["sort"]>
                 label={t("Sort routes", "Urutkan rute")}
                 items={{
@@ -888,66 +925,71 @@ export default function Planner() {
                 apply={(sort) => changePreferences({ ...prefs(), sort })}
               />
             </div>
-            <Show when={draft().destination?.id === airportStation.id}>
-              <div class="terminal-choice">
-                <p>
-                  {t(
-                    "This trip ends at the airport station. Continue to a terminal?",
-                    "Tujuan ini adalah stasiun bandara. Lanjut ke terminal?",
-                  )}
-                </p>
-                <For each={terminals}>
-                  {(stop, i) => (
-                    <button class="link" onClick={() => choose("destination", stop)}>
-                      Terminal {i() + 1}
-                    </button>
-                  )}
-                </For>
-              </div>
-            </Show>
-            <For each={routes().slice(0, limit())}>
-              {(route, i) => (
-                <RouteCard
-                  trip={route}
-                  t={t}
-                  note={labelFor(route, i())}
-                  selected={route.id === current()?.id}
-                  saved={isSaved(route)}
-                  save={() => save(route)}
-                  show={() => select(route)}
-                  detail={() => open(route)}
-                />
-              )}
-            </For>
-            <Show
-              when={!expanded() || limit() < routes().length}
-              fallback={
-                <p class="end-list">
-                  {t(
-                    "No more distinct routes with these filters.",
-                    "Tidak ada rute lain dengan filter ini.",
-                  )}
-                </p>
-              }
-            >
-              <button
-                class="more"
-                disabled={status() === "expanding"}
-                onClick={() => {
-                  if (!expanded()) plan(true);
-                  else setLimit((v) => v + 5);
-                }}
+            <div id="route-options">
+              <Show when={draft().destination?.id === airportStation.id}>
+                <div class="terminal-choice">
+                  <p>
+                    {t(
+                      "This trip ends at the airport station. Continue to a terminal?",
+                      "Tujuan ini adalah stasiun bandara. Lanjut ke terminal?",
+                    )}
+                  </p>
+                  <For each={terminals}>
+                    {(stop, i) => (
+                      <button class="link" onClick={() => choose("destination", stop)}>
+                        Terminal {i() + 1}
+                      </button>
+                    )}
+                  </For>
+                </div>
+              </Show>
+              <For each={routes().slice(0, limit())}>
+                {(route, i) => (
+                  <RouteCard
+                    trip={route}
+                    t={t}
+                    note={labelFor(route, i())}
+                    selected={route.id === current()?.id}
+                    saved={isSaved(route)}
+                    save={() => save(route)}
+                    show={() => select(route)}
+                    detail={() => open(route)}
+                  />
+                )}
+              </For>
+              <Show
+                when={!expanded() || limit() < routes().length}
+                fallback={
+                  <p class="end-list">
+                    {t(
+                      "No more distinct routes with these filters.",
+                      "Tidak ada rute lain dengan filter ini.",
+                    )}
+                  </p>
+                }
               >
-                <Plus size={17} />
-                {status() === "expanding"
-                  ? t("Searching…", "Mencari…")
-                  : t("Find more routes", "Cari rute lainnya")}
+                <button
+                  class="more"
+                  disabled={status() === "expanding"}
+                  onClick={() => {
+                    if (!expanded()) plan(true);
+                    else setLimit((v) => v + 5);
+                  }}
+                >
+                  <Plus size={17} />
+                  {status() === "expanding"
+                    ? t("Searching…", "Mencari…")
+                    : t("Find more routes", "Cari rute lainnya")}
+                </button>
+              </Show>
+              <button class="data-note" onClick={() => setPanel("info")}>
+                <Info size={15} />
+                {t(
+                  "Estimated times and straight-line walks",
+                  "Estimasi waktu dan jarak jalan lurus",
+                )}
               </button>
-            </Show>
-            <button class="data-note" onClick={() => setPanel("info")}>
-              <Info size={15} />
-              {t("Estimated times and straight-line walks", "Estimasi waktu dan jarak jalan lurus")}
-            </button>
+            </div>
           </Match>
         </Switch>
       </main>
@@ -1106,7 +1148,7 @@ export default function Planner() {
       </Show>
       <Show when={notice()}>
         <div role="status" class="toast">
-          <Check size={17} />
+          <Info size={17} />
           {notice()}
         </div>
       </Show>
