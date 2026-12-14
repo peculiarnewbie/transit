@@ -1,9 +1,9 @@
 import { Effect } from "effect";
-import { describe, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { itEffect } from "../testing/effect.js";
 import { reviewedComplexOverride, topologyNetwork } from "./fixtures.js";
-import { canAlight, canBoard, compileGuideGraph } from "./graph.js";
+import { canAlight, canBoard, compileGuideGraph, loopDirectionFor } from "./graph.js";
 
 describe("route-guide graph", () => {
   itEffect(
@@ -134,4 +134,35 @@ describe("route-guide graph", () => {
       ).toBe(true);
     }),
   );
+});
+
+describe("loop direction labels", () => {
+  const stop = (id: string, name: string, latitude: number) =>
+    [id, { id, name, location: { _tag: "Placed", latitude, longitude: 106.8 } }] as const;
+  const stops = new Map(
+    [
+      stop("jis", "Jakarta International Stadium", -6.12),
+      stop("sunter", "Danau Sunter", -6.14),
+      stop("monas", "Monumen Nasional", -6.17),
+      stop("sunter-2", "Danau Sunter", -6.141),
+      stop("jis-2", "Jakarta International Stadium", -6.121),
+    ].map(([id, value]) => [id, value as never]),
+  );
+  const ids = ["jis", "sunter", "monas", "sunter-2", "jis-2"] as never;
+
+  it("labels by the end ahead of the boarding point, even when the start is abbreviated", () => {
+    const loop = loopDirectionFor(ids, "Monumen Nasional dan JIS", stops);
+    expect(loop).toEqual({
+      turnaroundSequence: 2,
+      outboundLabel: "Monumen Nasional",
+      returnLabel: "JIS",
+    });
+  });
+
+  it("keeps a published single headsign unless it names the boarding stop", () => {
+    expect(loopDirectionFor(ids, "Searah jarum jam", stops)).toBeUndefined();
+    expect(loopDirectionFor(ids, "Jakarta International Stadium", stops)).toMatchObject({
+      onlyAtSequences: [0, 4],
+    });
+  });
 });

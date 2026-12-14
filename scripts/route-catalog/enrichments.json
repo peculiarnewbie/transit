@@ -1,0 +1,63 @@
+{
+  "assessedOn": "2026-09-27",
+  "catalogVersion": "transjakarta-20260630-v2-catalog-v1",
+  "evidence": {
+    "official-services": {
+      "sources": [],
+      "rule": "Operator distinguishes BRT stops inside busway network, feeder stops outside it, residential-area Mikrotrans, premium Royaltrans and tour services.",
+      "confidence": "high",
+      "url": "https://transjakarta.co.id/services",
+      "retrievedOn": "2026-09-27"
+    },
+    "official-l13e": {
+      "sources": [],
+      "rule": "Operator route listing explicitly labels L13E Puri Beta - Flyover Kuningan (EXPRESS). This establishes the route meaning, not a universal suffix dictionary.",
+      "confidence": "high",
+      "url": "https://www.transjakarta.co.id/rute",
+      "retrievedOn": "2026-09-27"
+    },
+    "gtfs-reference": {
+      "sources": [],
+      "rule": "GTFS fares v1: blank transfers means unlimited transfers; transfer_duration constrains validity; payment_method 0 on board, 1 before boarding.",
+      "confidence": "high",
+      "url": "https://gtfs.org/documentation/schedule/reference/#fare_attributestxt",
+      "retrievedOn": "2026-09-27"
+    },
+    "osm-bundaran-hi": {
+      "sources": [],
+      "rule": "OSM node 11564482124 v8: Bundaran HI ASTRA, amenity=bus_station, public_transport=platform, bus=yes, shelter=yes, network=Transjakarta; -6.1934397,106.823026. Name and vicinity support H00022P/G children as a BRT station complex. Sample corroboration only.",
+      "confidence": "medium",
+      "url": "https://api.openstreetmap.org/api/0.6/node/11564482124.json",
+      "retrievedOn": "2026-09-27"
+    },
+    "osm-plaza": {
+      "sources": [],
+      "rule": "OSM node 5833636988 v7: Plaza Indonesia, highway=bus_stop, public_transport=platform, shelter=yes, route_ref=1N;1P;1T; -6.1934835,106.8228616. Name and nearby coordinates match B02863P, separate from the median BRT station. OSM platform/shelter tags alone do not establish enclosed BRT.",
+      "confidence": "medium",
+      "url": "https://api.openstreetmap.org/api/0.6/node/5833636988.json",
+      "retrievedOn": "2026-09-27"
+    },
+    "osm-wisma": {
+      "sources": [],
+      "rule": "OSM node 5833636989 v8: Wisma Nusantara, highway=bus_stop, public_transport=platform, shelter=yes, route_ref=1P;1N;1T; -6.1932605,106.8232401. Name and nearby coordinates match B05892P on the opposite road side from Plaza Indonesia. Sample only.",
+      "confidence": "medium",
+      "url": "https://api.openstreetmap.org/api/0.6/node/5833636989.json",
+      "retrievedOn": "2026-09-27"
+    }
+  },
+  "variants": {
+    "L13E": {
+      "meaning": "express",
+      "evidence": ["official-l13e"]
+    }
+  },
+  "stopEvidence": {
+    "H00022P": ["osm-bundaran-hi"],
+    "G00031": ["osm-bundaran-hi"],
+    "G00032": ["osm-bundaran-hi"],
+    "G00033": ["osm-bundaran-hi"],
+    "G00034": ["osm-bundaran-hi"],
+    "B02863P": ["osm-plaza"],
+    "B05892P": ["osm-wisma"]
+  }
+}

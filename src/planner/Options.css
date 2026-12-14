@@ -1,0 +1,120 @@
+.options-body h3 {
+  margin: 18px 0 10px;
+}
+.options-body .heading-row h3 {
+  margin: 0;
+}
+.options-body .heading-row {
+  margin-bottom: 10px;
+}
+.options-body .note {
+  font-size: 12px;
+  margin-top: 8px;
+}
+.planner .mode-toggle {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 41px;
+  text-align: left;
+  gap: 10px;
+  padding: 0 3px;
+  font-weight: 495;
+}
+.mode-toggle i {
+  margin-left: auto;
+  width: 19px;
+  height: 19px;
+  border-radius: 5px;
+  border: 1px solid #bdc6d4;
+  color: white;
+  display: grid;
+  place-items: center;
+}
+.mode-toggle:not([aria-pressed="false"]) i {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.mode-toggle > svg {
+  color: var(--soft);
+}
+.segments,
+.tags {
+  display: flex;
+  gap: 5px;
+}
+.walk-limits {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.tags {
+  flex-wrap: wrap;
+}
+.segments button,
+.tags button {
+  flex: 1;
+  padding: 9px 0;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.segments button[aria-pressed="true"],
+.tags button {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: #85aef5;
+}
+.tags button {
+  padding: 6px;
+  flex: 0 0 auto;
+}
+
+.mode-row {
+  display: flex;
+  align-items: center;
+}
+.planner .rail-expand {
+  flex: 1;
+  text-align: left;
+  justify-content: flex-start;
+  min-height: 42px;
+  padding: 0 3px;
+  gap: 8px;
+  font-weight: 495;
+}
+.rail-expand :is(small, svg) {
+  color: var(--soft);
+}
+.rail-expand small {
+  margin-left: auto;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.rail-expand[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.planner .rail-expand + .mode-toggle {
+  width: 42px;
+}
+.mode-toggle .rail-key {
+  min-width: 23px;
+  padding: 3px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  color: white;
+}
+.rail-choices {
+  margin: 0 0 6px 12px;
+  padding-left: 12px;
+  border-left: 2px solid var(--border);
+}
+.rail-choices .mode-toggle {
+  font-size: 13px;
+}
+@media (max-width: 759.98px), (max-height: 500px) {
+  .segments button {
+    font-size: 12px;
+  }
+}

@@ -1,47 +1,92 @@
 import {
-  For,
+  Match,
   Show,
   Suspense,
+  Switch,
   batch,
   createEffect,
   createMemo,
   createSignal,
   lazy,
+  on,
   onCleanup,
   onMount,
+  untrack,
 } from "solid-js";
 import * as stylex from "@stylexjs/stylex";
 import { Effect, Schedule } from "effect";
 
 import { PassengerPlaceId } from "../../domain/place/ids.js";
 import type {
-  PlaceSearchResponse,
   ArtifactVersionsResponse,
+  Coordinate,
   PassengerGuideAlternative,
   PassengerPlaceSearchResult,
+  PlaceSearchResponse,
+  RouteGuideFound,
   RouteGuideRequest,
   RouteGuideResponse,
+  SelectedPlace,
 } from "../../runtime/route-helper-contracts.js";
+import type {
+  MapContextRequest,
+  MapPadding,
+  MapPickRequest,
+  RouteMapRoute,
+} from "../../components/map/route-map-types.js";
 import {
   candidatesForEndpoint,
-  editEndpointText,
   emptyPlaceEndpoint,
-  reverseEndpoints,
-  resolveEndpointNearby,
   invalidateEndpointVersion,
-  selectPlaceResult,
+  resolveEndpointNearby,
+  reverseEndpoints,
+  selectedPlaceFromResult,
   type EndpointPair,
   type PlaceEndpointState,
 } from "./place-endpoint-state.js";
 import { routeHelperAdapter, type RouteHelperAdapter } from "./route-helper-adapter.js";
 import { mergePlaceResults } from "./offline-place-search.js";
 import RouteGuideResults from "./RouteGuideResults.js";
+import PlaceSuggestions, {
+  suggestionOptionId,
+  suggestionOptions,
+  type PlaceSearchState,
+  type SuggestionOption,
+} from "./PlaceSuggestions.js";
+import {
+  ActionButton,
+  CheckedStops,
+  MissingEndpointPrompt,
+  RouteLoading,
+  StatusMessage,
+} from "./TripStatus.js";
+import { Icon } from "./icons.js";
+import { endpointConnectorsFor, mapStopsFor } from "./route-presentation.js";
+import { readRecentPlaces, rememberRecentPlace } from "./recent-places.js";
+import { decodeTripPlace, tripParameterNames, tripSearchFor } from "./trip-url.js";
+import {
+  currentHistoryView,
+  enterHistoryView,
+  leaveHistoryView,
+  replaceHistorySearch,
+  type HistoryView,
+} from "./ui-history.js";
 
-const LazyPassengerMap = lazy(() => import("../../components/map/PassengerMap.js"));
+// The map boundary and MapLibre load after the controls; guidance never waits for them.
+const LazyPassengerMapView = lazy(() => import("../../components/map/PassengerMapView.js"));
 const defaultMapStyleUrl = "https://tiles.openfreemap.org/styles/positron";
 const searchDelayMilliseconds = 250;
+const wideLayoutQuery = "(min-width: 760px)";
+const sidePanelWidth = 408;
 const nearbyRetrySchedule = Schedule.exponential("100 millis").pipe(Schedule.upTo({ times: 2 }));
 const guideRetrySchedule = Schedule.exponential("200 millis").pipe(Schedule.upTo({ times: 2 }));
+
+const ink = "#16202a";
+const muted = "#5b6773";
+const hairline = "#e4e8ec";
+const accent = "#1a5fb4";
+const destinationRed = "#d93025";
+const panelShadow = "0 1px 3px rgba(16, 24, 40, 0.12), 0 8px 24px rgba(16, 24, 40, 0.14)";
 
 const resolveNearbyWithRetry = Effect.fn("Passenger.resolveNearby")(function* (
   adapter: RouteHelperAdapter,
@@ -50,7 +95,7 @@ const resolveNearbyWithRetry = Effect.fn("Passenger.resolveNearby")(function* (
 ) {
   return yield* Effect.tryPromise({
     try: () => adapter.nearbyTransit(request, { signal }),
-    catch: (error) => (error instanceof Error ? error : new Error("Pilihan transit gagal dimuat.")),
+    catch: (error) => (error instanceof Error ? error : new Error("Halte terdekat gagal dimuat.")),
   }).pipe(
     Effect.retry({
       schedule: nearbyRetrySchedule,
@@ -66,7 +111,7 @@ const resolveGuideWithRetry = Effect.fn("Passenger.resolveGuide")(function* (
 ) {
   return yield* Effect.tryPromise({
     try: () => adapter.guide(request, { signal }),
-    catch: (error) => (error instanceof Error ? error : new Error("Panduan rute gagal dimuat.")),
+    catch: (error) => (error instanceof Error ? error : new Error("Rute bus gagal dimuat.")),
   }).pipe(
     Effect.retry({
       schedule: guideRetrySchedule,
@@ -76,32 +121,20 @@ const resolveGuideWithRetry = Effect.fn("Passenger.resolveGuide")(function* (
 });
 
 type EndpointKind = "origin" | "destination";
-type PlaceSearchState =
-  | { readonly _tag: "Idle" }
-  | { readonly _tag: "Short" }
-  | { readonly _tag: "Searching" }
-  | {
-      readonly _tag: "Ready";
-      readonly results: ReadonlyArray<PassengerPlaceSearchResult>;
-      readonly source: "local" | "combined" | "offline";
-    }
-  | { readonly _tag: "Empty" }
-  | { readonly _tag: "Failed"; readonly message: string };
 type GuideState =
   | { readonly _tag: "Idle" }
   | { readonly _tag: "Searching" }
   | { readonly _tag: "Ready"; readonly response: RouteGuideResponse }
   | { readonly _tag: "Failed"; readonly message: string };
+type SheetSnap = "peek" | "half" | "full";
 
 export interface PlaceRouteHelperProps {
   readonly adapter?: RouteHelperAdapter;
   readonly mapStyleUrl?: string;
 }
 
-const kindLabel = (kind: PassengerPlaceSearchResult["resultKind"]): string =>
-  kind === "Area" ? "Kawasan" : kind === "Landmark" ? "Tempat" : "Halte/stasiun";
-
-const endpointCoordinate = (endpoint: PlaceEndpointState) => endpoint.selected?.coordinate;
+const otherEndpoint = (kind: EndpointKind): EndpointKind =>
+  kind === "origin" ? "destination" : "origin";
 
 export const schedulePlaceSearch = (
   query: string,
@@ -158,36 +191,79 @@ interface DerivedGuideRequest {
   readonly request: RouteGuideRequest;
 }
 
+const endpointFor = (place: SelectedPlace): PlaceEndpointState => ({
+  typedText: place.displayLabel,
+  selected: place,
+  nearby: { _tag: "Loading" },
+});
+
+const coordinatePlace = (
+  kind: "MapPoint" | "DeviceCoordinate",
+  coordinate: Coordinate,
+  label: string,
+  artifactVersion: string,
+): SelectedPlace => ({
+  placeId: PassengerPlaceId.make(
+    `coordinate:${kind === "MapPoint" ? "map" : "device"}:${coordinate.latitude.toFixed(5)},${coordinate.longitude.toFixed(5)}`,
+  ),
+  displayLabel: label,
+  resultKind: kind,
+  artifactVersion,
+  coordinate,
+});
+
+const geolocationAvailable = () =>
+  typeof navigator !== "undefined" && navigator.geolocation !== undefined;
+
 export default function PlaceRouteHelper(props: PlaceRouteHelperProps) {
   const adapter = () => props.adapter ?? routeHelperAdapter;
+
+  // Trip data
   const [originEndpoint, setOriginEndpoint] = createSignal(emptyPlaceEndpoint());
   const [destinationEndpoint, setDestinationEndpoint] = createSignal(emptyPlaceEndpoint());
   const endpoints = createMemo<EndpointPair>(() => ({
     origin: originEndpoint(),
     destination: destinationEndpoint(),
   }));
-  const [activeEndpoint, setActiveEndpoint] = createSignal<EndpointKind>();
-  const [searchState, setSearchState] = createSignal<PlaceSearchState>({ _tag: "Idle" });
-  const [activeResult, setActiveResult] = createSignal(0);
-  const [searchAttempt, setSearchAttempt] = createSignal(0);
   const [versions, setVersions] = createSignal<ArtifactVersionsResponse>();
   const [guideState, setGuideState] = createSignal<GuideState>({ _tag: "Idle" });
-  const [selectedAlternativeId, setSelectedAlternativeId] = createSignal<string>();
-  const [sheetExpanded, setSheetExpanded] = createSignal(true);
   const [guideAttempt, setGuideAttempt] = createSignal(0);
-  const [mapPointEndpoint, setMapPointEndpoint] = createSignal<EndpointKind>();
-  const [locationMessage, setLocationMessage] = createSignal<string>();
-  let guideHeading: HTMLHeadingElement | undefined;
 
-  onMount(
-    () =>
-      void adapter()
-        .warmLocalPlaces?.()
-        .catch(() => undefined),
-  );
+  // Place search
+  const [editing, setEditing] = createSignal<EndpointKind>();
+  const [draft, setDraft] = createSignal("");
+  const [draftDirty, setDraftDirty] = createSignal(false);
+  const [searchState, setSearchState] = createSignal<PlaceSearchState>({ _tag: "Idle" });
+  const [searchAttempt, setSearchAttempt] = createSignal(0);
+  const [activeOption, setActiveOption] = createSignal(-1);
+  const [recentPlaces, setRecentPlaces] = createSignal<ReadonlyArray<SelectedPlace>>([]);
+
+  // View
+  const [highlightedId, setHighlightedId] = createSignal<string>();
+  const [previewId, setPreviewId] = createSignal<string>();
+  const [openedId, setOpenedId] = createSignal<string>();
+  const [picking, setPicking] = createSignal<EndpointKind>();
+  const [contextMenu, setContextMenu] = createSignal<MapContextRequest>();
+  const [locating, setLocating] = createSignal<EndpointKind>();
+  const [notice, setNotice] = createSignal<string>();
+  const [canUseDeviceLocation, setCanUseDeviceLocation] = createSignal(false);
+  const [locationGranted, setLocationGranted] = createSignal(false);
+  const [wide, setWide] = createSignal(false);
+  const [sheetSnap, setSheetSnap] = createSignal<SheetSnap>("half");
+  const [sheetDragHeight, setSheetDragHeight] = createSignal<number>();
+  const [viewportHeight, setViewportHeight] = createSignal(800);
+  const [topCardHeight, setTopCardHeight] = createSignal(120);
+  const [sheetHeight, setSheetHeight] = createSignal(0);
+
+  const inputs: Partial<Record<EndpointKind, HTMLInputElement>> = {};
+  let resultsHeading: HTMLHeadingElement | undefined;
+  let topCard: HTMLDivElement | undefined;
+  let sheet: HTMLDivElement | undefined;
 
   const endpoint = (kind: EndpointKind) =>
     kind === "origin" ? originEndpoint() : destinationEndpoint();
+  const setEndpoint = (kind: EndpointKind, next: PlaceEndpointState) =>
+    kind === "origin" ? setOriginEndpoint(next) : setDestinationEndpoint(next);
   const updateEndpoint = (
     kind: EndpointKind,
     update: (current: PlaceEndpointState) => PlaceEndpointState,
@@ -200,47 +276,134 @@ export default function PlaceRouteHelper(props: PlaceRouteHelperProps) {
     });
   };
 
-  const adoptSearchVersions = (response: PlaceSearchResponse) => {
+  const showNotice = (message: string) => {
+    setNotice(message);
+    setTimeout(() => setNotice((current) => (current === message ? undefined : current)), 5000);
+  };
+
+  // ---------------------------------------------------------------- versions
+
+  const adoptVersions = (next: ArtifactVersionsResponse) => {
     const previous = versions();
     const compatible =
-      previous?.networkArtifactVersion === response.networkArtifactVersion &&
-      previous.placesArtifactVersion === response.placesArtifactVersion;
+      previous?.networkArtifactVersion === next.networkArtifactVersion &&
+      previous.placesArtifactVersion === next.placesArtifactVersion;
+    if (compatible) return;
     batch(() => {
-      if (previous !== undefined && !compatible) {
+      if (previous !== undefined) {
         updateEndpoints((pair) => ({
-          origin: invalidateEndpointVersion(pair.origin, response.placesArtifactVersion),
-          destination: invalidateEndpointVersion(pair.destination, response.placesArtifactVersion),
+          origin: invalidateEndpointVersion(pair.origin, next.placesArtifactVersion),
+          destination: invalidateEndpointVersion(pair.destination, next.placesArtifactVersion),
         }));
         setGuideState({ _tag: "Idle" });
       }
-      setVersions({
-        networkArtifactVersion: response.networkArtifactVersion,
-        placesArtifactVersion: response.placesArtifactVersion,
-        coverage: compatible
-          ? previous.coverage
-          : {
-              mode: "bus-only",
-              networkArtifactVersion: response.networkArtifactVersion,
-              placesArtifactVersion: response.placesArtifactVersion,
-              attribution: "© OpenStreetMap contributors",
-              freshnessNote: "Panduan bus tanpa jadwal.",
-            },
-      });
+      setVersions(next);
     });
   };
 
+  const adoptSearchVersions = (response: PlaceSearchResponse) =>
+    adoptVersions({
+      networkArtifactVersion: response.networkArtifactVersion,
+      placesArtifactVersion: response.placesArtifactVersion,
+      coverage: {
+        mode: "bus-only",
+        networkArtifactVersion: response.networkArtifactVersion,
+        placesArtifactVersion: response.placesArtifactVersion,
+        attribution: "© OpenStreetMap contributors",
+        freshnessNote: "Panduan bus tanpa jadwal.",
+      },
+    });
+
+  const ensureVersions = async (): Promise<ArtifactVersionsResponse> => {
+    const current = versions();
+    if (current !== undefined) return current;
+    const loaded = await adapter().versions();
+    adoptVersions(loaded);
+    return versions() ?? loaded;
+  };
+
+  onMount(() => {
+    void adapter()
+      .warmLocalPlaces?.()
+      .catch(() => undefined);
+    setCanUseDeviceLocation(geolocationAvailable());
+    void navigator.permissions
+      ?.query({ name: "geolocation" })
+      .then((status) => {
+        setLocationGranted(status.state === "granted");
+        status.addEventListener("change", () => setLocationGranted(status.state === "granted"));
+      })
+      .catch(() => undefined);
+
+    const media = window.matchMedia(wideLayoutQuery);
+    const syncLayout = () => {
+      setWide(media.matches);
+      setViewportHeight(window.innerHeight);
+    };
+    syncLayout();
+    media.addEventListener("change", syncLayout);
+    window.addEventListener("resize", syncLayout);
+    onCleanup(() => {
+      media.removeEventListener("change", syncLayout);
+      window.removeEventListener("resize", syncLayout);
+    });
+
+    const observer = new ResizeObserver(() => {
+      if (topCard !== undefined) setTopCardHeight(topCard.getBoundingClientRect().bottom);
+      setSheetHeight(sheet?.getBoundingClientRect().height ?? 0);
+    });
+    if (topCard !== undefined) observer.observe(topCard);
+    if (sheet !== undefined) observer.observe(sheet);
+    onCleanup(() => observer.disconnect());
+
+    const parameters = new URLSearchParams(window.location.search);
+    const restored = {
+      origin: decodeTripPlace(parameters.get(tripParameterNames.origin)),
+      destination: decodeTripPlace(parameters.get(tripParameterNames.destination)),
+    };
+    void ensureVersions()
+      .then((loaded) => {
+        setRecentPlaces(readRecentPlaces(loaded.placesArtifactVersion));
+        batch(() => {
+          for (const kind of ["origin", "destination"] as const) {
+            const place = restored[kind];
+            if (
+              place !== undefined &&
+              place.artifactVersion === loaded.placesArtifactVersion &&
+              endpoint(kind).selected === undefined
+            )
+              setEndpoint(kind, endpointFor(place));
+          }
+        });
+      })
+      .catch(() => undefined);
+
+    const onPopState = () => {
+      const view = currentHistoryView();
+      batch(() => {
+        if (view !== "pick") setPicking(undefined);
+        if (view !== "search") closeSearch();
+        if (view === undefined) setOpenedId(undefined);
+        setContextMenu(undefined);
+      });
+    };
+    window.addEventListener("popstate", onPopState);
+    onCleanup(() => window.removeEventListener("popstate", onPopState));
+  });
+
+  // ------------------------------------------------------------ place search
+
   createEffect(() => {
-    const kind = activeEndpoint();
+    const kind = editing();
+    const query = draft().trim();
+    const dirty = draftDirty();
     searchAttempt();
-    if (kind === undefined) return;
-    const query = endpoint(kind).typedText.trim();
-    if (query.length < 2) {
-      setSearchState(query.length === 0 ? { _tag: "Idle" } : { _tag: "Short" });
+    if (kind === undefined || !dirty || query.length < 2) {
+      setSearchState(dirty && query.length === 1 ? { _tag: "Short" } : { _tag: "Idle" });
       return;
     }
     const controller = new AbortController();
-    setSearchState({ _tag: "Searching" });
-    setActiveResult(0);
+    setSearchState((current) => (current._tag === "Ready" ? current : { _tag: "Searching" }));
     const cancel = schedulePlaceSearch(query, (scheduledQuery) => {
       void (async () => {
         let localResults: ReadonlyArray<PassengerPlaceSearchResult> = [];
@@ -281,15 +444,15 @@ export default function PlaceRouteHelper(props: PlaceRouteHelperProps) {
             results.length > 0 ? { _tag: "Ready", results, source: "combined" } : { _tag: "Empty" },
           );
         } catch (error) {
-          if (!controller.signal.aborted) {
-            if (localResults.length > 0)
-              setSearchState({ _tag: "Ready", results: localResults, source: "offline" });
-            else
-              setSearchState({
-                _tag: "Failed",
-                message: error instanceof Error ? error.message : "Pencarian tempat gagal.",
-              });
-          }
+          if (controller.signal.aborted) return;
+          setSearchState(
+            localResults.length > 0
+              ? { _tag: "Ready", results: localResults, source: "offline" }
+              : {
+                  _tag: "Failed",
+                  message: error instanceof Error ? error.message : "Pencarian tempat gagal.",
+                },
+          );
         }
       })();
     });
@@ -299,10 +462,228 @@ export default function PlaceRouteHelper(props: PlaceRouteHelperProps) {
     });
   });
 
-  createEffect(() => {
-    const tag = guideState()._tag;
-    if (tag === "Ready" || tag === "Failed") queueMicrotask(() => guideHeading?.focus());
+  const showRecents = () => !draftDirty() || draft().trim() === "";
+  const options = createMemo(() =>
+    suggestionOptions({
+      canUseDeviceLocation: canUseDeviceLocation(),
+      showRecents: showRecents(),
+      recents: recentPlaces().filter(
+        (place) =>
+          place.placeId !== endpoint(otherEndpoint(editing() ?? "origin")).selected?.placeId,
+      ),
+      searchState: searchState(),
+    }),
+  );
+  createEffect(
+    on(options, (current) => {
+      const firstResult = current.findIndex((option) => option._tag === "Result");
+      setActiveOption(showRecents() ? -1 : firstResult);
+    }),
+  );
+
+  const labelFor = (kind: EndpointKind) =>
+    locating() === kind ? "Mencari lokasi…" : (endpoint(kind).selected?.displayLabel ?? "");
+
+  const openSearch = (kind: EndpointKind, options?: { readonly focus?: boolean }) => {
+    batch(() => {
+      if (editing() !== kind) {
+        setDraft(labelFor(kind));
+        setDraftDirty(false);
+      }
+      setEditing(kind);
+      setPicking(undefined);
+      setContextMenu(undefined);
+    });
+    if (options?.focus !== false)
+      queueMicrotask(() => {
+        const input = inputs[kind];
+        if (input !== undefined && document.activeElement !== input) {
+          input.focus();
+          input.select();
+        }
+      });
+  };
+
+  const closeSearch = () => {
+    const kind = untrack(editing);
+    if (kind === undefined) return;
+    batch(() => {
+      setEditing(undefined);
+      setDraft("");
+      setDraftDirty(false);
+      setSearchState({ _tag: "Idle" });
+    });
+    inputs[kind]?.blur();
+  };
+
+  const placeChosen = (
+    kind: EndpointKind,
+    place: SelectedPlace,
+    state: PlaceEndpointState = endpointFor(place),
+  ) => {
+    rememberRecentPlace(place);
+    setRecentPlaces(readRecentPlaces(place.artifactVersion));
+    const other = otherEndpoint(kind);
+    batch(() => {
+      setEndpoint(kind, state);
+      setOpenedId(undefined);
+      setPicking(undefined);
+      setContextMenu(undefined);
+      if (endpoint(other).selected !== undefined || locating() === other) {
+        closeSearch();
+        return;
+      }
+      if (other === "origin" && locationGranted()) {
+        closeSearch();
+        void useDeviceLocation("origin");
+        return;
+      }
+      closeSearch();
+      openSearch(other);
+    });
+  };
+
+  const chooseOption = (option: SuggestionOption) => {
+    const kind = editing() ?? picking();
+    if (kind === undefined) return;
+    switch (option._tag) {
+      case "DeviceLocation":
+        closeSearch();
+        void useDeviceLocation(kind);
+        return;
+      case "PickOnMap":
+        startPicking(kind);
+        return;
+      case "Recent":
+        placeChosen(kind, option.place);
+        return;
+      case "Result": {
+        const current = versions();
+        if (current === undefined) return;
+        placeChosen(kind, selectedPlaceFromResult(option.result, current.placesArtifactVersion));
+        return;
+      }
+    }
+  };
+
+  const onFieldKeyDown = (event: KeyboardEvent) => {
+    const count = options().length;
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActiveOption((index) => (index + 1) % count);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActiveOption((index) => (index <= 0 ? count - 1 : index - 1));
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      const option =
+        options()[activeOption()] ?? options().find((candidate) => candidate._tag === "Result");
+      if (option !== undefined) chooseOption(option);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      closeSearch();
+    }
+  };
+
+  // --------------------------------------------------- location and map picks
+
+  let locationAttempt = 0;
+  onCleanup(() => {
+    locationAttempt += 1;
   });
+
+  const useDeviceLocation = async (kind: EndpointKind) => {
+    const attempt = ++locationAttempt;
+    const isCurrent = () => attempt === locationAttempt;
+    if (!geolocationAvailable()) {
+      showNotice("Lokasi perangkat tidak tersedia. Cari tempat dengan nama.");
+      return;
+    }
+    setLocating(kind);
+    let current: ArtifactVersionsResponse;
+    try {
+      current = await ensureVersions();
+    } catch {
+      if (isCurrent()) {
+        setLocating(undefined);
+        showNotice("Data rute belum dapat dimuat. Coba lagi.");
+      }
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        if (!isCurrent()) return;
+        setLocating(undefined);
+        setLocationGranted(true);
+        placeChosen(
+          kind,
+          coordinatePlace(
+            "DeviceCoordinate",
+            { latitude: position.coords.latitude, longitude: position.coords.longitude },
+            "Lokasi saya",
+            current.placesArtifactVersion,
+          ),
+        );
+      },
+      () => {
+        if (!isCurrent()) return;
+        setLocating(undefined);
+        showNotice("Lokasi tidak bisa dipakai. Izinkan akses lokasi atau cari tempat.");
+      },
+      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 300_000 },
+    );
+  };
+
+  const startPicking = (kind: EndpointKind) => {
+    batch(() => {
+      closeSearch();
+      setOpenedId(undefined);
+      setContextMenu(undefined);
+      setPicking(kind);
+    });
+  };
+
+  /** Names a map point after its nearest stop, reusing that lookup as the nearby choices. */
+  const mapPointEndpoint = async (request: MapPickRequest): Promise<PlaceEndpointState> => {
+    const current = await ensureVersions();
+    const artifactVersion = current.placesArtifactVersion;
+    const nearby = await adapter()
+      .nearbyTransit({
+        coordinate: request.coordinate,
+        radiusMeters: 800,
+        maxCount: 6,
+        artifactVersion,
+      })
+      .then((response) =>
+        response.placesArtifactVersion === artifactVersion ? response : undefined,
+      )
+      .catch(() => undefined);
+    const nearestName =
+      request.nearbyStopName ??
+      (nearby?._tag === "Choices" ? nearby.choices[0]?.primaryName : undefined);
+    const place = coordinatePlace(
+      "MapPoint",
+      request.coordinate,
+      nearestName === undefined ? "Titik pada peta" : `Dekat ${nearestName}`,
+      artifactVersion,
+    );
+    return nearby === undefined
+      ? endpointFor(place)
+      : resolveEndpointNearby(endpointFor(place), place, nearby);
+  };
+
+  const choosePoint = (kind: EndpointKind, request: MapPickRequest) => {
+    batch(() => {
+      setPicking(undefined);
+      setContextMenu(undefined);
+    });
+    void mapPointEndpoint(request).then(
+      (state) => placeChosen(kind, state.selected!, state),
+      () => showNotice("Data rute belum dapat dimuat. Coba lagi."),
+    );
+  };
+
+  // ------------------------------------------------------------ nearby stops
 
   const observeNearby = (kind: EndpointKind) =>
     createEffect(() => {
@@ -314,7 +695,10 @@ export default function PlaceRouteHelper(props: PlaceRouteHelperProps) {
         resolveNearbyWithRetry(
           adapter(),
           {
-            placeId: place.placeId,
+            // Map and device points have synthetic ids the place index does not know.
+            ...(place.resultKind === "MapPoint" || place.resultKind === "DeviceCoordinate"
+              ? {}
+              : { placeId: place.placeId }),
             ...(place.coordinate === undefined ? {} : { coordinate: place.coordinate }),
             ...(place.bounds === undefined ? {} : { bounds: place.bounds }),
             radiusMeters: 800,
@@ -337,7 +721,7 @@ export default function PlaceRouteHelper(props: PlaceRouteHelperProps) {
                   nearby: {
                     _tag: "Failed",
                     message:
-                      error instanceof Error ? error.message : "Pilihan transit gagal dimuat.",
+                      error instanceof Error ? error.message : "Halte terdekat gagal dimuat.",
                   },
                 }
               : current,
@@ -350,16 +734,7 @@ export default function PlaceRouteHelper(props: PlaceRouteHelperProps) {
   observeNearby("origin");
   observeNearby("destination");
 
-  const selectResult = (result: PassengerPlaceSearchResult) => {
-    const kind = activeEndpoint();
-    const currentVersions = versions();
-    if (kind === undefined || currentVersions === undefined) return;
-    const selected = selectPlaceResult(result, currentVersions.placesArtifactVersion);
-    updateEndpoint(kind, () => selected);
-    setActiveEndpoint(undefined);
-    setSearchState({ _tag: "Idle" });
-    setGuideState({ _tag: "Idle" });
-  };
+  // ------------------------------------------------------------ route guide
 
   const guideRequest = createMemo<DerivedGuideRequest | undefined>((previous) => {
     const request = routeGuideRequestFor(endpoints(), versions());
@@ -372,15 +747,20 @@ export default function PlaceRouteHelper(props: PlaceRouteHelperProps) {
     guideAttempt();
     const derived = guideRequest();
     if (derived === undefined) {
-      setGuideState({ _tag: "Idle" });
-      setSelectedAlternativeId(undefined);
+      batch(() => {
+        setGuideState({ _tag: "Idle" });
+        setHighlightedId(undefined);
+        setOpenedId(undefined);
+      });
       return;
     }
     const controller = new AbortController();
     batch(() => {
       setGuideState({ _tag: "Searching" });
-      setSelectedAlternativeId(undefined);
-      setSheetExpanded(true);
+      setHighlightedId(undefined);
+      setPreviewId(undefined);
+      setOpenedId(undefined);
+      if (untrack(sheetSnap) === "peek") setSheetSnap("half");
     });
     void Effect.runPromise(
       resolveGuideWithRetry(adapter(), derived.request, controller.signal),
@@ -389,36 +769,33 @@ export default function PlaceRouteHelper(props: PlaceRouteHelperProps) {
         if (controller.signal.aborted) return;
         batch(() => {
           setGuideState({ _tag: "Ready", response });
-          setSelectedAlternativeId(undefined);
-          setSheetExpanded(true);
+          setHighlightedId(
+            response._tag === "GuidesFound" ? response.alternatives[0]?.id : undefined,
+          );
         });
+        queueMicrotask(() => resultsHeading?.focus({ preventScroll: true }));
       },
       (error) => {
         if (controller.signal.aborted) return;
         setGuideState({
           _tag: "Failed",
-          message: error instanceof Error ? error.message : "Panduan rute gagal dimuat.",
+          message: error instanceof Error ? error.message : "Rute bus gagal dimuat.",
         });
       },
     );
     onCleanup(() => controller.abort());
   });
 
-  createEffect(() => {
+  const unresolvedEndpoint = createMemo(() => {
     const pair = endpoints();
-    if (pair.origin.selected === undefined || pair.destination.selected === undefined) return;
-    if (guideRequest() !== undefined) return;
-    const unresolved = (["origin", "destination"] as const).find((kind) => {
+    if (pair.origin.selected === undefined || pair.destination.selected === undefined)
+      return undefined;
+    return (["origin", "destination"] as const).find((kind) => {
       const current = pair[kind];
       return (
         candidatesForEndpoint(current).length === 0 &&
         (current.nearby._tag === "Failed" || current.nearby._tag === "None")
       );
-    });
-    if (unresolved === undefined) return;
-    setGuideState({
-      _tag: "Failed",
-      message: `Jaringan bus di sekitar ${unresolved === "origin" ? "asal" : "tujuan"} belum dapat ditentukan. Pilihan tempat tetap tersimpan.`,
     });
   });
 
@@ -440,774 +817,909 @@ export default function PlaceRouteHelper(props: PlaceRouteHelperProps) {
     if (!retriedNearby) setGuideAttempt((attempt) => attempt + 1);
   };
 
+  const refreshStaleSelection = () => {
+    batch(() => {
+      updateEndpoints(() => ({ origin: emptyPlaceEndpoint(), destination: emptyPlaceEndpoint() }));
+      setGuideState({ _tag: "Idle" });
+      setVersions(undefined);
+    });
+    void ensureVersions()
+      .then((loaded) => setRecentPlaces(readRecentPlaces(loaded.placesArtifactVersion)))
+      .catch(() => undefined);
+    openSearch("destination");
+  };
+
   const reverse = () => {
     batch(() => {
-      updateEndpoints(() => reverseEndpoints(endpoints()));
-      setActiveEndpoint((kind) =>
-        kind === "origin" ? "destination" : kind === "destination" ? "origin" : undefined,
-      );
-      setGuideState({ _tag: "Idle" });
+      updateEndpoints((pair) => reverseEndpoints(pair));
+      if (editing() !== undefined) closeSearch();
     });
   };
 
-  let locationAttempt = 0;
-  onCleanup(() => {
-    locationAttempt += 1;
-  });
-
-  const beginLocationAttempt = (kind: EndpointKind) => {
-    const attempt = ++locationAttempt;
-    const previous = endpoint(kind);
-    return () => attempt === locationAttempt && endpoint(kind) === previous;
-  };
-
-  const useDeviceLocation = async (kind: EndpointKind) => {
-    const isCurrent = beginLocationAttempt(kind);
-    setLocationMessage(undefined);
-    if (typeof navigator === "undefined" || navigator.geolocation === undefined) {
-      setLocationMessage("Lokasi perangkat tidak tersedia. Cari tempat dengan nama.");
-      return;
-    }
-    let currentVersions = versions();
-    try {
-      currentVersions ??= await adapter().versions();
-      if (!isCurrent()) return;
-      setVersions(currentVersions);
-    } catch {
-      if (!isCurrent()) return;
-      setLocationMessage("Versi data belum dapat dimuat. Coba lagi.");
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        if (!isCurrent()) return;
-        const coordinate = {
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-        };
-        const selected: PlaceEndpointState = {
-          typedText: "Lokasi saya",
-          selected: {
-            placeId: PassengerPlaceId.make(
-              `coordinate:device:${coordinate.latitude.toFixed(5)},${coordinate.longitude.toFixed(5)}`,
-            ),
-            displayLabel: "Lokasi saya",
-            resultKind: "DeviceCoordinate",
-            artifactVersion: currentVersions.placesArtifactVersion,
-            coordinate,
-          },
-          nearby: { _tag: "Loading" },
-        };
-        updateEndpoint(kind, () => selected);
-        setActiveEndpoint(undefined);
-        setGuideState({ _tag: "Idle" });
-      },
-      () => {
-        if (isCurrent())
-          setLocationMessage("Izin lokasi ditolak. Pilihan tempat lain tetap tersimpan.");
-      },
-      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 300_000 },
-    );
-  };
-
-  const beginMapPointSelection = async (kind: EndpointKind) => {
-    const isCurrent = beginLocationAttempt(kind);
-    setLocationMessage(undefined);
-    try {
-      const currentVersions = versions() ?? (await adapter().versions());
-      if (!isCurrent()) return;
-      setVersions(currentVersions);
-      setMapPointEndpoint(kind);
-      setActiveEndpoint(undefined);
-    } catch {
-      if (!isCurrent()) return;
-      setLocationMessage("Peta belum dapat digunakan. Cari tempat dengan nama atau coba lagi.");
-    }
-  };
-
-  const selectMapPoint = (coordinate: {
-    readonly latitude: number;
-    readonly longitude: number;
-  }) => {
-    const kind = mapPointEndpoint();
-    const currentVersions = versions();
-    if (kind === undefined || currentVersions === undefined) return;
-    const selected: PlaceEndpointState = {
-      typedText: "Titik pada peta",
-      selected: {
-        placeId: PassengerPlaceId.make(
-          `coordinate:map:${coordinate.latitude.toFixed(5)},${coordinate.longitude.toFixed(5)}`,
-        ),
-        displayLabel: "Titik pada peta",
-        resultKind: "MapPoint",
-        artifactVersion: currentVersions.placesArtifactVersion,
-        coordinate,
-      },
-      nearby: { _tag: "Loading" },
-    };
-    updateEndpoint(kind, () => selected);
-    setMapPointEndpoint(undefined);
-    setGuideState({ _tag: "Idle" });
-  };
-  const selectedAlternative = createMemo(() => {
+  const found = createMemo((): RouteGuideFound | undefined => {
     const state = guideState();
-    if (state._tag !== "Ready" || state.response._tag !== "GuidesFound") return undefined;
-    return state.response.alternatives.find(
-      (alternative) => alternative.id === selectedAlternativeId(),
-    );
+    return state._tag === "Ready" && state.response._tag === "GuidesFound"
+      ? state.response
+      : undefined;
   });
-  const selectedGuideSegments = createMemo(() => selectedAlternative()?.rideSegments ?? []);
-  const selectedGuideWalkSegments = createMemo(
-    () => selectedAlternative()?.straightLineWalkSegments ?? [],
+
+  const openAlternative = (alternative: PassengerGuideAlternative) => {
+    batch(() => {
+      setHighlightedId(alternative.id);
+      setOpenedId(alternative.id);
+      setPreviewId(undefined);
+      if (sheetSnap() === "peek") setSheetSnap("half");
+    });
+  };
+
+  // ------------------------------------------------------- history and URL
+
+  const historyView = createMemo<HistoryView | undefined>(() =>
+    picking() !== undefined
+      ? "pick"
+      : editing() !== undefined
+        ? "search"
+        : openedId() !== undefined
+          ? "detail"
+          : undefined,
   );
-  const routingStatus = createMemo(() => {
-    const pair = endpoints();
-    if (pair.origin.selected === undefined || pair.destination.selected === undefined)
-      return undefined;
-    if (guideState()._tag === "Searching") return "Mencari rute bus…";
-    if (pair.origin.nearby._tag === "Loading" || pair.destination.nearby._tag === "Loading")
-      return "Menyiapkan rute bus…";
-    return undefined;
+  createEffect(
+    on(
+      historyView,
+      (view) => {
+        if (view === undefined) leaveHistoryView();
+        else enterHistoryView(view);
+      },
+      { defer: true },
+    ),
+  );
+
+  createEffect(
+    on(
+      () => [originEndpoint().selected, destinationEndpoint().selected] as const,
+      ([origin, destination]) => {
+        if (versions() === undefined) return;
+        replaceHistorySearch(
+          tripSearchFor(window.location.search, {
+            ...(origin === undefined ? {} : { origin }),
+            ...(destination === undefined ? {} : { destination }),
+          }),
+        );
+      },
+      { defer: true },
+    ),
+  );
+
+  // ------------------------------------------------------------ map and sheet
+
+  const bothSelected = () =>
+    originEndpoint().selected !== undefined && destinationEndpoint().selected !== undefined;
+  const missingEndpoint = (): EndpointKind | undefined => {
+    const origin = originEndpoint().selected !== undefined || locating() === "origin";
+    const destination =
+      destinationEndpoint().selected !== undefined || locating() === "destination";
+    if (origin === destination) return undefined;
+    return origin ? "destination" : "origin";
+  };
+  const hasSheetContent = createMemo(
+    () =>
+      editing() === undefined &&
+      picking() === undefined &&
+      (bothSelected() || missingEndpoint() !== undefined),
+  );
+
+  const mapRoutes = createMemo(
+    (): ReadonlyArray<RouteMapRoute> =>
+      (found()?.alternatives ?? []).map((alternative) => ({
+        id: alternative.id,
+        segments: alternative.rideSegments,
+        walks: [
+          ...alternative.straightLineWalkSegments,
+          ...endpointConnectorsFor(
+            alternative,
+            originEndpoint().selected?.coordinate,
+            destinationEndpoint().selected?.coordinate,
+          ),
+        ],
+        stops: mapStopsFor(alternative),
+      })),
+  );
+
+  const sheetSnapHeights = createMemo(() => {
+    const full = Math.max(260, viewportHeight() - topCardHeight() - 12);
+    return {
+      peek: Math.min(168, full),
+      half: Math.min(Math.round(viewportHeight() * 0.46), full),
+      full,
+    };
   });
+  const sheetMaxHeight = () =>
+    sheetDragHeight() ?? sheetSnapHeights()[hasSheetContent() ? sheetSnap() : "half"];
+
+  const mapPadding = createMemo((): MapPadding => {
+    if (wide()) return { top: 56, right: 64, bottom: 56, left: sidePanelWidth + 56 };
+    const bottom = picking() !== undefined ? 24 : Math.min(sheetHeight(), sheetSnapHeights().half);
+    return { top: topCardHeight() + 28, right: 36, bottom: bottom + 28, left: 36 };
+  });
+
+  let dragStart: { readonly y: number; readonly height: number; readonly time: number } | undefined;
+  const onSheetPointerDown = (event: PointerEvent) => {
+    if (wide()) return;
+    dragStart = { y: event.clientY, height: sheetMaxHeight(), time: event.timeStamp };
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+  };
+  const onSheetPointerMove = (event: PointerEvent) => {
+    if (dragStart === undefined) return;
+    const heights = sheetSnapHeights();
+    setSheetDragHeight(
+      Math.min(heights.full, Math.max(96, dragStart.height + dragStart.y - event.clientY)),
+    );
+  };
+  const onSheetPointerUp = (event: PointerEvent) => {
+    const start = dragStart;
+    dragStart = undefined;
+    const height = sheetDragHeight();
+    setSheetDragHeight(undefined);
+    if (start === undefined) return;
+    const moved = start.y - event.clientY;
+    if (height === undefined || Math.abs(moved) < 6) {
+      setSheetSnap((snap) => (snap === "peek" ? "half" : snap === "half" ? "peek" : "half"));
+      return;
+    }
+    const velocity = moved / Math.max(1, event.timeStamp - start.time);
+    const heights = sheetSnapHeights();
+    const order: ReadonlyArray<SheetSnap> = ["peek", "half", "full"];
+    const nearest = order.reduce((best, snap) =>
+      Math.abs(heights[snap] - height) < Math.abs(heights[best] - height) ? snap : best,
+    );
+    if (Math.abs(velocity) > 0.5) {
+      const index = order.indexOf(nearest);
+      const direction = velocity > 0 ? 1 : -1;
+      const flung = order[Math.min(order.length - 1, Math.max(0, index + direction))]!;
+      setSheetSnap(
+        (direction > 0 && heights[flung] > height) || (direction < 0 && heights[flung] < height)
+          ? flung
+          : nearest,
+      );
+    } else setSheetSnap(nearest);
+  };
+
+  // ------------------------------------------------------------ rendering
+
+  const field = (kind: EndpointKind) => {
+    const listId = `${kind}-place-options`;
+    const active = () => editing() === kind;
+    return (
+      <div {...stylex.props(styles.fieldRow, active() && styles.fieldRowActive)}>
+        <span
+          aria-hidden="true"
+          {...stylex.props(
+            styles.fieldMarker,
+            kind === "origin" ? styles.originMarker : styles.destinationMarker,
+          )}
+        />
+        <label for={`${kind}-place`} {...stylex.props(styles.visuallyHidden)}>
+          {kind === "origin" ? "Dari" : "Ke"}
+        </label>
+        <input
+          ref={(element) => (inputs[kind] = element)}
+          id={`${kind}-place`}
+          type="text"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls={listId}
+          aria-expanded={active()}
+          aria-activedescendant={
+            active() && activeOption() >= 0 ? suggestionOptionId(listId, activeOption()) : undefined
+          }
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck={false}
+          enterkeyhint="search"
+          maxlength={80}
+          value={active() ? draft() : labelFor(kind)}
+          placeholder={kind === "origin" ? "Dari mana?" : "Mau ke mana?"}
+          onFocus={(event) => {
+            if (editing() === kind) return;
+            openSearch(kind, { focus: false });
+            event.currentTarget.select();
+          }}
+          onInput={(event) => {
+            batch(() => {
+              setDraft(event.currentTarget.value);
+              setDraftDirty(true);
+            });
+          }}
+          onKeyDown={onFieldKeyDown}
+          {...stylex.props(
+            styles.input,
+            endpoint(kind).selected !== undefined && styles.inputChosen,
+          )}
+        />
+        <Show when={active() && draft() !== ""}>
+          <button
+            type="button"
+            aria-label="Hapus teks"
+            onPointerDown={(event) => event.preventDefault()}
+            onClick={() => {
+              batch(() => {
+                setDraft("");
+                setDraftDirty(true);
+              });
+              inputs[kind]?.focus();
+            }}
+            {...stylex.props(styles.iconButton, styles.clearButton)}
+          >
+            <Icon name="close" size={18} />
+          </button>
+        </Show>
+      </div>
+    );
+  };
+
+  const guideBody = () => (
+    <Switch>
+      <Match when={missingEndpoint()}>
+        {(missing) => (
+          <MissingEndpointPrompt
+            missing={missing()}
+            known={endpoint(otherEndpoint(missing())).selected}
+            canUseDeviceLocation={canUseDeviceLocation()}
+            onSearch={() => openSearch(missing())}
+            onUseDeviceLocation={() => void useDeviceLocation(missing())}
+            onPickOnMap={() => startPicking(missing())}
+          />
+        )}
+      </Match>
+      <Match when={unresolvedEndpoint() !== undefined && guideRequest() === undefined}>
+        <StatusMessage
+          alert
+          headingRef={(element) => (resultsHeading = element)}
+          title={
+            endpoint(unresolvedEndpoint()!).nearby._tag === "Failed"
+              ? "Halte terdekat belum bisa dicari"
+              : `Belum ada halte bus di sekitar ${unresolvedEndpoint() === "origin" ? "titik awal" : "tujuan"}`
+          }
+          actions={
+            <>
+              <ActionButton primary onClick={() => openSearch(unresolvedEndpoint()!)}>
+                Ubah {unresolvedEndpoint() === "origin" ? "titik awal" : "tujuan"}
+              </ActionButton>
+              <ActionButton onClick={retryRouting}>Coba lagi</ActionButton>
+            </>
+          }
+        >
+          <p>
+            {(() => {
+              const nearby = endpoint(unresolvedEndpoint()!).nearby;
+              return nearby._tag === "Failed"
+                ? `${nearby.message} Tempat yang dipilih tetap tersimpan.`
+                : "Tidak ada halte TransJakarta dalam 800 m. Pilih tempat lain yang lebih dekat ke jalur bus.";
+            })()}
+          </p>
+        </StatusMessage>
+      </Match>
+      <Match when={guideState()._tag === "Failed" ? guideState() : undefined}>
+        {(failed) => (
+          <StatusMessage
+            alert
+            headingRef={(element) => (resultsHeading = element)}
+            title="Rute belum bisa dimuat"
+            actions={
+              <ActionButton primary onClick={retryRouting}>
+                Coba lagi
+              </ActionButton>
+            }
+          >
+            <p>{(failed() as Extract<GuideState, { _tag: "Failed" }>).message}</p>
+            <p>Tempat yang dipilih tetap tersimpan.</p>
+          </StatusMessage>
+        )}
+      </Match>
+      <Match when={guideState()._tag === "Ready" ? guideState() : undefined}>
+        {(ready) => {
+          const response = () => (ready() as Extract<GuideState, { _tag: "Ready" }>).response;
+          return (
+            <Switch>
+              <Match when={found()}>
+                {(result) => (
+                  <RouteGuideResults
+                    result={result()}
+                    openedAlternativeId={openedId()}
+                    highlightedId={highlightedId()}
+                    headingRef={(element) => (resultsHeading = element)}
+                    onOpen={openAlternative}
+                    onPreview={(alternative) => setPreviewId(alternative?.id)}
+                    onBack={() => setOpenedId(undefined)}
+                  />
+                )}
+              </Match>
+              <Match
+                when={(() => {
+                  const current = response();
+                  return current._tag === "NoTopologicalRoute" ? current : undefined;
+                })()}
+              >
+                {(noRoute) => (
+                  <StatusMessage
+                    headingRef={(element) => (resultsHeading = element)}
+                    title="Belum ada rute bus untuk perjalanan ini"
+                    actions={
+                      <>
+                        <ActionButton onClick={() => openSearch("origin")}>
+                          Ubah titik awal
+                        </ActionButton>
+                        <ActionButton onClick={() => openSearch("destination")}>
+                          Ubah tujuan
+                        </ActionButton>
+                      </>
+                    }
+                  >
+                    <p>
+                      Jaringan bus TransJakarta belum menghubungkan halte di sekitar kedua tempat
+                      ini dengan maksimal 3 kali pindah.
+                    </p>
+                    <CheckedStops
+                      label="Halte awal yang dicek"
+                      candidates={noRoute().originCandidates}
+                    />
+                    <CheckedStops
+                      label="Halte tujuan yang dicek"
+                      candidates={noRoute().destinationCandidates}
+                    />
+                  </StatusMessage>
+                )}
+              </Match>
+              <Match when={response()._tag === "StaleSelection"}>
+                <StatusMessage
+                  headingRef={(element) => (resultsHeading = element)}
+                  title="Data rute baru saja diperbarui"
+                  actions={
+                    <ActionButton primary onClick={refreshStaleSelection}>
+                      Cari ulang
+                    </ActionButton>
+                  }
+                >
+                  <p>Pilih ulang tempat asal dan tujuan agar cocok dengan data terbaru.</p>
+                </StatusMessage>
+              </Match>
+              <Match when={response()._tag === "InvalidCandidateSet"}>
+                <StatusMessage
+                  alert
+                  headingRef={(element) => (resultsHeading = element)}
+                  title="Halte di sekitar tempat ini belum bisa dipakai"
+                  actions={
+                    <>
+                      <ActionButton onClick={() => openSearch("origin")}>
+                        Ubah titik awal
+                      </ActionButton>
+                      <ActionButton onClick={() => openSearch("destination")}>
+                        Ubah tujuan
+                      </ActionButton>
+                    </>
+                  }
+                />
+              </Match>
+            </Switch>
+          );
+        }}
+      </Match>
+      <Match when={bothSelected()}>
+        <RouteLoading label="Mencari rute bus…" />
+      </Match>
+    </Switch>
+  );
+
+  const homeIntro = () => (
+    <div {...stylex.props(styles.intro)}>
+      <p {...stylex.props(styles.introLead)}>
+        Petunjuk naik bus TransJakarta: halte naik, jalur, arah, tempat pindah, dan halte turun.
+      </p>
+      <ul {...stylex.props(styles.introList)}>
+        <li>Klik kanan atau tekan lama peta untuk memilih titik.</li>
+      </ul>
+      <p {...stylex.props(styles.introCoverage)}>
+        Cakupan bus saja — tanpa jadwal, tarif, atau posisi bus langsung.
+      </p>
+    </div>
+  );
 
   return (
     <main {...stylex.props(styles.page)}>
-      <div {...stylex.props(styles.mapStage)}>
-        <Suspense fallback={<div role="status">Memuat peta…</div>}>
-          <LazyPassengerMap
-            styleUrl={props.mapStyleUrl ?? import.meta.env.VITE_MAP_STYLE_URL ?? defaultMapStyleUrl}
-            selectedGeometry={[]}
-            selectedGuideSegments={selectedGuideSegments()}
-            selectedGuideWalkSegments={selectedGuideWalkSegments()}
-            selectedColor="#31556f"
-            origin={endpointCoordinate(endpoints().origin)}
-            destination={endpointCoordinate(endpoints().destination)}
-            selectionKind={mapPointEndpoint()}
-            onStopSelect={() => undefined}
-            onMapPointSelect={selectMapPoint}
-          />
-        </Suspense>
+      <Suspense
+        fallback={
+          <div role="status" {...stylex.props(styles.mapLoading)}>
+            Memuat peta…
+          </div>
+        }
+      >
+        <LazyPassengerMapView
+          styleUrl={props.mapStyleUrl ?? import.meta.env.VITE_MAP_STYLE_URL ?? defaultMapStyleUrl}
+          routes={mapRoutes()}
+          highlightedRouteId={previewId() ?? openedId() ?? highlightedId()}
+          focusRouteId={openedId() ?? highlightedId()}
+          origin={originEndpoint().selected?.coordinate}
+          originIsDevice={originEndpoint().selected?.resultKind === "DeviceCoordinate"}
+          destination={destinationEndpoint().selected?.coordinate}
+          picking={picking() !== undefined}
+          padding={mapPadding()}
+          onRouteSelect={(routeId) => {
+            const alternative = found()?.alternatives.find((entry) => entry.id === routeId);
+            if (alternative === undefined) return;
+            if (openedId() !== undefined) openAlternative(alternative);
+            else setHighlightedId(routeId);
+            document
+              .querySelector(`[data-route-option="${CSS.escape(routeId)}"]`)
+              ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          }}
+          onPick={(request) => {
+            const kind = picking();
+            if (kind !== undefined) choosePoint(kind, request);
+          }}
+          onContextMenu={(request) => {
+            closeSearch();
+            setContextMenu(request);
+          }}
+          onInteract={() => {
+            setContextMenu(undefined);
+            if (wide() && editing() !== undefined) closeSearch();
+          }}
+        />
+      </Suspense>
+
+      <div
+        {...stylex.props(styles.panel, editing() !== undefined && styles.panelSearching)}
+        onFocusOut={(event) => {
+          const next = event.relatedTarget;
+          if (wide() && !(next instanceof Node && event.currentTarget.contains(next)))
+            closeSearch();
+        }}
+      >
+        <div
+          ref={(element) => (topCard = element)}
+          {...stylex.props(
+            styles.topCard,
+            editing() !== undefined && styles.topCardSearching,
+            picking() !== undefined && styles.hiddenOnPhone,
+          )}
+        >
+          <header {...stylex.props(styles.brand)}>
+            <span aria-hidden="true" {...stylex.props(styles.brandMark)}>
+              <Icon name="bus" size={18} />
+            </span>
+            <span>
+              <h1 {...stylex.props(styles.brandTitle)}>Transit Jakarta</h1>
+              <span {...stylex.props(styles.brandSub)}>Panduan bus TransJakarta</span>
+            </span>
+          </header>
+          <div {...stylex.props(styles.fieldsRow)}>
+            <Show when={editing() !== undefined}>
+              <button
+                type="button"
+                aria-label="Tutup pencarian"
+                onClick={closeSearch}
+                {...stylex.props(styles.iconButton, styles.phoneOnly)}
+              >
+                <Icon name="back" />
+              </button>
+            </Show>
+            <div role="group" aria-label="Rute" {...stylex.props(styles.fields)}>
+              {field("origin")}
+              <span aria-hidden="true" {...stylex.props(styles.fieldConnector)} />
+              {field("destination")}
+            </div>
+            <button
+              type="button"
+              aria-label="Tukar tempat asal dan tujuan"
+              onPointerDown={(event) => event.preventDefault()}
+              onClick={reverse}
+              {...stylex.props(styles.iconButton, styles.swapButton)}
+            >
+              <Icon name="swap" />
+            </button>
+          </div>
+        </div>
+
+        <Show when={editing()}>
+          {(kind) => (
+            <div {...stylex.props(styles.suggestions)}>
+              <PlaceSuggestions
+                listId={`${kind()}-place-options`}
+                query={draft()}
+                options={options()}
+                activeIndex={activeOption()}
+                showRecents={showRecents()}
+                searchState={searchState()}
+                onChoose={chooseOption}
+                onActive={setActiveOption}
+                onRetry={() => setSearchAttempt((attempt) => attempt + 1)}
+              />
+            </div>
+          )}
+        </Show>
+
+        <div
+          ref={(element) => (sheet = element)}
+          aria-label="Rute bus"
+          role="region"
+          {...stylex.props(
+            styles.sheet,
+            picking() !== undefined && styles.sheetHiddenOnPhone,
+            editing() !== undefined && styles.hidden,
+            sheetDragHeight() !== undefined && styles.sheetDragging,
+          )}
+          style={{ "--sheet-max": `${sheetMaxHeight()}px` }}
+        >
+          <div
+            aria-hidden="true"
+            onPointerDown={onSheetPointerDown}
+            onPointerMove={onSheetPointerMove}
+            onPointerUp={onSheetPointerUp}
+            onPointerCancel={onSheetPointerUp}
+            {...stylex.props(styles.grabberZone)}
+          >
+            <span {...stylex.props(styles.grabber)} />
+          </div>
+          <div {...stylex.props(styles.sheetBody)}>
+            <Show when={hasSheetContent()} fallback={homeIntro()}>
+              {guideBody()}
+            </Show>
+          </div>
+        </div>
       </div>
 
-      <section aria-label="Cari rute bus" {...stylex.props(styles.controlPanel)}>
-        <header {...stylex.props(styles.header)}>
-          <span aria-hidden="true" {...stylex.props(styles.roundel)}>
-            T
-          </span>
-          <div>
-            <p {...stylex.props(styles.kicker)}>Jakarta · panduan bus tanpa jadwal</p>
-            <h1 {...stylex.props(styles.title)}>Mau ke mana?</h1>
+      <Show when={picking()}>
+        {(kind) => (
+          <div role="status" {...stylex.props(styles.pickBanner)}>
+            <Icon name="tap" size={18} />
+            <span {...stylex.props(styles.pickText)}>
+              Ketuk peta untuk memilih {kind() === "origin" ? "titik awal" : "tujuan"}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPicking(undefined)}
+              {...stylex.props(styles.pickCancel)}
+            >
+              Batal
+            </button>
           </div>
-        </header>
-
-        <div {...stylex.props(styles.endpointStack)}>
-          <EndpointField
-            kind="origin"
-            label="Dari"
-            endpoint={endpoints().origin}
-            active={activeEndpoint() === "origin"}
-            searchState={searchState()}
-            activeResult={activeResult()}
-            onFocus={() => setActiveEndpoint("origin")}
-            onInput={(text) => {
-              updateEndpoint("origin", (current) => editEndpointText(current, text));
-              setActiveEndpoint("origin");
-              setGuideState({ _tag: "Idle" });
-            }}
-            onActiveResult={setActiveResult}
-            onSelect={selectResult}
-            onUseLocation={() => void useDeviceLocation("origin")}
-            onUseMap={() => void beginMapPointSelection("origin")}
-            onRetry={() => setSearchAttempt((attempt) => attempt + 1)}
-          />
-          <button
-            type="button"
-            aria-label="Tukar tempat asal dan tujuan"
-            onClick={reverse}
-            {...stylex.props(styles.reverseButton)}
-          >
-            ⇅
-          </button>
-          <EndpointField
-            kind="destination"
-            label="Ke"
-            endpoint={endpoints().destination}
-            active={activeEndpoint() === "destination"}
-            searchState={searchState()}
-            activeResult={activeResult()}
-            onFocus={() => setActiveEndpoint("destination")}
-            onInput={(text) => {
-              updateEndpoint("destination", (current) => editEndpointText(current, text));
-              setActiveEndpoint("destination");
-              setGuideState({ _tag: "Idle" });
-            }}
-            onActiveResult={setActiveResult}
-            onSelect={selectResult}
-            onUseLocation={() => void useDeviceLocation("destination")}
-            onUseMap={() => void beginMapPointSelection("destination")}
-            onRetry={() => setSearchAttempt((attempt) => attempt + 1)}
-          />
-        </div>
-
-        <Show when={locationMessage()}>{(message) => <p role="status">{message()}</p>}</Show>
-      </section>
-
-      <Show when={routingStatus()}>
-        <div role="status" aria-live="polite" {...stylex.props(styles.routingStatus)}>
-          <span aria-hidden="true" {...stylex.props(styles.loadingSpinner)} />
-          <span>{routingStatus()}</span>
-        </div>
+        )}
       </Show>
 
-      <Show when={guideState()._tag === "Ready" || guideState()._tag === "Failed"}>
-        <aside
-          aria-label="Pilihan rute bus"
-          {...stylex.props(styles.resultSheet, !sheetExpanded() && styles.collapsedSheet)}
-        >
-          <button
-            type="button"
-            aria-expanded={sheetExpanded()}
-            onClick={() => setSheetExpanded((expanded) => !expanded)}
-            {...stylex.props(styles.sheetHandle)}
+      <Show when={contextMenu()}>
+        {(menu) => (
+          <div
+            role="menu"
+            aria-label="Pilih titik ini"
+            {...stylex.props(styles.contextMenu)}
+            style={{ left: `${menu().x}px`, top: `${menu().y}px` }}
           >
-            <span aria-hidden="true" {...stylex.props(styles.grabber)} />
-            {sheetExpanded() ? "Turunkan panel rute" : "Lihat detail rute"}
-          </button>
-          <GuideOutcome
-            state={guideState()}
-            headingRef={(element) => (guideHeading = element)}
-            selectedAlternativeId={selectedAlternativeId()}
-            compact={!sheetExpanded()}
-            onSelectAlternative={(alternative) => {
-              setSelectedAlternativeId(alternative.id);
-              setSheetExpanded(false);
-            }}
-            onRetry={retryRouting}
-            onEdit={(kind) => setActiveEndpoint(kind)}
-            onRefresh={() => {
-              batch(() => {
-                updateEndpoints((pair) => ({
-                  origin: { typedText: pair.origin.typedText, nearby: { _tag: "Idle" } },
-                  destination: { typedText: pair.destination.typedText, nearby: { _tag: "Idle" } },
-                }));
-                setGuideState({ _tag: "Idle" });
-                setVersions(undefined);
-                setActiveEndpoint("origin");
-              });
-              setSearchAttempt((attempt) => attempt + 1);
-            }}
-          />
-        </aside>
+            <Show when={menu().nearbyStopName}>
+              {(name) => <p {...stylex.props(styles.contextTitle)}>Dekat {name()}</p>}
+            </Show>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => choosePoint("origin", menu())}
+              {...stylex.props(styles.contextItem)}
+            >
+              <span aria-hidden="true" {...stylex.props(styles.fieldMarker, styles.originMarker)} />
+              Berangkat dari sini
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => choosePoint("destination", menu())}
+              {...stylex.props(styles.contextItem)}
+            >
+              <span
+                aria-hidden="true"
+                {...stylex.props(styles.fieldMarker, styles.destinationMarker)}
+              />
+              Pergi ke sini
+            </button>
+          </div>
+        )}
+      </Show>
+
+      <Show when={notice()}>
+        {(message) => (
+          <div role="status" aria-live="polite" {...stylex.props(styles.notice)}>
+            {message()}
+          </div>
+        )}
       </Show>
     </main>
   );
 }
 
-function EndpointField(props: {
-  readonly kind: EndpointKind;
-  readonly label: string;
-  readonly endpoint: PlaceEndpointState;
-  readonly active: boolean;
-  readonly searchState: PlaceSearchState;
-  readonly activeResult: number;
-  readonly onFocus: () => void;
-  readonly onInput: (text: string) => void;
-  readonly onActiveResult: (index: number) => void;
-  readonly onSelect: (result: PassengerPlaceSearchResult) => void;
-  readonly onUseLocation: () => void;
-  readonly onUseMap: () => void;
-  readonly onRetry: () => void;
-}) {
-  const results = () => (props.searchState._tag === "Ready" ? props.searchState.results : []);
-  const listId = `${props.kind}-place-results`;
-  return (
-    <div {...stylex.props(styles.endpointField)}>
-      <label for={`${props.kind}-place`} {...stylex.props(styles.endpointLabel)}>
-        {props.label}
-      </label>
-      <input
-        id={`${props.kind}-place`}
-        type="search"
-        role="combobox"
-        aria-autocomplete="list"
-        aria-controls={listId}
-        aria-expanded={props.active && props.endpoint.typedText.trim().length >= 2}
-        aria-activedescendant={
-          props.searchState._tag === "Ready"
-            ? `${props.kind}-result-${props.activeResult}`
-            : undefined
-        }
-        autocomplete="off"
-        maxlength={80}
-        value={props.endpoint.typedText}
-        placeholder={props.kind === "origin" ? "Kawasan, tempat, atau halte" : "Contoh: Kota Tua"}
-        onFocus={props.onFocus}
-        onInput={(event) => props.onInput(event.currentTarget.value)}
-        onKeyDown={(event) => {
-          if (results().length === 0) return;
-          if (event.key === "ArrowDown") {
-            event.preventDefault();
-            props.onActiveResult(Math.min(results().length - 1, props.activeResult + 1));
-          } else if (event.key === "ArrowUp") {
-            event.preventDefault();
-            props.onActiveResult(Math.max(0, props.activeResult - 1));
-          } else if (event.key === "Enter") {
-            event.preventDefault();
-            const result = results()[props.activeResult];
-            if (result !== undefined) props.onSelect(result);
-          } else if (event.key === "Escape") {
-            event.currentTarget.blur();
-          }
-        }}
-        {...stylex.props(styles.endpointInput)}
-      />
-      <Show when={props.endpoint.selected !== undefined}>
-        <span {...stylex.props(styles.selectedMark)}>Terpilih</span>
-      </Show>
-      <Show when={props.active}>
-        <div id={listId} {...stylex.props(styles.resultPopover)}>
-          <p role="status" aria-live="polite" {...stylex.props(styles.searchStatus)}>
-            {props.searchState._tag === "Idle"
-              ? "Ketik nama kawasan, tempat penting, halte, atau stasiun."
-              : props.searchState._tag === "Short"
-                ? "Ketik minimal 2 karakter."
-                : props.searchState._tag === "Searching"
-                  ? "Mencari tempat…"
-                  : props.searchState._tag === "Empty"
-                    ? "Tempat tidak ditemukan. Coba nama kawasan atau landmark lain."
-                    : props.searchState._tag === "Failed"
-                      ? props.searchState.message
-                      : props.searchState.source === "local"
-                        ? `${props.searchState.results.length} hasil lokal; menyinkronkan server…`
-                        : props.searchState.source === "offline"
-                          ? `${props.searchState.results.length} hasil dari cache offline.`
-                          : `${props.searchState.results.length} tempat ditemukan.`}
-          </p>
-          <Show when={props.searchState._tag === "Failed"}>
-            <button type="button" onClick={props.onRetry} {...stylex.props(styles.retryButton)}>
-              Coba lagi tanpa menghapus pilihan lain
-            </button>
-          </Show>
-          <Show when={props.searchState._tag === "Ready"}>
-            <ul role="listbox" {...stylex.props(styles.resultList)}>
-              <For each={results()}>
-                {(result, index) => (
-                  <li
-                    id={`${props.kind}-result-${index()}`}
-                    role="option"
-                    aria-selected={index() === props.activeResult}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => props.onSelect(result)}
-                      {...stylex.props(
-                        styles.resultButton,
-                        index() === props.activeResult && styles.activeResult,
-                      )}
-                    >
-                      <strong>{result.displayLabel}</strong>
-                      <span>
-                        {kindLabel(result.resultKind)} · {result.disambiguatingContext}
-                      </span>
-                    </button>
-                  </li>
-                )}
-              </For>
-            </ul>
-          </Show>
-          <button
-            type="button"
-            onClick={props.onUseLocation}
-            {...stylex.props(styles.locationButton)}
-          >
-            Gunakan lokasi perangkat
-          </button>
-          <button type="button" onClick={props.onUseMap} {...stylex.props(styles.locationButton)}>
-            Pilih titik pada peta
-          </button>
-        </div>
-      </Show>
-    </div>
-  );
-}
-
-function GuideOutcome(props: {
-  readonly state: GuideState;
-  readonly headingRef: (element: HTMLHeadingElement) => void;
-  readonly onRetry: () => void;
-  readonly onEdit: (kind: EndpointKind) => void;
-  readonly onRefresh: () => void;
-  readonly selectedAlternativeId?: string;
-  readonly compact?: boolean;
-  readonly onSelectAlternative: (alternative: PassengerGuideAlternative) => void;
-}) {
-  const response = () => (props.state._tag === "Ready" ? props.state.response : undefined);
-  const found = () => {
-    const current = response();
-    return current?._tag === "GuidesFound" ? current : undefined;
-  };
-  const noRoute = () => {
-    const current = response();
-    return current?._tag === "NoTopologicalRoute" ? current : undefined;
-  };
-  return (
-    <>
-      <Show when={response()}>
-        {(_response) => (
-          <section aria-live="polite" {...stylex.props(styles.outcome)}>
-            <Show when={found()}>
-              {(result) => (
-                <RouteGuideResults
-                  result={result()}
-                  headingRef={props.headingRef}
-                  selectedAlternativeId={props.selectedAlternativeId}
-                  compact={props.compact}
-                  onSelectAlternative={props.onSelectAlternative}
-                />
-              )}
-            </Show>
-            <Show when={noRoute()}>
-              {(result) => (
-                <>
-                  <h2 ref={props.headingRef} tabIndex={-1}>
-                    Belum ada rute bus yang dapat ditampilkan
-                  </h2>
-                  <p>
-                    Kami belum memiliki sambungan bus untuk pilihan ini. Pilihan asal dan tujuan
-                    tetap tersimpan.
-                  </p>
-                  <p>
-                    {result().originCandidates.length} pilihan naik dan{" "}
-                    {result().destinationCandidates.length} pilihan turun telah diperiksa.
-                  </p>
-                  <NearbyCandidateSummary
-                    label="Pilihan naik yang diperiksa"
-                    names={result().originCandidates.map((candidate) => candidate.primaryName)}
-                  />
-                  <NearbyCandidateSummary
-                    label="Pilihan turun yang diperiksa"
-                    names={result().destinationCandidates.map((candidate) => candidate.primaryName)}
-                  />
-                  <button type="button" onClick={() => props.onEdit("origin")}>
-                    Ubah asal
-                  </button>{" "}
-                  <button type="button" onClick={() => props.onEdit("destination")}>
-                    Ubah tujuan
-                  </button>
-                </>
-              )}
-            </Show>
-            <Show when={response()?._tag === "InvalidCandidateSet"}>
-              <h2 ref={props.headingRef} tabIndex={-1}>
-                Pilihan transit belum dapat dipakai
-              </h2>
-            </Show>
-            <Show when={response()?._tag === "StaleSelection"}>
-              <>
-                <h2 ref={props.headingRef} tabIndex={-1}>
-                  Data rute telah diperbarui
-                </h2>
-                <p>
-                  Teks tempat tetap tersimpan. Cari ulang salah satu tempat untuk menyegarkan
-                  pilihan.
-                </p>
-                <button type="button" onClick={props.onRefresh}>
-                  Segarkan pilihan tempat
-                </button>
-              </>
-            </Show>
-          </section>
-        )}
-      </Show>
-      <Show when={props.state._tag === "Failed" ? props.state : undefined}>
-        {(failed) => (
-          <section role="alert" {...stylex.props(styles.outcome)}>
-            <h2 ref={props.headingRef} tabIndex={-1}>
-              Panduan sedang tidak tersedia
-            </h2>
-            <p>{failed().message}</p>
-            <button type="button" onClick={props.onRetry}>
-              Coba lagi
-            </button>
-          </section>
-        )}
-      </Show>
-    </>
-  );
-}
-
-function NearbyCandidateSummary(props: {
-  readonly label: string;
-  readonly names: ReadonlyArray<string>;
-}) {
-  return (
-    <div {...stylex.props(styles.candidateSummary)}>
-      <strong>{props.label}</strong>
-      <span>{props.names.length === 0 ? "Tidak ada" : props.names.join(", ")}</span>
-    </div>
-  );
-}
+const phone = "@media (max-width: 759.98px)";
+const desktop = "@media (min-width: 760px)";
 
 const styles = stylex.create({
-  page: { backgroundColor: "#d8d2c0", color: "#152c3d", minHeight: "100dvh", position: "relative" },
-  mapStage: { height: "100dvh", inset: 0, position: "fixed", width: "100vw" },
-  mapPlaceholder: {
-    alignItems: "center",
-    backgroundColor: "#d8d2c0",
-    display: "flex",
-    flexDirection: "column",
-    gap: "0.8rem",
+  page: {
+    color: ink,
+    height: "100dvh",
     inset: 0,
-    justifyContent: "center",
+    overflow: "hidden",
+    position: "fixed",
+    width: "100vw",
+  },
+  mapLoading: {
+    backgroundColor: "#eef0f2",
+    color: "#5b6773",
+    display: "grid",
+    fontSize: "0.8125rem",
+    inset: 0,
+    placeItems: "center",
+    position: "absolute",
+  },
+  visuallyHidden: {
+    clipPath: "inset(50%)",
+    height: "1px",
     overflow: "hidden",
     position: "absolute",
-    textAlign: "center",
+    whiteSpace: "nowrap",
+    width: "1px",
   },
-  mapGrid: {
-    backgroundImage:
-      "linear-gradient(#b8b4a6 1px, transparent 1px), linear-gradient(90deg, #b8b4a6 1px, transparent 1px)",
-    backgroundSize: "32px 32px",
-    inset: 0,
-    opacity: 0.7,
-    position: "absolute",
-  },
-  controlPanel: {
-    backgroundColor: "#fff8e8",
-    border: "1px solid #152c3d",
-    boxShadow: "6px 6px 0 #152c3d",
-    left: "clamp(1rem, 4vw, 3rem)",
-    padding: "0.9rem",
-    position: "relative",
-    top: "1.5rem",
-    width: "min(28rem, calc(100vw - 2rem))",
-    zIndex: 5,
-    "@media (max-width: 700px)": {
-      boxShadow: "3px 3px 0 #152c3d",
-      left: "0.5rem",
-      padding: "0.5rem",
-      top: "0.5rem",
-      width: "calc(100vw - 1rem)",
-    },
-  },
-  header: {
-    alignItems: "center",
-    display: "flex",
-    gap: "0.7rem",
-    marginBottom: "0.7rem",
-    "@media (max-width: 700px)": { display: "none" },
-  },
-  roundel: {
-    alignItems: "center",
-    backgroundColor: "#e0442e",
-    border: "2px solid #152c3d",
-    borderRadius: "50%",
-    color: "#fff8e8",
-    display: "flex",
-    fontWeight: 900,
-    height: "2.7rem",
-    justifyContent: "center",
-    width: "2.7rem",
-  },
-  kicker: {
-    fontSize: "0.65rem",
-    fontWeight: 800,
-    letterSpacing: "0.08em",
-    margin: 0,
-    textTransform: "uppercase",
-  },
-  title: { fontSize: "1.8rem", letterSpacing: "-0.04em", margin: 0 },
-  endpointStack: { display: "grid", gap: "0.35rem", position: "relative" },
-  endpointField: { position: "relative" },
-  endpointLabel: {
-    display: "block",
-    fontSize: "0.68rem",
-    fontWeight: 900,
-    marginBottom: "0.25rem",
-    textTransform: "uppercase",
-    "@media (max-width: 700px)": { fontSize: "0.58rem", marginBottom: "0.1rem" },
-  },
-  endpointInput: {
-    backgroundColor: "#fffdf5",
-    border: "1px solid #152c3d",
-    borderRadius: 0,
-    color: "#152c3d",
-    font: "inherit",
-    minHeight: "3rem",
-    padding: "0.65rem 4.5rem 0.65rem 0.75rem",
-    width: "100%",
-    ":focus-visible": { outline: "3px solid #f5c542", outlineOffset: "2px" },
-    "@media (max-width: 700px)": {
-      minHeight: "2.4rem",
-      padding: "0.35rem 3.6rem 0.35rem 0.5rem",
-    },
-  },
-  selectedMark: {
-    color: "#28735a",
-    fontSize: "0.62rem",
-    fontWeight: 900,
-    position: "absolute",
-    right: "0.65rem",
-    textTransform: "uppercase",
-    top: "2.15rem",
-    "@media (max-width: 700px)": { right: "0.5rem", top: "1.65rem" },
-  },
-  reverseButton: {
-    alignItems: "center",
-    backgroundColor: "#f5c542",
-    border: "1px solid #152c3d",
-    borderRadius: "50%",
-    cursor: "pointer",
-    display: "flex",
-    fontSize: "1.1rem",
-    height: "2.2rem",
-    justifyContent: "center",
-    position: "absolute",
-    right: "0.7rem",
-    top: "4rem",
-    width: "2.2rem",
-    zIndex: 4,
-    "@media (max-width: 700px)": {
-      fontSize: "0.9rem",
-      height: "1.85rem",
-      right: "0.45rem",
-      top: "2.85rem",
-      width: "1.85rem",
-    },
-  },
-  resultPopover: {
-    backgroundColor: "#fff8e8",
-    border: "1px solid #152c3d",
-    boxShadow: "3px 3px 0 #152c3d",
-    left: 0,
-    marginTop: "0.25rem",
-    maxHeight: "min(26rem, calc(100dvh - 10rem))",
-    overflowY: "auto",
-    overscrollBehavior: "contain",
-    position: "absolute",
-    right: 0,
+  hidden: { display: "none" },
+  hiddenOnPhone: { display: { default: "block", [phone]: "none" } },
+  phoneOnly: { display: { default: "none", [phone]: "flex" } },
+
+  // Desktop: one side panel. Phone: floating top card plus a bottom sheet.
+  panel: {
+    backgroundColor: { default: "transparent", [desktop]: "#fff" },
+    bottom: { default: null, [desktop]: 0 },
+    boxShadow: { default: null, [desktop]: panelShadow },
+    display: { default: "contents", [desktop]: "flex" },
+    flexDirection: "column",
+    left: { default: null, [desktop]: 0 },
+    position: { default: null, [desktop]: "absolute" },
+    top: { default: null, [desktop]: 0 },
+    width: { default: null, [desktop]: `${sidePanelWidth}px` },
     zIndex: 10,
   },
-  searchStatus: { fontSize: "0.72rem", margin: 0, padding: "0.65rem" },
-  resultList: { listStyle: "none", margin: 0, padding: 0 },
-  resultButton: {
-    backgroundColor: "transparent",
-    border: 0,
-    borderTop: "1px solid #d8d2c0",
-    color: "#152c3d",
-    cursor: "pointer",
+  panelSearching: {
+    backgroundColor: "#fff",
+    bottom: 0,
+    boxShadow: { default: null, [desktop]: panelShadow },
     display: "flex",
-    flexDirection: "column",
-    minHeight: "3.3rem",
-    padding: "0.6rem",
-    textAlign: "left",
-    width: "100%",
-  },
-  activeResult: { backgroundColor: "#fff1bc" },
-  locationButton: {
-    backgroundColor: "#e7e0cf",
-    border: 0,
-    borderTop: "1px solid #152c3d",
-    cursor: "pointer",
-    fontWeight: 800,
-    minHeight: "2.75rem",
-    width: "100%",
-  },
-  retryButton: { minHeight: "2.75rem", width: "100%" },
-  routingStatus: {
-    alignItems: "center",
-    backgroundColor: "#152c3d",
-    bottom: "1rem",
-    color: "#fff8e8",
-    display: "flex",
-    fontSize: "0.75rem",
-    fontWeight: 800,
-    gap: "0.45rem",
-    left: "50%",
-    margin: 0,
-    padding: "0.45rem 0.7rem",
-    position: "fixed",
-    transform: "translateX(-50%)",
-    zIndex: 7,
-  },
-  loadingSpinner: {
-    animationDuration: "700ms",
-    animationIterationCount: "infinite",
-    animationName: stylex.keyframes({ to: { transform: "rotate(360deg)" } }),
-    animationTimingFunction: "linear",
-    border: "2px solid rgba(255, 248, 232, 0.38)",
-    borderRadius: "50%",
-    borderTopColor: "#fff8e8",
-    height: "0.85rem",
-    width: "0.85rem",
-    "@media (prefers-reduced-motion: reduce)": { animationName: "none" },
-  },
-  resultSheet: {
-    animationDuration: "220ms",
-    animationName: stylex.keyframes({
-      from: { transform: "translateY(100%)" },
-      to: { transform: "translateY(0)" },
-    }),
-    animationTimingFunction: "ease-out",
-    backgroundColor: "#fff8e8",
-    border: "1px solid #152c3d",
-    bottom: "1.5rem",
-    boxShadow: "6px 6px 0 #152c3d",
-    maxHeight: "min(72dvh, 44rem)",
-    overflowY: "auto",
-    padding: "0 0.65rem 0.65rem",
-    position: "fixed",
-    right: "1.5rem",
-    transition: "max-height 180ms ease",
-    width: "min(31rem, calc(100vw - 2rem))",
-    zIndex: 6,
-    "@media (max-width: 700px)": {
-      borderBottom: 0,
-      borderLeft: 0,
-      borderRight: 0,
-      bottom: 0,
-      boxShadow: "0 -4px 0 rgba(21, 44, 61, 0.22)",
-      left: 0,
-      maxHeight: "46dvh",
-      padding: "0 0.5rem 0.5rem",
-      right: 0,
-      width: "100%",
-    },
-    "@media (prefers-reduced-motion: reduce)": { animationName: "none", transition: "none" },
-  },
-  collapsedSheet: {
-    maxHeight: "7.25rem",
-    overflowY: "hidden",
-    "@media (max-width: 700px)": { maxHeight: "7.25rem" },
-  },
-  sheetHandle: {
-    alignItems: "center",
-    backgroundColor: "#fff8e8",
-    border: 0,
-    color: "#152c3d",
-    cursor: "pointer",
-    display: "flex",
-    flexDirection: "column",
-    fontSize: "0.65rem",
-    fontWeight: 800,
-    gap: "0.2rem",
-    minHeight: "2rem",
-    padding: "0.3rem",
-    position: "sticky",
+    left: 0,
+    position: { default: "fixed", [desktop]: "absolute" },
+    right: { default: 0, [desktop]: null },
     top: 0,
-    width: "100%",
-    zIndex: 2,
+    zIndex: 30,
+  },
+  topCard: {
+    backgroundColor: "#fff",
+    borderBottomColor: hairline,
+    borderBottomStyle: { default: "none", [desktop]: "solid" },
+    borderBottomWidth: "1px",
+    borderRadius: { default: "1rem", [desktop]: 0 },
+    boxShadow: { default: panelShadow, [desktop]: "none" },
+    left: { default: "0.5rem", [desktop]: null },
+    padding: { default: "0.375rem 0.25rem 0.375rem 0.5rem", [desktop]: "1rem 0.75rem 1rem 1rem" },
+    position: { default: "fixed", [desktop]: "static" },
+    right: { default: "0.5rem", [desktop]: null },
+    top: { default: "0.5rem", [desktop]: null },
+    zIndex: 20,
+  },
+  topCardSearching: {
+    borderBottomStyle: "solid",
+    borderRadius: 0,
+    boxShadow: "none",
+    left: null,
+    padding: { default: "0.5rem 0.25rem 0.5rem 0.25rem", [desktop]: "1rem 0.75rem 1rem 1rem" },
+    position: "static",
+    right: null,
+    top: null,
+  },
+  brand: {
+    alignItems: "center",
+    display: { default: "none", [desktop]: "flex" },
+    gap: "0.625rem",
+    marginBottom: "0.875rem",
+  },
+  brandMark: {
+    alignItems: "center",
+    backgroundColor: accent,
+    borderRadius: "0.625rem",
+    color: "#fff",
+    display: "flex",
+    height: "2.125rem",
+    justifyContent: "center",
+    width: "2.125rem",
+  },
+  brandTitle: { fontSize: "1rem", fontWeight: 700, lineHeight: 1.2, margin: 0 },
+  brandSub: { color: muted, display: "block", fontSize: "0.75rem" },
+  fieldsRow: { alignItems: "center", display: "flex", gap: "0.25rem" },
+  fields: { display: "grid", flexGrow: 1, minWidth: 0, position: "relative" },
+  fieldRow: {
+    alignItems: "center",
+    borderRadius: "0.625rem",
+    display: "flex",
+    gap: "0.25rem",
+    paddingLeft: "0.625rem",
+    transition: "background-color 120ms ease",
+  },
+  fieldRowActive: { backgroundColor: "#f0f3f6" },
+  fieldConnector: {
+    borderLeftColor: "#b7c0c9",
+    borderLeftStyle: "dotted",
+    borderLeftWidth: "2px",
+    height: "0.875rem",
+    left: "calc(0.625rem + 4px)",
+    position: "absolute",
+    top: "calc(50% - 0.4375rem)",
+  },
+  fieldMarker: { borderRadius: "999px", flexShrink: 0, height: "0.625rem", width: "0.625rem" },
+  originMarker: { borderColor: ink, borderStyle: "solid", borderWidth: "2.5px" },
+  destinationMarker: { backgroundColor: destinationRed },
+  input: {
+    backgroundColor: "transparent",
+    borderWidth: 0,
+    color: ink,
+    flexGrow: 1,
+    font: "inherit",
+    fontSize: "1rem",
+    minHeight: "2.75rem",
+    minWidth: 0,
+    outline: "none",
+    padding: "0 0.5rem",
+    textOverflow: "ellipsis",
+    "::placeholder": { color: "#7c8894" },
+  },
+  inputChosen: { fontWeight: 550 },
+  iconButton: {
+    alignItems: "center",
+    backgroundColor: "transparent",
+    borderRadius: "999px",
+    borderWidth: 0,
+    color: muted,
+    cursor: "pointer",
+    display: "flex",
+    flexShrink: 0,
+    height: "2.5rem",
+    justifyContent: "center",
+    width: "2.5rem",
+    ":hover": { backgroundColor: "#eef1f4", color: ink },
+    ":focus-visible": { outline: `2px solid ${accent}`, outlineOffset: "1px" },
+  },
+  clearButton: { height: "2.25rem", width: "2.25rem" },
+  swapButton: { color: ink },
+  suggestions: {
+    flexGrow: 1,
+    overflowY: "auto",
+    overscrollBehavior: "contain",
+    padding: { default: "0.5rem 0.5rem 1.5rem", [desktop]: "0.5rem 0.75rem 1.5rem" },
+  },
+  sheet: {
+    backgroundColor: "#fff",
+    borderRadius: { default: "1rem 1rem 0 0", [desktop]: 0 },
+    bottom: { default: 0, [desktop]: null },
+    boxShadow: { default: "0 -2px 16px rgba(16, 24, 40, 0.16)", [desktop]: "none" },
+    display: "flex",
+    flexDirection: "column",
+    flexGrow: 1,
+    left: { default: 0, [desktop]: null },
+    maxHeight: { default: "var(--sheet-max)", [desktop]: "none" },
+    minHeight: 0,
+    position: { default: "fixed", [desktop]: "static" },
+    right: { default: 0, [desktop]: null },
+    transition: {
+      default: "max-height 220ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+      [desktop]: "none",
+      "@media (prefers-reduced-motion: reduce)": "none",
+    },
+    zIndex: 15,
+  },
+  sheetDragging: { transition: "none" },
+  sheetHiddenOnPhone: { display: { default: "none", [desktop]: "flex" } },
+  grabberZone: {
+    alignItems: "center",
+    cursor: "grab",
+    display: { default: "flex", [desktop]: "none" },
+    flexShrink: 0,
+    justifyContent: "center",
+    minHeight: "1.5rem",
+    touchAction: "none",
   },
   grabber: {
-    backgroundColor: "#78909c",
+    backgroundColor: "#cdd4db",
     borderRadius: "999px",
-    height: "0.22rem",
-    width: "2.4rem",
+    height: "0.25rem",
+    width: "2.25rem",
   },
-  outcome: { margin: 0, padding: 0 },
-  candidateSummary: {
+  sheetBody: {
+    flexGrow: 1,
+    minHeight: 0,
+    overflowY: "auto",
+    overscrollBehavior: "contain",
+    padding: { default: "0 1rem calc(1rem + env(safe-area-inset-bottom))", [desktop]: "1rem" },
+  },
+  intro: { color: muted, display: "grid", fontSize: "0.875rem", gap: "0.75rem", lineHeight: 1.5 },
+  introLead: { color: ink, margin: 0 },
+  introList: {
+    display: { default: "none", [desktop]: "grid" },
+    gap: "0.25rem",
+    margin: 0,
+    paddingLeft: "1.1rem",
+  },
+  introCoverage: { fontSize: "0.8125rem", margin: 0 },
+  pickBanner: {
+    alignItems: "center",
+    backgroundColor: ink,
+    borderRadius: "999px",
+    boxShadow: panelShadow,
+    color: "#fff",
     display: "flex",
-    flexDirection: "column",
-    fontSize: "0.72rem",
-    marginBlock: "0.45rem",
+    fontSize: "0.875rem",
+    gap: "0.5rem",
+    left: {
+      default: "50%",
+      [desktop]: `calc(${sidePanelWidth}px + (100vw - ${sidePanelWidth}px) / 2)`,
+    },
+    maxWidth: "calc(100vw - 1rem)",
+    padding: "0.4rem 0.4rem 0.4rem 0.9rem",
+    position: "fixed",
+    top: "0.75rem",
+    transform: "translateX(-50%)",
+    zIndex: 25,
+  },
+  pickText: { whiteSpace: "nowrap" },
+  pickCancel: {
+    backgroundColor: "rgba(255, 255, 255, 0.16)",
+    borderRadius: "999px",
+    borderWidth: 0,
+    color: "#fff",
+    cursor: "pointer",
+    font: "inherit",
+    fontWeight: 600,
+    minHeight: "2rem",
+    padding: "0 0.8rem",
+  },
+  contextMenu: {
+    backgroundColor: "#fff",
+    borderRadius: "0.75rem",
+    boxShadow: panelShadow,
+    display: "grid",
+    minWidth: "12rem",
+    padding: "0.3rem",
+    position: "fixed",
+    transform: "translate(-50%, 0.5rem)",
+    zIndex: 26,
+  },
+  contextTitle: { color: muted, fontSize: "0.75rem", margin: 0, padding: "0.35rem 0.6rem" },
+  contextItem: {
+    alignItems: "center",
+    backgroundColor: "transparent",
+    borderRadius: "0.5rem",
+    borderWidth: 0,
+    color: ink,
+    cursor: "pointer",
+    display: "flex",
+    font: "inherit",
+    fontSize: "0.9375rem",
+    gap: "0.6rem",
+    minHeight: "2.5rem",
+    padding: "0 0.6rem",
+    textAlign: "left",
+    ":hover": { backgroundColor: "#f0f3f6" },
+  },
+  notice: {
+    backgroundColor: ink,
+    borderRadius: "0.625rem",
+    bottom: { default: "calc(var(--notice-offset, 0px) + 1rem)", [desktop]: "1.5rem" },
+    color: "#fff",
+    fontSize: "0.875rem",
+    left: {
+      default: "50%",
+      [desktop]: `calc(${sidePanelWidth}px + (100vw - ${sidePanelWidth}px) / 2)`,
+    },
+    maxWidth: "min(26rem, calc(100vw - 2rem))",
+    padding: "0.7rem 1rem",
+    position: "fixed",
+    transform: "translateX(-50%)",
+    zIndex: 40,
   },
 });

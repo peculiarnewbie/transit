@@ -1,0 +1,5 @@
+fare_id,price,currency_type,payment_method,transfers,transfer_duration
+FP2,3500,IDR,0,1,10800
+PP,20000,IDR,0,,10800
+GR,0,IDR,0,,10800
+UNUSED,25000,IDR,0,,10800

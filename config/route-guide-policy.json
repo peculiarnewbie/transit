@@ -1,0 +1,41 @@
+{
+  "transferPenaltyMeters": 3000,
+  "walkWeight": 3,
+  "accessWalkWeight": 3,
+  "directionFallbackPenaltyMeters": 1500,
+  "variantLinePenaltyMeters": 200,
+  "transferHubPenaltyMetersPerUnit": 20,
+  "unknownRideMetersPerStop": 600,
+  "maximumCostRatio": 1.6,
+  "maximumCostSlackMeters": 3000,
+  "fewestTransfersMaximumCostRatio": 2.5,
+  "maximumTransferWalks": 2,
+  "selectedStopNeighborRadiusMeters": 500,
+  "selectedStopNeighborMaximum": 4,
+  "selectedStopNeighborPenaltyMeters": 1500,
+  "candidateDistanceQuantumMeters": 25,
+  "deepenWhileCheaperPossible": true,
+  "maximumExtraTransferDepth": 1,
+  "searchStateBudget": 20000,
+  "searchWorkRatio": 1.5,
+  "includedLineClasses": [
+    "brt-trunk",
+    "brt-branch",
+    "urban-feeder",
+    "feeder-minibus",
+    "commuter-regional",
+    "premium",
+    "tourist",
+    "shuttle",
+    "residential"
+  ],
+  "lineClassPenaltyMeters": {
+    "premium": 6000,
+    "tourist": 8000,
+    "shuttle": 1500
+  },
+  "limitedServicePenaltyMeters": 4000,
+  "excludeLinesWithRoadsideStops": false,
+  "roadsideStopPolicy": "allow",
+  "roadsideStopPenaltyMeters": 1000
+}

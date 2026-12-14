@@ -4,6 +4,7 @@ import { Effect, ManagedRuntime } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { ApplicationRuntime } from "./application.js";
+import { GuideResultCache } from "./guide-result-cache.js";
 import { RouteHelperQuery } from "./route-helper-query.js";
 
 const networkBase = "https://transit.test/artifacts/";
@@ -296,32 +297,24 @@ describe("route-helper production composition", () => {
       expect(first.origin.placeName).toBe("Grogol");
       expect(first.destination.placeName).toBe("Semanggi");
       expect(first.metrics.originCandidateDistanceMeters).toBe(0);
-      expect(
-        result.forward.alternatives.every(
-          (alternative) =>
-            alternative.origin.placeName === "Grogol" &&
-            alternative.destination.placeName === "Semanggi",
-        ),
-      ).toBe(true);
-      expect(
-        result.forward.alternatives.some(
-          (alternative) => alternative.origin.placeName === "Grogol Reformasi",
-        ),
-      ).toBe(false);
+      // Neighbouring stops may be offered, but never silently: any other
+      // boarding or alighting place carries a disclosed connector distance.
+      for (const alternative of result.forward.alternatives) {
+        if (alternative.origin.placeName !== "Grogol")
+          expect(alternative.metrics.originCandidateDistanceMeters).toBeGreaterThan(0);
+        if (alternative.destination.placeName !== "Semanggi")
+          expect(alternative.metrics.destinationCandidateDistanceMeters).toBeGreaterThan(0);
+      }
       expect(first.rideGeometry.length).toBeGreaterThan(0);
       expect(first.rideSegments.length).toBeGreaterThan(0);
       expect(first.rideSegments[0]?.color).toMatch(/^#[0-9a-f]{6}$/i);
     }
     expect(result.reverse._tag).toBe("GuidesFound");
     if (result.reverse._tag === "GuidesFound") {
-      expect(
-        result.reverse.alternatives.every(
-          (alternative) =>
-            alternative.origin.placeName === "Semanggi" &&
-            alternative.destination.placeName === "Grogol",
-        ),
-      ).toBe(true);
-      expect(result.reverse.alternatives[0]?.metrics.destinationCandidateDistanceMeters).toBe(0);
+      const first = result.reverse.alternatives[0]!;
+      expect(first.origin.placeName).toBe("Semanggi");
+      expect(first.destination.placeName).toBe("Grogol");
+      expect(first.metrics.destinationCandidateDistanceMeters).toBe(0);
     }
     await runtime.dispose();
   }, 120_000);
@@ -381,22 +374,27 @@ describe("route-helper production composition", () => {
 
     expect(result._tag).toBe("GuidesFound");
     if (result._tag === "GuidesFound") {
-      expect(
-        result.alternatives.every(
-          (alternative) =>
-            alternative.origin.placeName === "Grogol Reformasi" &&
-            alternative.destination.placeName === "Blok M" &&
-            alternative.metrics.originCandidateDistanceMeters === 0 &&
-            alternative.metrics.destinationCandidateDistanceMeters === 0,
-        ),
-      ).toBe(true);
+      for (const alternative of result.alternatives) {
+        if (alternative.origin.placeName !== "Grogol Reformasi")
+          expect(alternative.metrics.originCandidateDistanceMeters).toBeGreaterThan(0);
+        if (alternative.destination.placeName !== "Blok M")
+          expect(alternative.metrics.destinationCandidateDistanceMeters).toBeGreaterThan(0);
+      }
       const first = result.alternatives[0]!;
       expect(first.origin.placeName).toBe("Grogol Reformasi");
       expect(first.destination.placeName).toBe("Blok M");
       expect(first.transferCount).toBe(1);
       expect(first.rideSteps).toHaveLength(2);
       expect(first.rideSteps[0]?.lineBadges).toEqual(["3F"]);
-      expect(first.rideSteps[1]?.lineBadges).toEqual(["1"]);
+      // 3F > 1 via Senayan and 3F > SH2 walking into Blok M Jalur 6 cost within
+      // ~50 m of each other; either may lead, but corridor 1 must be offered.
+      expect(
+        result.alternatives.some(
+          (alternative) =>
+            alternative.rideSteps[0]?.lineBadges.includes("3F") &&
+            alternative.rideSteps[1]?.lineBadges.includes("1"),
+        ),
+      ).toBe(true);
       expect(first.metrics.journeyDistanceMeters).toBeGreaterThan(0);
       const passengerJourneys = result.alternatives.map((alternative) =>
         JSON.stringify(
@@ -477,4 +475,216 @@ describe("route-helper production composition", () => {
     }
     await runtime.dispose();
   }, 120_000);
+
+  describe("recommendation regressions", () => {
+    // Trips where the former lexicographic ranking or labels misled passengers.
+    const guideBetween = (originName: string, destinationName: string) => {
+      const runtime = ManagedRuntime.make(
+        ApplicationRuntime.helperLayerWith({
+          networkManifestUrl,
+          placesManifestUrl,
+          fetch: productionFetch,
+        }),
+      );
+      return runtime
+        .runPromise(
+          Effect.gen(function* () {
+            const query = yield* RouteHelperQuery.Service;
+            const transitPlace = function* (name: string) {
+              const search = yield* query.searchPlaces({ text: name, limit: 10 });
+              const place =
+                search._tag === "Matches"
+                  ? search.results.find(
+                      (result) =>
+                        result.resultKind === "TransitPlace" &&
+                        result.displayLabel.toLowerCase() === name.toLowerCase(),
+                    )
+                  : undefined;
+              if (place?.transitPlaceId === undefined)
+                return yield* Effect.die(`No transit place named ${name}`);
+              return {
+                selected: {
+                  placeId: place.placeId,
+                  displayLabel: place.displayLabel,
+                  resultKind: place.resultKind,
+                  artifactVersion: search.placesArtifactVersion,
+                  transitPlaceId: place.transitPlaceId,
+                },
+                candidate: {
+                  transitPlaceId: place.transitPlaceId,
+                  primaryName: place.displayLabel,
+                  geographicDistanceMeters: 0,
+                },
+                versions: search,
+              };
+            };
+            const origin = yield* transitPlace(originName);
+            const destination = yield* transitPlace(destinationName);
+            return yield* query.guide({
+              origin: origin.selected,
+              destination: destination.selected,
+              originCandidates: [origin.candidate],
+              destinationCandidates: [destination.candidate],
+              networkArtifactVersion: origin.versions.networkArtifactVersion,
+              placesArtifactVersion: origin.versions.placesArtifactVersion,
+              maximumTransfers: 3,
+              maximumAlternatives: 4,
+            });
+          }),
+        )
+        .finally(() => runtime.dispose());
+    };
+    const directionLabelsNamingBoardingPlace = (
+      alternatives: ReadonlyArray<{
+        readonly rideSteps: ReadonlyArray<{
+          readonly boardingPlaceName: string;
+          readonly lineOptions: ReadonlyArray<{ readonly directionLabel: string }>;
+        }>;
+      }>,
+    ) =>
+      alternatives.flatMap((alternative) =>
+        alternative.rideSteps.flatMap((step) =>
+          step.lineOptions
+            .map((option) => option.directionLabel)
+            .filter((label) => label.toLowerCase().includes(step.boardingPlaceName.toLowerCase())),
+        ),
+      );
+
+    it("rides corridor 1 directly from Blok M towards Kota", async () => {
+      const result = await guideBetween("Blok M", "Kota");
+      expect(result._tag).toBe("GuidesFound");
+      if (result._tag !== "GuidesFound") return;
+      const top = result.alternatives[0]!;
+      expect(top.transferCount).toBe(0);
+      expect(top.rideSteps[0]?.lineBadges).toContain("1");
+    }, 120_000);
+
+    it("does not detour 17 km for a 3 km trip to avoid a road crossing", async () => {
+      const result = await guideBetween("Sari Pan Pacific", "Pasar Baru Timur");
+      expect(result._tag).toBe("GuidesFound");
+      if (result._tag !== "GuidesFound") return;
+      expect(result.alternatives[0]!.metrics.journeyDistanceMeters).toBeLessThan(6_000);
+      expect(directionLabelsNamingBoardingPlace(result.alternatives)).toEqual([]);
+    }, 120_000);
+
+    it("does not recommend a 50 km ride for an 8 km trip", async () => {
+      const result = await guideBetween("Danau Tmp Kalibata", "RS Bhakti Mulia");
+      expect(result._tag).toBe("GuidesFound");
+      if (result._tag !== "GuidesFound") return;
+      expect(result.alternatives[0]!.metrics.journeyDistanceMeters).toBeLessThan(20_000);
+    }, 120_000);
+
+    it("labels out-and-back lines by the end ahead of the passenger", async () => {
+      const result = await guideBetween("Ragunan", "Harmoni");
+      expect(result._tag).toBe("GuidesFound");
+      if (result._tag !== "GuidesFound") return;
+      expect(directionLabelsNamingBoardingPlace(result.alternatives)).toEqual([]);
+    }, 120_000);
+  });
+
+  describe("result caching", () => {
+    it("serves repeated and nearby-pin trips from cache with exact distances", async () => {
+      const runtime = ManagedRuntime.make(
+        ApplicationRuntime.helperLayerWith({
+          networkManifestUrl,
+          placesManifestUrl,
+          fetch: productionFetch,
+        }),
+      );
+      const outcome = await runtime
+        .runPromise(
+          Effect.gen(function* () {
+            const query = yield* RouteHelperQuery.Service;
+            const cache = yield* GuideResultCache.Service;
+            const versions = yield* query.versions();
+            const kota = yield* query.searchPlaces({ text: "Kota", limit: 10 });
+            const destination =
+              kota._tag === "Matches"
+                ? kota.results.find(
+                    (result) =>
+                      result.resultKind === "TransitPlace" && result.displayLabel === "Kota",
+                  )
+                : undefined;
+            if (destination?.transitPlaceId === undefined)
+              return yield* Effect.die("No transit place named Kota");
+            const coordinate = { latitude: -6.2436, longitude: 106.8007 };
+            const nearby = yield* query.nearbyTransit({
+              coordinate,
+              radiusMeters: 600,
+              maxCount: 3,
+            });
+            if (nearby._tag !== "Choices") return yield* Effect.die("No stops near the pin");
+            const stops = nearby.choices.slice(0, 2);
+            // Distances differ per pin but round to the same 25 m buckets.
+            const pinGuide = (label: string, distances: ReadonlyArray<number>) =>
+              query.guide({
+                origin: {
+                  placeId: `coordinate:map:${label}`,
+                  displayLabel: "Titik di peta",
+                  resultKind: "MapPoint",
+                  artifactVersion: versions.placesArtifactVersion,
+                  coordinate,
+                },
+                destination: {
+                  placeId: destination.placeId,
+                  displayLabel: destination.displayLabel,
+                  resultKind: destination.resultKind,
+                  artifactVersion: versions.placesArtifactVersion,
+                  transitPlaceId: destination.transitPlaceId,
+                },
+                originCandidates: stops.map((stop, index) => ({
+                  transitPlaceId: stop.transitPlaceId,
+                  primaryName: stop.primaryName,
+                  geographicDistanceMeters: distances[index]!,
+                })),
+                destinationCandidates: [
+                  {
+                    transitPlaceId: destination.transitPlaceId,
+                    primaryName: destination.displayLabel,
+                    geographicDistanceMeters: 0,
+                  },
+                ],
+                networkArtifactVersion: versions.networkArtifactVersion,
+                placesArtifactVersion: versions.placesArtifactVersion,
+                maximumTransfers: 3,
+                maximumAlternatives: 4,
+              });
+            const first = yield* pinGuide("a", [105, 210]);
+            const repeated = yield* pinGuide("a", [105, 210]);
+            const nearbyPin = yield* pinGuide("b", [110, 205]);
+            return { first, repeated, nearbyPin, stops, stats: cache.stats() };
+          }),
+        )
+        .finally(() => runtime.dispose());
+
+      expect(outcome.stats).toMatchObject({ computed: 1, memoryHits: 2 });
+      expect(outcome.first._tag).toBe("GuidesFound");
+      expect(outcome.nearbyPin._tag).toBe("GuidesFound");
+      if (outcome.first._tag !== "GuidesFound" || outcome.nearbyPin._tag !== "GuidesFound") return;
+      expect(outcome.repeated).toEqual(outcome.first);
+      expect(outcome.nearbyPin.alternatives.map((alternative) => alternative.id)).toEqual(
+        outcome.first.alternatives.map((alternative) => alternative.id),
+      );
+      const exact = new Map(
+        outcome.stops.map((stop, index) => [
+          stop.transitPlaceId,
+          [
+            [105, 210],
+            [110, 205],
+          ].map((d) => d[index]),
+        ]),
+      );
+      let checked = 0;
+      for (const [pin, response] of [outcome.first, outcome.nearbyPin].entries()) {
+        for (const alternative of response.alternatives) {
+          const shown = alternative.metrics.originCandidateDistanceMeters;
+          if (shown === undefined) continue;
+          expect(shown).toBe(exact.get(alternative.origin.transitPlaceId)?.[pin]);
+          expect(alternative.alternative.metrics.originCandidateDistanceMeters).toBe(shown);
+          checked += 1;
+        }
+      }
+      expect(checked).toBeGreaterThan(0);
+    }, 120_000);
+  });
 });

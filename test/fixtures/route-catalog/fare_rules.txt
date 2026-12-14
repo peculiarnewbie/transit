@@ -1,0 +1,3 @@
+fare_id,route_id,origin_id,destination_id,contains_id
+FP2,1,,,
+PP,L13E,,,

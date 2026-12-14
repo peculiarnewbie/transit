@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "2",
+  "generatedAt": "2026-06-30T00:00:00.000Z",
+  "routes": [
+    {
+      "id": "gtfs:transjakarta:route:1",
+      "shortName": "1",
+      "longName": "Alpha - Beta",
+      "color": "112233"
+    },
+    {
+      "id": "gtfs:transjakarta:route:L13E",
+      "shortName": "L13E",
+      "longName": "Alpha - Road (Express)",
+      "color": "332211"
+    },
+    {
+      "id": "gtfs:transjakarta:route:SAB",
+      "shortName": "SAB",
+      "longName": "Shuttle",
+      "color": "000000"
+    }
+  ],
+  "stops": [
+    {
+      "id": "gtfs:transjakarta:stop:H1P"
+    },
+    {
+      "id": "gtfs:transjakarta:stop:G1"
+    },
+    {
+      "id": "gtfs:transjakarta:stop:G2"
+    },
+    {
+      "id": "gtfs:transjakarta:stop:B1"
+    },
+    {
+      "id": "gtfs:transjakarta:stop:B2"
+    },
+    {
+      "id": "gtfs:transjakarta:stop:P1"
+    },
+    {
+      "id": "gtfs:transjakarta:stop:H2P"
+    }
+  ],
+  "patterns": [
+    {
+      "id": "p1",
+      "routeId": "gtfs:transjakarta:route:1",
+      "stopIds": [
+        "gtfs:transjakarta:stop:G1",
+        "gtfs:transjakarta:stop:B1",
+        "gtfs:transjakarta:stop:G2"
+      ]
+    },
+    {
+      "id": "p2",
+      "routeId": "gtfs:transjakarta:route:L13E",
+      "stopIds": ["gtfs:transjakarta:stop:G1", "gtfs:transjakarta:stop:B1"]
+    },
+    {
+      "id": "p3",
+      "routeId": "gtfs:transjakarta:route:SAB",
+      "stopIds": ["gtfs:transjakarta:stop:P1", "gtfs:transjakarta:stop:B1"]
+    }
+  ],
+  "trips": [
+    {
+      "id": "gtfs:transjakarta:trip:t1",
+      "patternId": "p1",
+      "serviceId": "gtfs:transjakarta:service:SH"
+    },
+    {
+      "id": "gtfs:transjakarta:trip:t2",
+      "patternId": "p2",
+      "serviceId": "gtfs:transjakarta:service:HK"
+    },
+    {
+      "id": "gtfs:transjakarta:trip:t3",
+      "patternId": "p3",
+      "serviceId": "gtfs:transjakarta:service:OLD"
+    },
+    {
+      "id": "gtfs:transjakarta:trip:t4",
+      "patternId": "p3",
+      "serviceId": "gtfs:transjakarta:service:SH"
+    }
+  ]
+}

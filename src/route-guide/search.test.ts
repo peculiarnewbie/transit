@@ -5,6 +5,8 @@ import { itEffect } from "../testing/effect.js";
 import { topologyNetwork } from "./fixtures.js";
 import { compileGuideGraph, type GuideGraph, placeIdForStop } from "./graph.js";
 import { compareAlternatives, searchGuidePaths } from "./search.js";
+import { defaultGuidePolicy, guideCost, type GuidePolicy } from "./guide-policy.js";
+import type { LineProfile } from "./line-profile.js";
 import { GuideSearchExceeded, type RouteGuideQuery } from "./model.js";
 
 const queryFor = (
@@ -119,25 +121,39 @@ describe("route-guide search", () => {
   );
 
   itEffect(
-    "keeps a distinct transfer strategy alongside a shorter direct ride",
+    "keeps a distinct transfer strategy alongside a shorter direct ride when it is competitive",
     Effect.gen(function* () {
       const graph = yield* compileGraph();
-      const result = yield* searchGuidePaths(
-        graph,
-        queryFor(graph, "stop:choice-origin", "stop:choice-destination", {
-          maximumTransfers: 1,
-        }),
-      );
-      expect(result._tag).toBe("GuidesFound");
-      if (result._tag !== "GuidesFound") return;
-      const lineSequences = result.alternatives.map((alternative) =>
-        alternative.rideSteps
-          .map((step) => step.lineOptions.map((option) => option.passengerLineName).join("/"))
-          .join(">"),
-      );
-      expect(lineSequences).toContain("CD");
-      expect(lineSequences).toContain("CA>CB");
-      expect(result.alternatives[0]?.rideSteps).toHaveLength(1);
+      const sequencesWith = (policy: RouteGuideQuery["policy"]) =>
+        searchGuidePaths(
+          graph,
+          queryFor(graph, "stop:choice-origin", "stop:choice-destination", {
+            maximumTransfers: 1,
+            ...(policy === undefined ? {} : { policy }),
+          }),
+        ).pipe(
+          Effect.map((result) =>
+            result._tag !== "GuidesFound"
+              ? []
+              : result.alternatives.map((alternative) =>
+                  alternative.rideSteps
+                    .map((step) =>
+                      step.lineOptions.map((option) => option.passengerLineName).join("/"),
+                    )
+                    .join(">"),
+                ),
+          ),
+        );
+      const lenient = yield* sequencesWith({ ...defaultGuidePolicy, maximumCostRatio: 10 });
+      expect(lenient[0]).toBe("CD");
+      expect(lenient).toContain("CA>CB");
+      // By default a strategy costing far more than the best is not offered.
+      const strict = yield* sequencesWith({
+        ...defaultGuidePolicy,
+        maximumCostRatio: 1,
+        maximumCostSlackMeters: 0,
+      });
+      expect(strict).toEqual(["CD"]);
     }),
   );
 
@@ -313,6 +329,36 @@ describe("route-guide search", () => {
   );
 
   itEffect(
+    "trades the least promising pending states for better ones under a tight budget",
+    Effect.gen(function* () {
+      const graph = yield* compileGraph();
+      const withWorkRatio = (searchWorkRatio: number) =>
+        searchGuidePaths(
+          graph,
+          queryFor(graph, "stop:A", "stop:F", {
+            maximumAlternatives: 1,
+            maximumExpandedStates: 10,
+            policy: { ...defaultGuidePolicy, searchWorkRatio },
+          }),
+        );
+      const unlimited = yield* searchGuidePaths(
+        graph,
+        queryFor(graph, "stop:A", "stop:F", { maximumAlternatives: 1 }),
+      );
+      // Refusing new states once ten are generated never reaches F.
+      const refused = yield* withWorkRatio(1).pipe(Effect.flip);
+      expect(refused).toBeInstanceOf(GuideSearchExceeded);
+      // Generating 15 through a queue of ten keeps the states that lead there.
+      const traded = yield* withWorkRatio(1.5);
+      expect(traded._tag).toBe("GuidesFound");
+      if (traded._tag !== "GuidesFound" || unlimited._tag !== "GuidesFound") return;
+      expect(guideCost(traded.alternatives[0]!.metrics, defaultGuidePolicy)).toBe(
+        guideCost(unlimited.alternatives[0]!.metrics, defaultGuidePolicy),
+      );
+    }),
+  );
+
+  itEffect(
     "rejects identical origin and destination place sets",
     Effect.gen(function* () {
       const graph = yield* compileGraph();
@@ -322,4 +368,165 @@ describe("route-guide search", () => {
       expect(result.reason).toMatch(/same transit place/i);
     }),
   );
+
+  describe("line-category levers", () => {
+    const profile = (
+      lineClass: LineProfile["lineClass"],
+      overrides: Partial<LineProfile> = {},
+    ) => ({
+      lineClass,
+      fareIdr: 3_500,
+      premiumFare: false,
+      limitedDays: false,
+      days: [],
+      limitedHours: false,
+      firstStartSeconds: null,
+      lastEndSeconds: null,
+      halteNetwork: "entirely" as const,
+      roadsideStops: 0,
+      unknownStops: 0,
+      ...overrides,
+    });
+    const catalogGraph = (
+      lines: Record<string, LineProfile>,
+      stops: Record<string, "h" | "r"> = {},
+    ) =>
+      compileGuideGraph({
+        snapshot: topologyNetwork,
+        sourceArtifactVersion: "fixture-topology-v1",
+        lineCatalog: {
+          schemaVersion: "1",
+          catalogVersion: "fixture",
+          networkSha256: "0".repeat(64),
+          lines,
+          stops,
+        },
+      });
+    const lenient = { ...defaultGuidePolicy, maximumCostRatio: 10, maximumCostSlackMeters: 20_000 };
+    const sequences = (graph: GuideGraph, policy: GuidePolicy) =>
+      searchGuidePaths(
+        graph,
+        queryFor(graph, "stop:choice-origin", "stop:choice-destination", {
+          maximumTransfers: 1,
+          policy,
+        }),
+      ).pipe(
+        Effect.map((result) =>
+          result._tag !== "GuidesFound"
+            ? []
+            : result.alternatives.map((alternative) =>
+                alternative.rideSteps
+                  .map((step) =>
+                    step.lineOptions.map((option) => option.passengerLineName).join("/"),
+                  )
+                  .join(">"),
+              ),
+        ),
+      );
+
+    itEffect(
+      "excludes line classes outside the included set",
+      Effect.gen(function* () {
+        const graph = yield* catalogGraph({
+          "route:choice-direct": profile("premium"),
+          "route:choice-first": profile("brt-trunk"),
+          "route:choice-second": profile("brt-branch"),
+        });
+        const brtOnly = yield* sequences(graph, {
+          ...lenient,
+          includedLineClasses: ["brt-trunk", "brt-branch"],
+        });
+        expect(brtOnly).toEqual(["CA>CB"]);
+      }),
+    );
+
+    itEffect(
+      "penalizes premium and limited-service lines without hiding them",
+      Effect.gen(function* () {
+        const graph = yield* catalogGraph({
+          "route:choice-direct": profile("premium", { premiumFare: true, limitedDays: true }),
+        });
+        const neutral = yield* sequences(graph, {
+          ...lenient,
+          lineClassPenaltyMeters: {},
+          limitedServicePenaltyMeters: 0,
+        });
+        expect(neutral[0]).toBe("CD");
+        const penalized = yield* sequences(graph, {
+          ...lenient,
+          lineClassPenaltyMeters: { premium: 10_000 },
+          limitedServicePenaltyMeters: 5_000,
+        });
+        expect(penalized[0]).toBe("CA>CB");
+        expect(penalized).toContain("CD");
+      }),
+    );
+
+    itEffect(
+      "can forbid lines with roadside stops or boarding at roadside stops",
+      Effect.gen(function* () {
+        const graph = yield* catalogGraph(
+          {
+            "route:choice-direct": profile("urban-feeder", { roadsideStops: 3 }),
+            "route:choice-first": profile("brt-trunk"),
+            "route:choice-second": profile("brt-trunk"),
+          },
+          { "stop:choice-transfer": "r" },
+        );
+        expect(
+          yield* sequences(graph, { ...lenient, excludeLinesWithRoadsideStops: true }),
+        ).toEqual(["CA>CB"]);
+        expect(yield* sequences(graph, { ...lenient, roadsideStopPolicy: "exclude" })).toEqual([
+          "CD",
+        ]);
+      }),
+    );
+  });
+
+  describe("deepening bounds", () => {
+    itEffect(
+      "reports only paths with at least the minimum transfer count",
+      Effect.gen(function* () {
+        const graph = yield* compileGraph();
+        const result = yield* searchGuidePaths(
+          graph,
+          queryFor(graph, "stop:A", "stop:F", { maximumTransfers: 2, minimumTransfers: 1 }),
+        );
+        expect(result._tag).toBe("GuidesFound");
+        if (result._tag !== "GuidesFound") return;
+        for (const alternative of result.alternatives)
+          expect(alternative.metrics.transferCount).toBeGreaterThanOrEqual(1);
+      }),
+    );
+
+    itEffect(
+      "keeps everything within the cost cut and expands no more states",
+      Effect.gen(function* () {
+        const graph = yield* compileGraph();
+        const query = queryFor(graph, "stop:A", "stop:F", { maximumTransfers: 2 });
+        const unbounded = yield* searchGuidePaths(graph, query);
+        expect(unbounded._tag).toBe("GuidesFound");
+        if (unbounded._tag !== "GuidesFound") return;
+        const best = unbounded.alternatives[0]!;
+        const cut = guideCost(best.metrics, defaultGuidePolicy);
+        const bounded = yield* searchGuidePaths(graph, { ...query, maximumCost: cut });
+        expect(bounded._tag).toBe("GuidesFound");
+        if (bounded._tag !== "GuidesFound") return;
+        expect(bounded.alternatives[0]?.id).toBe(best.id);
+        expect(bounded.expandedStates).toBeLessThanOrEqual(unbounded.expandedStates ?? 0);
+      }),
+    );
+
+    itEffect(
+      "finds nothing when the cut is below every path",
+      Effect.gen(function* () {
+        const graph = yield* compileGraph();
+        const result = yield* searchGuidePaths(
+          graph,
+          queryFor(graph, "stop:A", "stop:F", { maximumTransfers: 2, maximumCost: 1 }),
+        );
+        expect(result._tag).toBe("NoTopologicalRoute");
+      }),
+    );
+  });
 });

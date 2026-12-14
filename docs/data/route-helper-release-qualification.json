@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1",
-  "generatedAt": "2026-09-07T22:03:04.105Z",
+  "generatedAt": "2026-09-26T20:44:26.119Z",
   "artifacts": {
     "networkVersion": "bus-transjakarta-20260630-v2",
     "placesVersion": "places-jabodetabek-20260718-v1",
@@ -48,23 +48,23 @@
     ]
   },
   "performance": {
-    "coldCompositionMs": 6100.2831080000005,
-    "warmPlaceQueryP50Ms": 7.043260000000373,
-    "warmPlaceQueryP95Ms": 15.814814000001206,
-    "guideIndexMs": 4103,
+    "coldCompositionMs": 6745.541085999999,
+    "warmPlaceQueryP50Ms": 8.800084000000425,
+    "warmPlaceQueryP95Ms": 21.406279999999242,
+    "guideIndexMs": 4422,
     "guideQueryMs": {
-      "p50": 98,
-      "p95": 397,
-      "max": 1085
+      "p50": 89,
+      "p95": 236,
+      "max": 881
     },
     "maximumExpandedStates": 4470,
-    "apiLatencyP95Ms": 20.19991999999911
+    "apiLatencyP95Ms": 13.34333599999809
   },
   "payloads": {
     "maximumPlaceResponseBytes": 5154,
-    "routeGuideResponseBytes": 68891,
-    "initialAssetsGzipBytes": 95044,
-    "lazyMapAssetsGzipBytes": 284263
+    "routeGuideResponseBytes": 69565,
+    "initialAssetsGzipBytes": 102285,
+    "lazyMapAssetsGzipBytes": 284481
   },
   "gates": {
     "productionFixtureFallback": false,

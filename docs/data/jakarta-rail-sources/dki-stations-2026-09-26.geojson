@@ -1,1 +1,2426 @@
-{"features":[{"geometry":{"type":"Point","coordinates":[106.886767956562,-6.323699153569515],"crs":null},"id":232,"type":"Feature","properties":{"fid":232,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Ciracas","latitude":0,"kelas":"STASIUN LRT - JABODEBEK","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.88445369004056,-6.309311551931617],"crs":null},"id":233,"type":"Feature","properties":{"fid":233,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Kp. Rambutan","latitude":0,"kelas":"STASIUN LRT - JABODEBEK","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.87139146987126,-6.245974679837028],"crs":null},"id":234,"type":"Feature","properties":{"fid":234,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Cawang","latitude":0,"kelas":"STASIUN LRT - JABODEBEK","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.86352108831761,-6.243432941838447],"crs":null},"id":235,"type":"Feature","properties":{"fid":235,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Cikoko","latitude":0,"kelas":"STASIUN LRT - JABODEBEK","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.83244470462239,-6.221611022418466],"crs":null},"id":236,"type":"Feature","properties":{"fid":236,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Rasuna Said","latitude":0,"kelas":"STASIUN LRT - JABODEBEK","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.8384047892962,-6.242081945343176],"crs":null},"id":237,"type":"Feature","properties":{"fid":237,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Pancoran","latitude":0,"kelas":"STASIUN LRT - JABODEBEK","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.88038671300147,-6.2926228605490575],"crs":null},"id":238,"type":"Feature","properties":{"fid":238,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Taman Mini Indonesia","latitude":0,"kelas":"STASIUN LRT - JABODEBEK","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.83044198762697,-6.209273104016087],"crs":null},"id":239,"type":"Feature","properties":{"fid":239,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Setia Budi","latitude":0,"kelas":"STASIUN LRT - JABODEBEK","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.82437985194836,-6.203169426631615],"crs":null},"id":240,"type":"Feature","properties":{"fid":240,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Dukuh Atas","latitude":0,"kelas":"STASIUN LRT - JABODEBEK","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.79960426163984,-6.203057455860306],"crs":null},"id":241,"type":"Feature","properties":{"fid":241,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Palmerah","latitude":0,"kelas":"STASIUN LRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.79818201299425,-6.21618656543596],"crs":null},"id":242,"type":"Feature","properties":{"fid":242,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Gelora","latitude":0,"kelas":"STASIUN LRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.79797883504042,-6.228709411021476],"crs":null},"id":243,"type":"Feature","properties":{"fid":243,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Plaza Senayan","latitude":0,"kelas":"STASIUN LRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.79655658608893,-6.180030227698322],"crs":null},"id":244,"type":"Feature","properties":{"fid":244,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Tomang","latitude":0,"kelas":"STASIUN LRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.7740037849188,-6.161648126233959],"crs":null},"id":245,"type":"Feature","properties":{"fid":245,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Pesing","latitude":0,"kelas":"STASIUN LRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.72825382418942,-6.154384706672951],"crs":null},"id":246,"type":"Feature","properties":{"fid":246,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Rawa Buaya","latitude":0,"kelas":"STASIUN LRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.73242724365521,-6.128752477701631],"crs":null},"id":247,"type":"Feature","properties":{"fid":247,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Kamal Raya","latitude":0,"kelas":"STASIUN LRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.8329430193783,-6.231505640587268],"crs":null},"id":248,"type":"Feature","properties":{"fid":248,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Kuningan","latitude":0,"kelas":"STASIUN LRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.7748495880539,-6.289508211032736],"crs":null},"id":249,"type":"Feature","properties":{"fid":249,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Lebak Bulus","latitude":0,"kelas":"STASIUN MRT - FASE 1","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.7927916040366,-6.292632819795691],"crs":null},"id":250,"type":"Feature","properties":{"fid":250,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Fatmawati","latitude":0,"kelas":"STASIUN MRT - FASE 1","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.79740539359805,-6.278511796297457],"crs":null},"id":251,"type":"Feature","properties":{"fid":251,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Cipete Raya","latitude":0,"kelas":"STASIUN MRT - FASE 1","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.79735882405122,-6.266315861978211],"crs":null},"id":252,"type":"Feature","properties":{"fid":252,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Haji Nawi","latitude":0,"kelas":"STASIUN MRT - FASE 1","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.79722680410028,-6.2556752299889045],"crs":null},"id":253,"type":"Feature","properties":{"fid":253,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Blok A","latitude":0,"kelas":"STASIUN MRT - FASE 1","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.79819411361703,-6.244901651190766],"crs":null},"id":254,"type":"Feature","properties":{"fid":254,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Blok M","latitude":0,"kelas":"STASIUN MRT - FASE 1","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.79844032277641,-6.238585057997278],"crs":null},"id":255,"type":"Feature","properties":{"fid":255,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Asean","latitude":0,"kelas":"STASIUN MRT - FASE 1","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.79995356137407,-6.22805364063751],"crs":null},"id":256,"type":"Feature","properties":{"fid":256,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Senayan","latitude":0,"kelas":"STASIUN MRT - FASE 1","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.80548695568982,-6.224302710702241],"crs":null},"id":257,"type":"Feature","properties":{"fid":257,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Istora","latitude":0,"kelas":"STASIUN MRT - FASE 1","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.8183627101607,-6.214593600447956],"crs":null},"id":258,"type":"Feature","properties":{"fid":258,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Bendungan Hilir","latitude":0,"kelas":"STASIUN MRT - FASE 1","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.82140444778491,-6.209320064047896],"crs":null},"id":259,"type":"Feature","properties":{"fid":259,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Setia Budi","latitude":0,"kelas":"STASIUN MRT - FASE 1","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.82331852402311,-6.199378246016384],"crs":null},"id":260,"type":"Feature","properties":{"fid":260,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Dukuh Atas","latitude":0,"kelas":"STASIUN MRT - FASE 1","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.82306838342073,-6.192663914982913],"crs":null},"id":261,"type":"Feature","properties":{"fid":261,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Bundaran Hotel Indonesia","latitude":0,"kelas":"STASIUN MRT - FASE 1","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.70334580034073,-6.166045599780868],"crs":null},"id":262,"type":"Feature","properties":{"fid":262,"koridor":" ","nama":"Stasiun Commuter Line St. Kalideres","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.72303530023713,-6.162751700143316],"crs":null},"id":263,"type":"Feature","properties":{"fid":263,"koridor":" ","nama":"Stasiun Commuter Line St. Rawabuaya","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.73697420037323,-6.159833199642796],"crs":null},"id":264,"type":"Feature","properties":{"fid":264,"koridor":" ","nama":"Stasiun Commuter Line St. Bojong Indah","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.7565109999001,-6.158639400287097],"crs":null},"id":265,"type":"Feature","properties":{"fid":265,"koridor":" ","nama":"Stasiun Commuter Line St. Taman Kota","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.77239660029512,-6.161326599833081],"crs":null},"id":266,"type":"Feature","properties":{"fid":266,"koridor":" ","nama":"Stasiun Commuter Line St. Pesing","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.78255269987163,-6.237166200135451],"crs":null},"id":267,"type":"Feature","properties":{"fid":267,"koridor":" ","nama":"Stasiun Commuter Line St. Kebayoran","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.7892451002687,-6.162128799821907],"crs":null},"id":268,"type":"Feature","properties":{"fid":268,"koridor":" ","nama":"Stasiun Commuter Line St. Grogol","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.79756520024893,-6.207140200392501],"crs":null},"id":269,"type":"Feature","properties":{"fid":269,"koridor":" ","nama":"Stasiun Commuter Line St. Palmerah","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.8007023003845,-6.14440510044498],"crs":null},"id":270,"type":"Feature","properties":{"fid":270,"koridor":" ","nama":"Stasiun Commuter Line St. Angke","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.80133580006122,-6.15591529982258],"crs":null},"id":271,"type":"Feature","properties":{"fid":271,"koridor":" ","nama":"Stasiun Commuter Line/Stasiun Bandara St. Duri","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.8147612999463,-6.137550000175026],"crs":null},"id":272,"type":"Feature","properties":{"fid":272,"koridor":" ","nama":"Stasiun Commuter Line St. Jakarta Kota","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.81586150022238,-6.200810500032742],"crs":null},"id":273,"type":"Feature","properties":{"fid":273,"koridor":" ","nama":"Stasiun Commuter Line St. Karet","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.82302149987379,-6.141234999563457],"crs":null},"id":274,"type":"Feature","properties":{"fid":274,"koridor":" ","nama":"Stasiun Commuter Line St. Jayakarta","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.82328770029338,-6.202435699729111],"crs":null},"id":275,"type":"Feature","properties":{"fid":275,"koridor":" ","nama":"Stasiun Commuter Line St. Sudirman","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.82701260020781,-6.150019500017874],"crs":null},"id":276,"type":"Feature","properties":{"fid":276,"koridor":" ","nama":"Stasiun Commuter Line St. Mangga Besar","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.8276786996082,-6.160808099911616],"crs":null},"id":277,"type":"Feature","properties":{"fid":277,"koridor":" ","nama":"Stasiun Commuter Line St. Sawah Besar","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.82864070028367,-6.132543399729714],"crs":null},"id":278,"type":"Feature","properties":{"fid":278,"koridor":" ","nama":"Stasiun Commuter Line St. Kampung Bandan","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.830476999774,-6.166686600184197],"crs":null},"id":279,"type":"Feature","properties":{"fid":279,"koridor":" ","nama":"Stasiun Commuter Line St. Juanda","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.83266889998198,-6.186243800010521],"crs":null},"id":280,"type":"Feature","properties":{"fid":280,"koridor":" ","nama":"Stasiun Commuter Line St. Gondangdia","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.8343300999033,-6.3391006000573835],"crs":null},"id":281,"type":"Feature","properties":{"fid":281,"koridor":" ","nama":"Stasiun Commuter Line St. Universitas Pancasila","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.8347680004359,-6.3304816995856354],"crs":null},"id":282,"type":"Feature","properties":{"fid":282,"koridor":" ","nama":"Stasiun Commuter Line St. Lenteng Agung","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.83709519993361,-6.145945800118738],"crs":null},"id":283,"type":"Feature","properties":{"fid":283,"koridor":" ","nama":"Stasiun Commuter Line St. Rajawali","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.83897620028783,-6.307576699705232],"crs":null},"id":284,"type":"Feature","properties":{"fid":284,"koridor":" ","nama":"Stasiun Commuter Line St. Tanjung Barat","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.84121400009144,-6.198565400236674],"crs":null},"id":285,"type":"Feature","properties":{"fid":285,"koridor":" ","nama":"Stasiun Commuter Line St. Cikini","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.84152920038008,-6.161682900110508],"crs":null},"id":286,"type":"Feature","properties":{"fid":286,"koridor":" ","nama":"Stasiun Commuter Line St. Kemayoran","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.84486520013895,-6.283245000435779],"crs":null},"id":287,"type":"Feature","properties":{"fid":287,"koridor":" ","nama":"Stasiun Commuter Line St. Pasar Minggu","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.84545750040526,-6.1280259001245705],"crs":null},"id":288,"type":"Feature","properties":{"fid":288,"koridor":" ","nama":"Stasiun Commuter Line St. Ancol","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.84926620021228,-6.209076999696919],"crs":null},"id":289,"type":"Feature","properties":{"fid":289,"koridor":" ","nama":"Stasiun Commuter Line St. Manggarai","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Antar Kota","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.85095270026984,-6.186308799793814],"crs":null},"id":290,"type":"Feature","properties":{"fid":290,"koridor":" ","nama":"Stasiun Commuter Line St. Gang Sentiong","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.85140640042493,-6.263590500443322],"crs":null},"id":291,"type":"Feature","properties":{"fid":291,"koridor":" ","nama":"Stasiun Commuter Line St. Pasar Minggu Baru","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.85492509977647,-6.2553775001453396],"crs":null},"id":292,"type":"Feature","properties":{"fid":292,"koridor":" ","nama":"Stasiun Commuter Line St. Duren Kalibata","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.85644299965516,-6.193615199920267],"crs":null},"id":293,"type":"Feature","properties":{"fid":293,"koridor":" ","nama":"Stasiun Commuter Line St. Kramat","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.85837590014809,-6.226010000138172],"crs":null},"id":294,"type":"Feature","properties":{"fid":294,"koridor":" ","nama":"Stasiun Commuter Line St. Tebet","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.85871979971732,-6.242431300162194],"crs":null},"id":295,"type":"Feature","properties":{"fid":295,"koridor":" ","nama":"Stasiun Commuter Line St. Cawang","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.8625004997774,-6.20958830044824],"crs":null},"id":296,"type":"Feature","properties":{"fid":296,"koridor":" ","nama":"Stasiun Commuter Line St. Pondok Jati","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.88152680006843,-6.110697799828658],"crs":null},"id":297,"type":"Feature","properties":{"fid":297,"koridor":" ","nama":"Stasiun Commuter Line St. Tanjung Priok","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.88611839956212,-6.214222699824754],"crs":null},"id":298,"type":"Feature","properties":{"fid":298,"koridor":" ","nama":"Stasiun Commuter Line St. Cipinang","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.899767800273,-6.213316700016898],"crs":null},"id":299,"type":"Feature","properties":{"fid":299,"koridor":" ","nama":"Stasiun Commuter Line St. Klender","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.92299708862554,-6.215585568189437],"crs":null},"id":300,"type":"Feature","properties":{"fid":300,"koridor":" ","nama":"Stasiun Commuter Line St. Buaran","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.93965690031357,-6.217604700076295],"crs":null},"id":301,"type":"Feature","properties":{"fid":301,"koridor":" ","nama":"Stasiun Commuter Line St. Klender Baru","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.83735979985109,-6.204872841120172],"crs":null},"id":302,"type":"Feature","properties":{"fid":302,"koridor":" ","nama":"Stasiun Commuter Line St. Mampang","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.88024939343148,-6.245796957615613],"crs":null},"id":303,"type":"Feature","properties":{"fid":303,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Halim","latitude":0,"kelas":"STASIUN LRT - JABODEBEK","globalid":" ","jenis":"Stasiun Kereta Api Antar Kota","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.88953624202045,-6.1934878582165425],"crs":null},"id":304,"type":"Feature","properties":{"fid":304,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Velodrome","latitude":0,"kelas":"STASIUN LRT - FASE 1","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.89130378126109,-6.183307960734583],"crs":null},"id":305,"type":"Feature","properties":{"fid":305,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Equestrian","latitude":0,"kelas":"STASIUN LRT - FASE 1","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.89327151428785,-6.177406548347793],"crs":null},"id":306,"type":"Feature","properties":{"fid":306,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Pulomas","latitude":0,"kelas":"STASIUN LRT - FASE 1","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.90630570534928,-6.159167359890851],"crs":null},"id":307,"type":"Feature","properties":{"fid":307,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Boulevard Utara","latitude":0,"kelas":"STASIUN LRT - FASE 1","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.899749810842,-6.169337902577751],"crs":null},"id":308,"type":"Feature","properties":{"fid":308,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Boulevard Selatan","latitude":0,"kelas":"STASIUN LRT - FASE 1","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.91559580606355,-6.155048230422627],"crs":null},"id":309,"type":"Feature","properties":{"fid":309,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Pegangsaan Dua","latitude":0,"kelas":"STASIUN LRT - FASE 1","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.82315903003668,-6.187737586987452],"crs":null},"id":310,"type":"Feature","properties":{"fid":310,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Sarinah","latitude":0,"kelas":"STASIUN MRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.82282878731773,-6.179255613223565],"crs":null},"id":311,"type":"Feature","properties":{"fid":311,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Monas","latitude":0,"kelas":"STASIUN MRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.82033837265519,-6.166318173956791],"crs":null},"id":312,"type":"Feature","properties":{"fid":312,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Harmoni","latitude":0,"kelas":"STASIUN MRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.81936127980379,-6.161684418680674],"crs":null},"id":313,"type":"Feature","properties":{"fid":313,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Sawah Besar","latitude":0,"kelas":"STASIUN MRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.8169699495903,-6.1501257400043],"crs":null},"id":314,"type":"Feature","properties":{"fid":314,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Mangga Besar","latitude":0,"kelas":"STASIUN MRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.81559409221349,-6.145088843647174],"crs":null},"id":315,"type":"Feature","properties":{"fid":315,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Glodok","latitude":0,"kelas":"STASIUN MRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.81357757728937,-6.137941228208765],"crs":null},"id":316,"type":"Feature","properties":{"fid":316,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Kota","latitude":0,"kelas":"STASIUN MRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.82575223993437,-6.224146144594491],"crs":null},"id":317,"type":"Feature","properties":{"fid":317,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Ambasador","latitude":0,"kelas":"STASIUN MRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.81818566268694,-6.227893875450255],"crs":null},"id":318,"type":"Feature","properties":{"fid":318,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Satria Mandala","latitude":0,"kelas":"STASIUN MRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.82397666173793,-6.234649304841843],"crs":null},"id":319,"type":"Feature","properties":{"fid":319,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Gatot Subroto","latitude":0,"kelas":"STASIUN MRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.81898592709481,-6.216674849805991],"crs":null},"id":320,"type":"Feature","properties":{"fid":320,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Sudirman WTC","latitude":0,"kelas":"STASIUN MRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.83037739503666,-6.234348927761491],"crs":null},"id":321,"type":"Feature","properties":{"fid":321,"koridor":" ","nama":"Stasiun Mass Rapid Transit St. Grand Melia","latitude":0,"kelas":"STASIUN MRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.83313811561165,-6.225929021609022],"crs":null},"id":322,"type":"Feature","properties":{"fid":322,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Casablanca","latitude":0,"kelas":"STASIUN LRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.8306261318031,-6.2141014169075675],"crs":null},"id":323,"type":"Feature","properties":{"fid":323,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Kuningan Sentral","latitude":0,"kelas":"STASIUN LRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.81447134639069,-6.224056248705282],"crs":null},"id":324,"type":"Feature","properties":{"fid":324,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Polda Metro","latitude":0,"kelas":"STASIUN LRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.80577688293596,-6.225888526580726],"crs":null},"id":325,"type":"Feature","properties":{"fid":325,"koridor":" ","nama":"Stasiun Light Rapid Transit St. SCBD","latitude":0,"kelas":"STASIUN LRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.79938692939983,-6.22912112588087],"crs":null},"id":326,"type":"Feature","properties":{"fid":326,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Asia Afrika","latitude":0,"kelas":"STASIUN LRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.86666882537922,-6.224649403030946],"crs":null},"id":327,"type":"Feature","properties":{"fid":327,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Kampung Melayu","latitude":0,"kelas":"STASIUN LRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.81303762477059,-6.180597368723045],"crs":null},"id":328,"type":"Feature","properties":{"fid":328,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Cideng","latitude":0,"kelas":"STASIUN LRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.81088842930714,-6.172132479574169],"crs":null},"id":329,"type":"Feature","properties":{"fid":329,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Kyai Caringin","latitude":0,"kelas":"STASIUN LRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.80339798657315,-6.174986107037839],"crs":null},"id":330,"type":"Feature","properties":{"fid":330,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Tomang","latitude":0,"kelas":"STASIUN LRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.79291207573289,-6.176370314109642],"crs":null},"id":331,"type":"Feature","properties":{"fid":331,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Taman Anggrek","latitude":0,"kelas":"STASIUN LRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.7880667947799,-6.169002985912679],"crs":null},"id":332,"type":"Feature","properties":{"fid":332,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Taman Anggrek","latitude":0,"kelas":"STASIUN LRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.7915716903934,-6.166615498361562],"crs":null},"id":333,"type":"Feature","properties":{"fid":333,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Grogol","latitude":0,"kelas":"STASIUN LRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.8293721423027,-6.207047709215921],"crs":null},"id":334,"type":"Feature","properties":{"fid":334,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Setiabudi Utara","latitude":0,"kelas":"STASIUN LRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.82314824318694,-6.2031088968120125],"crs":null},"id":335,"type":"Feature","properties":{"fid":335,"koridor":" ","nama":"Stasiun Light Rapid Transit St. Sudirman","latitude":0,"kelas":"STASIUN LRT - RENCANA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.82250614930956,-6.202280246237246],"crs":null},"id":336,"type":"Feature","properties":{"fid":336,"koridor":" ","nama":"Stasiun Bandara St. BNI City","latitude":0,"kelas":"STASIUN KA BANDARA","globalid":" ","jenis":"Stasiun Kereta Api Perkotaan","sbdata":"Perpres No.60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.8306090996784,-6.176669499797933],"crs":null},"id":338,"type":"Feature","properties":{"fid":338,"koridor":" ","nama":"Stasiun Gambir","latitude":0,"kelas":"STASIUN UTAMA","globalid":" ","jenis":"Stasiun Kereta Api Antar Kota","sbdata":"Perpres No.60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.81084150015958,-6.185718000406083],"crs":null},"id":337,"type":"Feature","properties":{"fid":337,"koridor":" ","nama":"Stasiun Tanah Abang","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Antar Kota","sbdata":"Perpres No.60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.84441557483675,-6.174730283191853],"crs":null},"id":339,"type":"Feature","properties":{"fid":339,"koridor":" ","nama":"Stasiun Pasar Senen","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Antar Kota","sbdata":"Perpres No.60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.87038660011714,-6.214985700205502],"crs":null},"id":340,"type":"Feature","properties":{"fid":340,"koridor":" ","nama":"Stasiun Jatinegara","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Kereta Api Antar Kota","sbdata":"Perpres No.60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}},{"geometry":{"type":"Point","coordinates":[106.88098244556873,-6.110719784275708],"crs":null},"id":341,"type":"Feature","properties":{"fid":341,"koridor":" ","nama":"Stasiun Tanjung Priok","latitude":0,"kelas":"STASIUN KRL","globalid":" ","jenis":"Stasiun Tanjung Priok","sbdata":"Perpres No.60 Tahun 2020 dan Peta Stasiun DKI Jakarta","sudin":" ","alamat":" ","longitude":0}}],"type":"FeatureCollection","properties":{"exceededTransferLimit":false}}
+{
+  "features": [
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.886767956562, -6.323699153569515],
+        "crs": null
+      },
+      "id": 232,
+      "type": "Feature",
+      "properties": {
+        "fid": 232,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Ciracas",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - JABODEBEK",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.88445369004056, -6.309311551931617],
+        "crs": null
+      },
+      "id": 233,
+      "type": "Feature",
+      "properties": {
+        "fid": 233,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Kp. Rambutan",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - JABODEBEK",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.87139146987126, -6.245974679837028],
+        "crs": null
+      },
+      "id": 234,
+      "type": "Feature",
+      "properties": {
+        "fid": 234,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Cawang",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - JABODEBEK",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.86352108831761, -6.243432941838447],
+        "crs": null
+      },
+      "id": 235,
+      "type": "Feature",
+      "properties": {
+        "fid": 235,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Cikoko",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - JABODEBEK",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.83244470462239, -6.221611022418466],
+        "crs": null
+      },
+      "id": 236,
+      "type": "Feature",
+      "properties": {
+        "fid": 236,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Rasuna Said",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - JABODEBEK",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.8384047892962, -6.242081945343176],
+        "crs": null
+      },
+      "id": 237,
+      "type": "Feature",
+      "properties": {
+        "fid": 237,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Pancoran",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - JABODEBEK",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.88038671300147, -6.2926228605490575],
+        "crs": null
+      },
+      "id": 238,
+      "type": "Feature",
+      "properties": {
+        "fid": 238,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Taman Mini Indonesia",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - JABODEBEK",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.83044198762697, -6.209273104016087],
+        "crs": null
+      },
+      "id": 239,
+      "type": "Feature",
+      "properties": {
+        "fid": 239,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Setia Budi",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - JABODEBEK",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.82437985194836, -6.203169426631615],
+        "crs": null
+      },
+      "id": 240,
+      "type": "Feature",
+      "properties": {
+        "fid": 240,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Dukuh Atas",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - JABODEBEK",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.79960426163984, -6.203057455860306],
+        "crs": null
+      },
+      "id": 241,
+      "type": "Feature",
+      "properties": {
+        "fid": 241,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Palmerah",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.79818201299425, -6.21618656543596],
+        "crs": null
+      },
+      "id": 242,
+      "type": "Feature",
+      "properties": {
+        "fid": 242,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Gelora",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.79797883504042, -6.228709411021476],
+        "crs": null
+      },
+      "id": 243,
+      "type": "Feature",
+      "properties": {
+        "fid": 243,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Plaza Senayan",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.79655658608893, -6.180030227698322],
+        "crs": null
+      },
+      "id": 244,
+      "type": "Feature",
+      "properties": {
+        "fid": 244,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Tomang",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.7740037849188, -6.161648126233959],
+        "crs": null
+      },
+      "id": 245,
+      "type": "Feature",
+      "properties": {
+        "fid": 245,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Pesing",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.72825382418942, -6.154384706672951],
+        "crs": null
+      },
+      "id": 246,
+      "type": "Feature",
+      "properties": {
+        "fid": 246,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Rawa Buaya",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.73242724365521, -6.128752477701631],
+        "crs": null
+      },
+      "id": 247,
+      "type": "Feature",
+      "properties": {
+        "fid": 247,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Kamal Raya",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.8329430193783, -6.231505640587268],
+        "crs": null
+      },
+      "id": 248,
+      "type": "Feature",
+      "properties": {
+        "fid": 248,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Kuningan",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.7748495880539, -6.289508211032736],
+        "crs": null
+      },
+      "id": 249,
+      "type": "Feature",
+      "properties": {
+        "fid": 249,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Lebak Bulus",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - FASE 1",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.7927916040366, -6.292632819795691],
+        "crs": null
+      },
+      "id": 250,
+      "type": "Feature",
+      "properties": {
+        "fid": 250,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Fatmawati",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - FASE 1",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.79740539359805, -6.278511796297457],
+        "crs": null
+      },
+      "id": 251,
+      "type": "Feature",
+      "properties": {
+        "fid": 251,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Cipete Raya",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - FASE 1",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.79735882405122, -6.266315861978211],
+        "crs": null
+      },
+      "id": 252,
+      "type": "Feature",
+      "properties": {
+        "fid": 252,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Haji Nawi",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - FASE 1",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.79722680410028, -6.2556752299889045],
+        "crs": null
+      },
+      "id": 253,
+      "type": "Feature",
+      "properties": {
+        "fid": 253,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Blok A",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - FASE 1",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.79819411361703, -6.244901651190766],
+        "crs": null
+      },
+      "id": 254,
+      "type": "Feature",
+      "properties": {
+        "fid": 254,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Blok M",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - FASE 1",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.79844032277641, -6.238585057997278],
+        "crs": null
+      },
+      "id": 255,
+      "type": "Feature",
+      "properties": {
+        "fid": 255,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Asean",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - FASE 1",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.79995356137407, -6.22805364063751],
+        "crs": null
+      },
+      "id": 256,
+      "type": "Feature",
+      "properties": {
+        "fid": 256,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Senayan",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - FASE 1",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.80548695568982, -6.224302710702241],
+        "crs": null
+      },
+      "id": 257,
+      "type": "Feature",
+      "properties": {
+        "fid": 257,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Istora",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - FASE 1",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.8183627101607, -6.214593600447956],
+        "crs": null
+      },
+      "id": 258,
+      "type": "Feature",
+      "properties": {
+        "fid": 258,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Bendungan Hilir",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - FASE 1",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.82140444778491, -6.209320064047896],
+        "crs": null
+      },
+      "id": 259,
+      "type": "Feature",
+      "properties": {
+        "fid": 259,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Setia Budi",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - FASE 1",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.82331852402311, -6.199378246016384],
+        "crs": null
+      },
+      "id": 260,
+      "type": "Feature",
+      "properties": {
+        "fid": 260,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Dukuh Atas",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - FASE 1",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.82306838342073, -6.192663914982913],
+        "crs": null
+      },
+      "id": 261,
+      "type": "Feature",
+      "properties": {
+        "fid": 261,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Bundaran Hotel Indonesia",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - FASE 1",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.70334580034073, -6.166045599780868],
+        "crs": null
+      },
+      "id": 262,
+      "type": "Feature",
+      "properties": {
+        "fid": 262,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Kalideres",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.72303530023713, -6.162751700143316],
+        "crs": null
+      },
+      "id": 263,
+      "type": "Feature",
+      "properties": {
+        "fid": 263,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Rawabuaya",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.73697420037323, -6.159833199642796],
+        "crs": null
+      },
+      "id": 264,
+      "type": "Feature",
+      "properties": {
+        "fid": 264,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Bojong Indah",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.7565109999001, -6.158639400287097],
+        "crs": null
+      },
+      "id": 265,
+      "type": "Feature",
+      "properties": {
+        "fid": 265,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Taman Kota",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.77239660029512, -6.161326599833081],
+        "crs": null
+      },
+      "id": 266,
+      "type": "Feature",
+      "properties": {
+        "fid": 266,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Pesing",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.78255269987163, -6.237166200135451],
+        "crs": null
+      },
+      "id": 267,
+      "type": "Feature",
+      "properties": {
+        "fid": 267,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Kebayoran",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.7892451002687, -6.162128799821907],
+        "crs": null
+      },
+      "id": 268,
+      "type": "Feature",
+      "properties": {
+        "fid": 268,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Grogol",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.79756520024893, -6.207140200392501],
+        "crs": null
+      },
+      "id": 269,
+      "type": "Feature",
+      "properties": {
+        "fid": 269,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Palmerah",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.8007023003845, -6.14440510044498],
+        "crs": null
+      },
+      "id": 270,
+      "type": "Feature",
+      "properties": {
+        "fid": 270,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Angke",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.80133580006122, -6.15591529982258],
+        "crs": null
+      },
+      "id": 271,
+      "type": "Feature",
+      "properties": {
+        "fid": 271,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line/Stasiun Bandara St. Duri",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.8147612999463, -6.137550000175026],
+        "crs": null
+      },
+      "id": 272,
+      "type": "Feature",
+      "properties": {
+        "fid": 272,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Jakarta Kota",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.81586150022238, -6.200810500032742],
+        "crs": null
+      },
+      "id": 273,
+      "type": "Feature",
+      "properties": {
+        "fid": 273,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Karet",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.82302149987379, -6.141234999563457],
+        "crs": null
+      },
+      "id": 274,
+      "type": "Feature",
+      "properties": {
+        "fid": 274,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Jayakarta",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.82328770029338, -6.202435699729111],
+        "crs": null
+      },
+      "id": 275,
+      "type": "Feature",
+      "properties": {
+        "fid": 275,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Sudirman",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.82701260020781, -6.150019500017874],
+        "crs": null
+      },
+      "id": 276,
+      "type": "Feature",
+      "properties": {
+        "fid": 276,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Mangga Besar",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.8276786996082, -6.160808099911616],
+        "crs": null
+      },
+      "id": 277,
+      "type": "Feature",
+      "properties": {
+        "fid": 277,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Sawah Besar",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.82864070028367, -6.132543399729714],
+        "crs": null
+      },
+      "id": 278,
+      "type": "Feature",
+      "properties": {
+        "fid": 278,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Kampung Bandan",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.830476999774, -6.166686600184197],
+        "crs": null
+      },
+      "id": 279,
+      "type": "Feature",
+      "properties": {
+        "fid": 279,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Juanda",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.83266889998198, -6.186243800010521],
+        "crs": null
+      },
+      "id": 280,
+      "type": "Feature",
+      "properties": {
+        "fid": 280,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Gondangdia",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.8343300999033, -6.3391006000573835],
+        "crs": null
+      },
+      "id": 281,
+      "type": "Feature",
+      "properties": {
+        "fid": 281,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Universitas Pancasila",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.8347680004359, -6.3304816995856354],
+        "crs": null
+      },
+      "id": 282,
+      "type": "Feature",
+      "properties": {
+        "fid": 282,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Lenteng Agung",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.83709519993361, -6.145945800118738],
+        "crs": null
+      },
+      "id": 283,
+      "type": "Feature",
+      "properties": {
+        "fid": 283,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Rajawali",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.83897620028783, -6.307576699705232],
+        "crs": null
+      },
+      "id": 284,
+      "type": "Feature",
+      "properties": {
+        "fid": 284,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Tanjung Barat",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.84121400009144, -6.198565400236674],
+        "crs": null
+      },
+      "id": 285,
+      "type": "Feature",
+      "properties": {
+        "fid": 285,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Cikini",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.84152920038008, -6.161682900110508],
+        "crs": null
+      },
+      "id": 286,
+      "type": "Feature",
+      "properties": {
+        "fid": 286,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Kemayoran",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.84486520013895, -6.283245000435779],
+        "crs": null
+      },
+      "id": 287,
+      "type": "Feature",
+      "properties": {
+        "fid": 287,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Pasar Minggu",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.84545750040526, -6.1280259001245705],
+        "crs": null
+      },
+      "id": 288,
+      "type": "Feature",
+      "properties": {
+        "fid": 288,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Ancol",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.84926620021228, -6.209076999696919],
+        "crs": null
+      },
+      "id": 289,
+      "type": "Feature",
+      "properties": {
+        "fid": 289,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Manggarai",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Antar Kota",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.85095270026984, -6.186308799793814],
+        "crs": null
+      },
+      "id": 290,
+      "type": "Feature",
+      "properties": {
+        "fid": 290,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Gang Sentiong",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.85140640042493, -6.263590500443322],
+        "crs": null
+      },
+      "id": 291,
+      "type": "Feature",
+      "properties": {
+        "fid": 291,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Pasar Minggu Baru",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.85492509977647, -6.2553775001453396],
+        "crs": null
+      },
+      "id": 292,
+      "type": "Feature",
+      "properties": {
+        "fid": 292,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Duren Kalibata",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.85644299965516, -6.193615199920267],
+        "crs": null
+      },
+      "id": 293,
+      "type": "Feature",
+      "properties": {
+        "fid": 293,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Kramat",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.85837590014809, -6.226010000138172],
+        "crs": null
+      },
+      "id": 294,
+      "type": "Feature",
+      "properties": {
+        "fid": 294,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Tebet",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.85871979971732, -6.242431300162194],
+        "crs": null
+      },
+      "id": 295,
+      "type": "Feature",
+      "properties": {
+        "fid": 295,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Cawang",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.8625004997774, -6.20958830044824],
+        "crs": null
+      },
+      "id": 296,
+      "type": "Feature",
+      "properties": {
+        "fid": 296,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Pondok Jati",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.88152680006843, -6.110697799828658],
+        "crs": null
+      },
+      "id": 297,
+      "type": "Feature",
+      "properties": {
+        "fid": 297,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Tanjung Priok",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.88611839956212, -6.214222699824754],
+        "crs": null
+      },
+      "id": 298,
+      "type": "Feature",
+      "properties": {
+        "fid": 298,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Cipinang",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.899767800273, -6.213316700016898],
+        "crs": null
+      },
+      "id": 299,
+      "type": "Feature",
+      "properties": {
+        "fid": 299,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Klender",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.92299708862554, -6.215585568189437],
+        "crs": null
+      },
+      "id": 300,
+      "type": "Feature",
+      "properties": {
+        "fid": 300,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Buaran",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.93965690031357, -6.217604700076295],
+        "crs": null
+      },
+      "id": 301,
+      "type": "Feature",
+      "properties": {
+        "fid": 301,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Klender Baru",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.83735979985109, -6.204872841120172],
+        "crs": null
+      },
+      "id": 302,
+      "type": "Feature",
+      "properties": {
+        "fid": 302,
+        "koridor": " ",
+        "nama": "Stasiun Commuter Line St. Mampang",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.88024939343148, -6.245796957615613],
+        "crs": null
+      },
+      "id": 303,
+      "type": "Feature",
+      "properties": {
+        "fid": 303,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Halim",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - JABODEBEK",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Antar Kota",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.88953624202045, -6.1934878582165425],
+        "crs": null
+      },
+      "id": 304,
+      "type": "Feature",
+      "properties": {
+        "fid": 304,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Velodrome",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - FASE 1",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.89130378126109, -6.183307960734583],
+        "crs": null
+      },
+      "id": 305,
+      "type": "Feature",
+      "properties": {
+        "fid": 305,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Equestrian",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - FASE 1",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.89327151428785, -6.177406548347793],
+        "crs": null
+      },
+      "id": 306,
+      "type": "Feature",
+      "properties": {
+        "fid": 306,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Pulomas",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - FASE 1",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.90630570534928, -6.159167359890851],
+        "crs": null
+      },
+      "id": 307,
+      "type": "Feature",
+      "properties": {
+        "fid": 307,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Boulevard Utara",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - FASE 1",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.899749810842, -6.169337902577751],
+        "crs": null
+      },
+      "id": 308,
+      "type": "Feature",
+      "properties": {
+        "fid": 308,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Boulevard Selatan",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - FASE 1",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.91559580606355, -6.155048230422627],
+        "crs": null
+      },
+      "id": 309,
+      "type": "Feature",
+      "properties": {
+        "fid": 309,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Pegangsaan Dua",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - FASE 1",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.82315903003668, -6.187737586987452],
+        "crs": null
+      },
+      "id": 310,
+      "type": "Feature",
+      "properties": {
+        "fid": 310,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Sarinah",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.82282878731773, -6.179255613223565],
+        "crs": null
+      },
+      "id": 311,
+      "type": "Feature",
+      "properties": {
+        "fid": 311,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Monas",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.82033837265519, -6.166318173956791],
+        "crs": null
+      },
+      "id": 312,
+      "type": "Feature",
+      "properties": {
+        "fid": 312,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Harmoni",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.81936127980379, -6.161684418680674],
+        "crs": null
+      },
+      "id": 313,
+      "type": "Feature",
+      "properties": {
+        "fid": 313,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Sawah Besar",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.8169699495903, -6.1501257400043],
+        "crs": null
+      },
+      "id": 314,
+      "type": "Feature",
+      "properties": {
+        "fid": 314,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Mangga Besar",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.81559409221349, -6.145088843647174],
+        "crs": null
+      },
+      "id": 315,
+      "type": "Feature",
+      "properties": {
+        "fid": 315,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Glodok",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.81357757728937, -6.137941228208765],
+        "crs": null
+      },
+      "id": 316,
+      "type": "Feature",
+      "properties": {
+        "fid": 316,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Kota",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.82575223993437, -6.224146144594491],
+        "crs": null
+      },
+      "id": 317,
+      "type": "Feature",
+      "properties": {
+        "fid": 317,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Ambasador",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.81818566268694, -6.227893875450255],
+        "crs": null
+      },
+      "id": 318,
+      "type": "Feature",
+      "properties": {
+        "fid": 318,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Satria Mandala",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.82397666173793, -6.234649304841843],
+        "crs": null
+      },
+      "id": 319,
+      "type": "Feature",
+      "properties": {
+        "fid": 319,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Gatot Subroto",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.81898592709481, -6.216674849805991],
+        "crs": null
+      },
+      "id": 320,
+      "type": "Feature",
+      "properties": {
+        "fid": 320,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Sudirman WTC",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.83037739503666, -6.234348927761491],
+        "crs": null
+      },
+      "id": 321,
+      "type": "Feature",
+      "properties": {
+        "fid": 321,
+        "koridor": " ",
+        "nama": "Stasiun Mass Rapid Transit St. Grand Melia",
+        "latitude": 0,
+        "kelas": "STASIUN MRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.83313811561165, -6.225929021609022],
+        "crs": null
+      },
+      "id": 322,
+      "type": "Feature",
+      "properties": {
+        "fid": 322,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Casablanca",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.8306261318031, -6.2141014169075675],
+        "crs": null
+      },
+      "id": 323,
+      "type": "Feature",
+      "properties": {
+        "fid": 323,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Kuningan Sentral",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.81447134639069, -6.224056248705282],
+        "crs": null
+      },
+      "id": 324,
+      "type": "Feature",
+      "properties": {
+        "fid": 324,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Polda Metro",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.80577688293596, -6.225888526580726],
+        "crs": null
+      },
+      "id": 325,
+      "type": "Feature",
+      "properties": {
+        "fid": 325,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. SCBD",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.79938692939983, -6.22912112588087],
+        "crs": null
+      },
+      "id": 326,
+      "type": "Feature",
+      "properties": {
+        "fid": 326,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Asia Afrika",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.86666882537922, -6.224649403030946],
+        "crs": null
+      },
+      "id": 327,
+      "type": "Feature",
+      "properties": {
+        "fid": 327,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Kampung Melayu",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.81303762477059, -6.180597368723045],
+        "crs": null
+      },
+      "id": 328,
+      "type": "Feature",
+      "properties": {
+        "fid": 328,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Cideng",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.81088842930714, -6.172132479574169],
+        "crs": null
+      },
+      "id": 329,
+      "type": "Feature",
+      "properties": {
+        "fid": 329,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Kyai Caringin",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.80339798657315, -6.174986107037839],
+        "crs": null
+      },
+      "id": 330,
+      "type": "Feature",
+      "properties": {
+        "fid": 330,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Tomang",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.79291207573289, -6.176370314109642],
+        "crs": null
+      },
+      "id": 331,
+      "type": "Feature",
+      "properties": {
+        "fid": 331,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Taman Anggrek",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.7880667947799, -6.169002985912679],
+        "crs": null
+      },
+      "id": 332,
+      "type": "Feature",
+      "properties": {
+        "fid": 332,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Taman Anggrek",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.7915716903934, -6.166615498361562],
+        "crs": null
+      },
+      "id": 333,
+      "type": "Feature",
+      "properties": {
+        "fid": 333,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Grogol",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.8293721423027, -6.207047709215921],
+        "crs": null
+      },
+      "id": 334,
+      "type": "Feature",
+      "properties": {
+        "fid": 334,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Setiabudi Utara",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.82314824318694, -6.2031088968120125],
+        "crs": null
+      },
+      "id": 335,
+      "type": "Feature",
+      "properties": {
+        "fid": 335,
+        "koridor": " ",
+        "nama": "Stasiun Light Rapid Transit St. Sudirman",
+        "latitude": 0,
+        "kelas": "STASIUN LRT - RENCANA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No. 60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.82250614930956, -6.202280246237246],
+        "crs": null
+      },
+      "id": 336,
+      "type": "Feature",
+      "properties": {
+        "fid": 336,
+        "koridor": " ",
+        "nama": "Stasiun Bandara St. BNI City",
+        "latitude": 0,
+        "kelas": "STASIUN KA BANDARA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Perkotaan",
+        "sbdata": "Perpres No.60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.8306090996784, -6.176669499797933],
+        "crs": null
+      },
+      "id": 338,
+      "type": "Feature",
+      "properties": {
+        "fid": 338,
+        "koridor": " ",
+        "nama": "Stasiun Gambir",
+        "latitude": 0,
+        "kelas": "STASIUN UTAMA",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Antar Kota",
+        "sbdata": "Perpres No.60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.81084150015958, -6.185718000406083],
+        "crs": null
+      },
+      "id": 337,
+      "type": "Feature",
+      "properties": {
+        "fid": 337,
+        "koridor": " ",
+        "nama": "Stasiun Tanah Abang",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Antar Kota",
+        "sbdata": "Perpres No.60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.84441557483675, -6.174730283191853],
+        "crs": null
+      },
+      "id": 339,
+      "type": "Feature",
+      "properties": {
+        "fid": 339,
+        "koridor": " ",
+        "nama": "Stasiun Pasar Senen",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Antar Kota",
+        "sbdata": "Perpres No.60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.87038660011714, -6.214985700205502],
+        "crs": null
+      },
+      "id": 340,
+      "type": "Feature",
+      "properties": {
+        "fid": 340,
+        "koridor": " ",
+        "nama": "Stasiun Jatinegara",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Kereta Api Antar Kota",
+        "sbdata": "Perpres No.60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.88098244556873, -6.110719784275708],
+        "crs": null
+      },
+      "id": 341,
+      "type": "Feature",
+      "properties": {
+        "fid": 341,
+        "koridor": " ",
+        "nama": "Stasiun Tanjung Priok",
+        "latitude": 0,
+        "kelas": "STASIUN KRL",
+        "globalid": " ",
+        "jenis": "Stasiun Tanjung Priok",
+        "sbdata": "Perpres No.60 Tahun 2020 dan Peta Stasiun DKI Jakarta",
+        "sudin": " ",
+        "alamat": " ",
+        "longitude": 0
+      }
+    }
+  ],
+  "type": "FeatureCollection",
+  "properties": { "exceededTransferLimit": false }
+}

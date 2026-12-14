@@ -3,6 +3,7 @@ import { Schema } from "effect";
 import { GeometryId, RouteId, RoutePatternId, StopId } from "../domain/transit/ids.js";
 import { TransitPlaceId } from "../discovery/transit/ids.js";
 import { GuideAlternativeId } from "./ids.js";
+import { GuidePolicy } from "./guide-policy.js";
 
 const NonNegativeInt = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0));
 const NonNegativeNumber = Schema.Number.check(Schema.isGreaterThanOrEqualTo(0));
@@ -11,6 +12,8 @@ const NonNegativeNumber = Schema.Number.check(Schema.isGreaterThanOrEqualTo(0));
 export const TransitPlaceCandidate = Schema.Struct({
   transitPlaceId: TransitPlaceId,
   geographicDistanceMeters: Schema.optionalKey(NonNegativeNumber),
+  /** Extra ranking cost for using this candidate, e.g. a stop near the one the passenger chose. */
+  rankingPenaltyMeters: Schema.optionalKey(NonNegativeNumber),
 });
 export interface TransitPlaceCandidate extends Schema.Schema.Type<typeof TransitPlaceCandidate> {}
 
@@ -18,15 +21,30 @@ export interface TransitPlaceCandidate extends Schema.Schema.Type<typeof Transit
  * Time-independent route-guide query.
  * Must not contain service date, departure/arrival time, walking duration, or fare.
  */
-export const RouteGuideQuery = Schema.Struct({
-  origins: Schema.Array(TransitPlaceCandidate).check(Schema.isNonEmpty()),
-  destinations: Schema.Array(TransitPlaceCandidate).check(Schema.isNonEmpty()),
-  maximumTransfers: Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 4 })),
-  maximumOriginCandidates: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 32 })),
-  maximumDestinationCandidates: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 32 })),
-  maximumAlternatives: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 12 })),
-  maximumExpandedStates: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 250_000 })),
-});
+export const RouteGuideQuery = /* @__PURE__ */ (() =>
+  Schema.Struct({
+    origins: Schema.Array(TransitPlaceCandidate).check(Schema.isNonEmpty()),
+    destinations: Schema.Array(TransitPlaceCandidate).check(Schema.isNonEmpty()),
+    maximumTransfers: Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 4 })),
+    maximumOriginCandidates: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 32 })),
+    maximumDestinationCandidates: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 32 })),
+    maximumAlternatives: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 12 })),
+    maximumExpandedStates: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 250_000 })),
+    /** Ranking and search levers; defaults apply when absent. */
+    policy: Schema.optionalKey(GuidePolicy),
+    /**
+     * Report only paths with at least this many transfers. Used when deepening:
+     * the caller already holds the shallower alternatives and merges them.
+     */
+    minimumTransfers: Schema.optionalKey(
+      Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 4 })),
+    ),
+    /**
+     * Prune partial paths whose cost lower bound exceeds this. Set from the best
+     * alternative already found, so pruned paths could never be shown.
+     */
+    maximumCost: Schema.optionalKey(Schema.Number.check(Schema.isGreaterThanOrEqualTo(0))),
+  }))();
 export interface RouteGuideQuery extends Schema.Schema.Type<typeof RouteGuideQuery> {}
 
 export const DirectionLabelAuthority = Schema.Literals([
@@ -145,6 +163,10 @@ export const GuideMetrics = Schema.Struct({
   straightLineWalkDistanceMeters: Schema.optionalKey(NonNegativeInt),
   originCandidateDistanceMeters: Schema.optionalKey(NonNegativeNumber),
   destinationCandidateDistanceMeters: Schema.optionalKey(NonNegativeNumber),
+  /** Ranking-only cost of using a substitute endpoint stop; never shown as distance. */
+  endpointPenaltyMeters: Schema.optionalKey(NonNegativeNumber),
+  /** Ranking-only line-category, limited-service, and roadside-stop costs. */
+  servicePenaltyMeters: Schema.optionalKey(NonNegativeNumber),
   directionAmbiguityCount: NonNegativeInt,
   routeComplexity: NonNegativeInt,
   /** Negated hub strength: lower is better (more served routes at transfer points). */

@@ -1,0 +1,21 @@
+{
+  "rules": [
+    {
+      "allowed": {
+        "origins": [
+          "https://transit.peculiarnewbie.com",
+          "https://transit-staging.peculiarnewbie.workers.dev",
+          "https://transit.peculiarnewbie.workers.dev",
+          "http://localhost:3000",
+          "http://127.0.0.1:3000",
+          "http://localhost:4173",
+          "http://127.0.0.1:4173"
+        ],
+        "methods": ["GET", "HEAD"],
+        "headers": ["Range", "If-Match"]
+      },
+      "exposeHeaders": ["ETag", "Content-Range"],
+      "maxAgeSeconds": 3600
+    }
+  ]
+}
