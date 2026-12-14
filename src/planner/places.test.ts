@@ -83,6 +83,11 @@ describe("planner place search", () => {
   it.each([
     ["Monas", "place:landmark:monas"],
     ["Grand Indonesia", "place:landmark:grand-indonesia"],
+    ["lippo mall nusan", "place:landmark:lippo-mall-nusantara"],
+    ["Lippo Mall Nusantara", "place:landmark:lippo-mall-nusantara"],
+    ["Plaza Semanggi", "place:landmark:lippo-mall-nusantara"],
+    ["Plangi", "place:landmark:lippo-mall-nusantara"],
+    ["LMN", "place:landmark:lippo-mall-nusantara"],
     ["GBK", "place:landmark:gbk"],
     ["Taman Mini", "place:landmark:taman-mini"],
   ])("finds the offline landmark %s", async (query, id) => {

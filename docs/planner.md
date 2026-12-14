@@ -8,11 +8,16 @@ field cancels the previous request. The list keeps its height and disables
 outdated suggestions until there are results for the new query. Matching
 map names can stay on screen while the geocoder refreshes their ranking.
 The geocoder supplies coordinates only. It cannot add transit services.
+Its OSM data and rebuild steps are in [data/geocoder.md](data/geocoder.md).
 
 When a stop and a distant map feature share a name, the stop ranks first.
 For example, the Lebak Bulus neighbourhood is about 1.5 km from the stop.
 If a saved or shared trip to the neighbourhood has no results, the planner
 checks the matching stop first without moving the original pin.
+
+The offline landmarks include [Lippo Mall Nusantara](https://www.wikidata.org/wiki/Q19730953).
+Searching for its [former name, Plaza Semanggi](https://enjoy.jakarta.go.id/article/lippo-mall-nusantara),
+also finds the mall. Semanggi remains a separate bus stop.
 
 ## Nearby stops when a trip has no routes
 
@@ -103,6 +108,16 @@ Jalur 4. No fixture or routing rule is changed to force a particular journey.
   displayed duration. Identical line sequences and trips over the same stops
   are grouped. The first choices favor a simpler trip or a distinctly different
   interchange when available.
+- TransJakarta buses that visit the same stops in order with the same number
+  of transfers share a card, even when the transfer happens at a different
+  stop. The planner allows 75 m between platforms and up to 120 m difference
+  in total walking. The card lists the other lines after each leg's badge,
+  up to three and then "+N", with a dashed outline for limited or premium
+  services. It names one transfer stop and counts the others.
+  **Details → Other buses on this route** lets riders choose a complete
+  itinerary with its own directions and service warnings.
+  For Tomang Raya 2 → Semanggi, 10H with 9A, 9, S61 or 1W shares one card.
+  Staying on 10H and walking from Gerbang Pemuda is a separate choice.
 - **Find more routes** increases the per-stop search width from four to sixteen
   distinct line sequences and widens the time budget. If a whole service family
   is missing, the worker separately checks enabled bus or rail modes. Subsequent

@@ -9,6 +9,7 @@ import { examples } from "./examples.js";
 import { defaults, lineId, type Itinerary, type Preferences } from "./model.js";
 import { passengerNetwork } from "./passenger-network.js";
 import { localPlace, searchPlaces } from "./places.js";
+import { groupBusRoutes, routeForSelection } from "./route-choices.js";
 import { search } from "./search.js";
 
 const network = Effect.runSync(
@@ -56,6 +57,57 @@ const plan = Effect.fn("Verification.plan")(function* (
 const lines = (trip?: Itinerary) => trip?.rides.map((ride) => ride.code);
 
 describe("Jakarta trips from passenger search", () => {
+  itEffect(
+    "Tomang Raya 2 → Semanggi groups buses that change at different stops on the same path",
+    Effect.gen(function* () {
+      const trips = yield* plan("Tomang Raya 2", "Semanggi");
+      const deeper = yield* plan("Tomang Raya 2", "Semanggi", {}, true);
+      const expanded = groupBusRoutes([...trips.slice(0, 3), ...deeper, ...trips]);
+      for (const results of [trips, deeper, expanded]) {
+        const first = results[0];
+        if (!first?.options) throw new Error("Expected a group of bus options");
+        expect(lines(first)).toEqual(["10H", "9A"]);
+        const variants = first.options.map((trip) => lines(trip)?.join("/"));
+        expect(variants).toEqual(expect.arrayContaining(["10H/9A", "10H/9", "10H/S61", "10H/1W"]));
+        expect(new Set(variants).size).toBe(variants.length);
+        expect(results.slice(1).some((trip) => variants.includes(lines(trip)?.join("/")))).toBe(
+          false,
+        );
+        expect(results.map(lines)).toContainEqual(["10H"]);
+        expect(results.map(lines)).toContainEqual(["8", "9A"]);
+        const selected = routeForSelection(first, "|brt:10H||bus:S61|");
+        expect(lines(selected)).toEqual(["10H", "S61"]);
+        expect(selected.rides[1]?.stops[0]?.name).toBe("Gerbang Pemuda Arah Timur");
+        expect(selected.rides[1]?.limited).toBe(true);
+        expect(selected.minutes).toBe(35);
+      }
+
+      const filtered = yield* plan("Tomang Raya 2", "Semanggi", { avoid: ["brt:9A"] });
+      expect(filtered.map(lines)).toContainEqual(["10H", "9"]);
+      for (const trip of filtered.flatMap((choice) => choice.options ?? [choice]))
+        expect(lines(trip)).not.toContain("9A");
+
+      const walking = yield* plan("Tomang Raya 2", "Semanggi", { sort: "walk" });
+      expect(lines(walking[0])).toEqual(["10H", "S61"]);
+      expect(walking[0]?.options?.map(lines)).toContainEqual(["10H", "9A"]);
+    }),
+  );
+
+  itEffect(
+    "Lippo Mall Nusantara has its own offline pin and a walk from Semanggi",
+    Effect.gen(function* () {
+      const mall = yield* place("lippo mall nusan");
+      expect(mall.name).toBe("Lippo Mall Nusantara");
+      expect(yield* place("Plaza Semanggi")).toEqual(mall);
+      expect((yield* place("Semanggi")).name).toBe("Semanggi");
+      const trips = yield* plan("Tomang Raya 2", "Lippo Mall Nusantara");
+      const viaSemanggi = trips.find((trip) => lines(trip)?.join("/") === "10H/9A");
+      expect(viaSemanggi?.rides.at(-1)?.stops.at(-1)?.name).toBe("Semanggi");
+      expect(viaSemanggi?.walkAfter).toBeGreaterThan(100);
+      expect(viaSemanggi?.walkAfter).toBeLessThan(300);
+    }),
+  );
+
   itEffect(
     "Lebak Bulus → Tomang Raya offers direct 8 toward Pasar Baru and the MRT / 10H connection",
     Effect.gen(function* () {

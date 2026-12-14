@@ -7,8 +7,10 @@ import CircleMinus from "lucide-solid/icons/circle-minus";
 import Footprints from "lucide-solid/icons/footprints";
 import Share2 from "lucide-solid/icons/share-2";
 import { Duration, ServiceBadge } from "./TripSummary.js";
-import { lineId, type Itinerary, type Point, type Ride } from "./model.js";
+import { lineId, type Itinerary, type Point, type Ride, type RouteChoice } from "./model.js";
+import { legChoices, transferChoices, transferStops } from "./route-choices.js";
 import {
+  badge,
   changesText,
   distance,
   isRail,
@@ -21,7 +23,7 @@ import type { PlannerPlace } from "./places.js";
 
 interface Common {
   t: Translate;
-  trip: Itinerary;
+  trip: RouteChoice;
   saved: boolean;
   save: () => void;
 }
@@ -46,10 +48,56 @@ const Walk = (props: { meters: number; t: Translate }) => (
   </span>
 );
 
+const shownAlternatives = 3;
+
+// Other lines that take the same leg, as compact chips after the main badge.
+const Alternatives = (props: { lines: Ride[]; t: Translate }) => {
+  const rest = () => props.lines.slice(1);
+  const hidden = () => rest().length - shownAlternatives;
+  return (
+    <Show when={rest().length}>
+      <span class="alt-lines">
+        <span class="sr-only">{props.t("or", "atau")}</span>
+        <For each={rest().slice(0, shownAlternatives)}>
+          {(line) => (
+            <span
+              class="alt-line"
+              classList={{ limited: !!(line.limited || line.premium) }}
+              style={{ "--route": routeColor(line) }}
+              title={line.name}
+            >
+              {badge(line)}
+            </span>
+          )}
+        </For>
+        <Show when={hidden() > 0}>
+          <span class="alt-more">+{hidden()}</span>
+        </Show>
+      </span>
+    </Show>
+  );
+};
+
+const Via = (props: { trip: RouteChoice; t: Translate }) => {
+  const stops = () => transferChoices(props.trip);
+  const others = () => stops().length - 1;
+  return (
+    <span class="interchanges">
+      via {stops()[0]}
+      <Show when={others() > 0}>
+        {" "}
+        {props.t("or", "atau")} {others()}{" "}
+        {props.t(others() === 1 ? "other stop" : "other stops", "halte lain")}
+      </Show>
+    </span>
+  );
+};
+
 export function RouteCard(
   props: Common & { selected: boolean; note?: string; show: () => void; detail: () => void },
 ) {
   const t = props.t;
+  const legs = () => legChoices(props.trip);
   return (
     <article class="journey" classList={{ selected: props.selected }}>
       <button class="route-preview" aria-pressed={props.selected} onClick={props.show}>
@@ -71,6 +119,7 @@ export function RouteCard(
                   <ChevronRight size={14} />
                 </Show>
                 <ServiceBadge ride={ride} />
+                <Alternatives lines={legs()[i()] ?? []} t={t} />
               </>
             )}
           </For>
@@ -88,13 +137,7 @@ export function RouteCard(
           <span class="card-changes">
             <span>{changesText(props.trip.rides.length, t)}</span>{" "}
             <Show when={props.trip.rides.length > 1}>
-              <span class="interchanges">
-                via{" "}
-                {props.trip.rides
-                  .slice(0, -1)
-                  .map((ride) => ride.stops.at(-1)?.name)
-                  .join(" · ")}
-              </span>
+              <Via trip={props.trip} t={t} />
             </Show>
           </span>
           <span class="card-stat">
@@ -143,6 +186,7 @@ export function RouteDetail(
     origin: PlannerPlace;
     destination: PlannerPlace;
     close: () => void;
+    select: (trip: Itinerary) => void;
     share: () => void;
     avoid: (line: string) => void;
   },
@@ -184,6 +228,28 @@ export function RouteDetail(
           {t("walk", "jalan kaki")}
         </span>
       </h2>
+      <Show when={props.trip.options}>
+        <details class="bus-options">
+          <summary>{t("Other buses on this route", "Bus lain di rute ini")}</summary>
+          <For each={props.trip.options?.filter((option) => option.id !== props.trip.id)}>
+            {(option) => (
+              <button type="button" onClick={() => props.select(option)}>
+                <span>
+                  <strong>{option.rides.map((ride) => ride.code).join(" → ")}</strong>
+                  <Show when={option.rides.length > 1}> via {transferStops(option)}</Show>
+                  <Show when={option.rides.some((ride) => ride.limited || ride.premium)}>
+                    {" · "}
+                    {t("Check service", "Cek layanan")}
+                  </Show>
+                </span>
+                <span>
+                  {option.minutes} {t("min", "mnt")}
+                </span>
+              </button>
+            )}
+          </For>
+        </details>
+      </Show>
       <div class="timeline">
         <Show
           when={

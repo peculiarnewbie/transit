@@ -141,7 +141,7 @@ const LRT_JAKARTA_STOP_IDS = new Set([
 ]);
 
 /*
- * Reviewed seed landmarks from the 2026-07-18 passenger-place artifact. The
+ * Reviewed seed landmarks, mostly from the 2026-07-18 passenger-place artifact. The
  * artifact contains many OSM points, so this small set is kept in the initial
  * bundle to make the important destination searches useful while offline.
  * Taman Mini uses the reviewed LRT station-area coordinate from the same dated
@@ -163,6 +163,14 @@ const OFFLINE_LANDMARKS: ReadonlyArray<OfflineLandmark> = [
     lat: -6.1957601,
     lon: 106.8214547,
     detail: "Landmark · Jakarta Pusat",
+  },
+  {
+    id: "place:landmark:lippo-mall-nusantara",
+    name: "Lippo Mall Nusantara",
+    aliases: ["Lippo Mal Nusantara", "Plaza Semanggi", "The Plaza Semanggi", "Plangi", "LMN"],
+    lat: -6.219754,
+    lon: 106.814478,
+    detail: "Mall · Jakarta Selatan",
   },
   {
     id: "place:landmark:gbk",

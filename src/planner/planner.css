@@ -481,6 +481,37 @@
   font-weight: 665;
   white-space: nowrap;
 }
+.alt-lines {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.alt-line {
+  border: 1.5px solid var(--route);
+  border-radius: 5px;
+  padding: 2px 5px;
+  color: var(--route);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.1;
+}
+.alt-line.limited {
+  border-style: dashed;
+}
+.alt-more {
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .walk-symbol {
   color: #3f4e64;
   font-size: 13px;
@@ -697,6 +728,30 @@
   color: var(--soft);
   font-weight: 500;
   letter-spacing: normal;
+}
+.bus-options {
+  margin: -12px 0 20px;
+  font-size: 13px;
+}
+.bus-options summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 610;
+  padding-block: 6px;
+}
+.bus-options button {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  padding: 10px 6px;
+  border-top: 1px solid var(--border);
+}
+.bus-options button:hover {
+  background: var(--tint);
+}
+.bus-options button span:last-child {
+  white-space: nowrap;
+  color: var(--soft);
 }
 .timeline {
   padding-left: 12px;

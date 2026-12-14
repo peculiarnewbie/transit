@@ -38,9 +38,11 @@ import {
   type Preferences,
   type RequestMessage,
   type ResponseMessage,
+  type RouteChoice,
   type Station,
   type StopSuggestion,
 } from "./model.js";
+import { groupBusRoutes, routeForSelection } from "./route-choices.js";
 import { airportStation, terminals } from "./airport.js";
 import { examples } from "./examples.js";
 import type { PlannerPlace } from "./places.js";
@@ -120,7 +122,7 @@ export default function Planner() {
   const [draft, setDraft] = createSignal<Draft>(sample);
   const prefs = () => draft().preferences;
   const [stops, setStops] = createSignal<readonly Station[]>([]);
-  const [routes, setRoutes] = createSignal<readonly Itinerary[]>([]);
+  const [groups, setGroups] = createSignal<readonly RouteChoice[]>([]);
   const [nearby, setNearby] = createSignal<readonly StopSuggestion[]>();
   const [selected, setSelected] = createSignal<string>();
   const [details, setDetails] = createSignal(false);
@@ -137,8 +139,9 @@ export default function Planner() {
   const [matches, setMatches] = createSignal<readonly PlannerPlace[]>([]);
   const [busy, setBusy] = createSignal(false);
   const [active, setActive] = createSignal(0);
+  const routes = createMemo(() => groups().map((group) => routeForSelection(group, selected())));
   const current = createMemo(() => routes().find((r) => r.id === selected()) ?? routes()[0]);
-  const comparison = createMemo(() => routes().slice(0, initialChoices));
+  const comparison = createMemo(() => groups().slice(0, initialChoices));
   const complete = createMemo<Trip | undefined>(() => {
     const { origin, destination, preferences } = draft();
     if (origin && destination) return { origin, destination, preferences };
@@ -189,7 +192,7 @@ export default function Planner() {
         setExpanded(false);
         setNearby(undefined);
         setFolded(false);
-        if (!sorting) setRoutes([]);
+        if (!sorting) setGroups([]);
         setLimit(initialChoices);
         setSelected(draft().route);
         setStatus(trip && !sorting ? "loading" : "ready");
@@ -252,27 +255,23 @@ export default function Planner() {
           return;
         }
         const more = status() === "expanding";
-        // Keep the visible choices in place. Merge the new search with unshown
-        // results by identity so the next page includes newly discovered trips.
+        // Preserve visible cards and fold new bus options into their existing routes.
         let next = [...message.journeys];
         if (more) {
-          const visible = routes().slice(0, limit());
-          const ordered = new Map(visible.map((r) => [r.id, r]));
-          for (const trip of [...message.journeys, ...routes()]) {
-            if (!ordered.has(trip.id)) ordered.set(trip.id, trip);
-          }
-          next = [...ordered.values()];
+          const visible = groups().slice(0, limit());
+          next = groupBusRoutes([...visible, ...message.journeys, ...groups()]);
           if (prefs().sort === "walk") next.sort((a, b) => a.walking - b.walking);
           if (prefs().sort === "changes") next.sort((a, b) => a.rides.length - b.rides.length);
         }
         batch(() => {
-          setRoutes(next);
+          setGroups(next);
           setExpanded(more);
           setStatus("ready");
           if (more) setLimit((v) => v + 5);
         });
-        const wanted = draft().route;
-        if (wanted && !next.some((r) => r.id === wanted)) {
+        const wanted = selected();
+        const index = routes().findIndex((r) => r.id === wanted);
+        if (wanted && index < 0) {
           if (!more) {
             plan(true);
             return;
@@ -284,7 +283,6 @@ export default function Planner() {
             ),
           );
         }
-        const index = next.findIndex((r) => r.id === selected());
         if (index >= limit()) setLimit(index + 1);
       };
     } catch {
@@ -299,10 +297,6 @@ export default function Planner() {
     setPoint(undefined);
     setFull(false);
   };
-  const closeDetail = () => {
-    setDetails(false);
-    leaveHistoryView();
-  };
   let afterDetail: (() => void) | undefined;
   const update = (next: Draft, remember = true) => {
     closeViews();
@@ -310,7 +304,7 @@ export default function Planner() {
       // back() is asynchronous. Apply new filters to the list entry once
       // navigation finishes so popstate can't overwrite a line exclusion.
       afterDetail = () => update(next, remember);
-      closeDetail();
+      leaveHistoryView();
       return;
     }
     // Update the endpoints and invalidate the old journeys together. Otherwise
@@ -451,6 +445,7 @@ export default function Planner() {
     connect();
     const pop = () => {
       closeViews();
+      const wasDetail = details();
       setDetails(currentHistoryView() === "detail");
       const pending = afterDetail;
       afterDetail = undefined;
@@ -464,6 +459,8 @@ export default function Planner() {
           setDraft(next);
           plan();
         });
+      } else if (wasDetail && !details()) {
+        replaceHistorySearch(asQuery({ ...draft(), route: selected() }));
       }
     };
     const outside = (e: PointerEvent) => {
@@ -477,7 +474,7 @@ export default function Planner() {
       if (focus() || picking() || full()) {
         closeViews();
         (document.activeElement as HTMLElement | null)?.blur();
-      } else if (details()) closeDetail();
+      } else if (details()) leaveHistoryView();
     };
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", escape);
@@ -623,7 +620,8 @@ export default function Planner() {
     );
   };
   const labelFor = (trip: Itinerary, i: number) => {
-    if (i === 0 && prefs().sort === "best") return t("Best match", "Pilihan terbaik");
+    if (i === 0 && prefs().sort === "best" && groups()[0]?.id === trip.id)
+      return t("Best match", "Pilihan terbaik");
     if (
       i < 4 &&
       trip.walking === Math.min(...routes().map((x) => x.walking)) &&
@@ -849,7 +847,11 @@ export default function Planner() {
                     trip={route}
                     origin={trip.origin}
                     destination={trip.destination}
-                    close={closeDetail}
+                    close={leaveHistoryView}
+                    select={(option) => {
+                      select(option);
+                      list.scrollTop = 0;
+                    }}
                     share={share}
                     saved={isSaved(route)}
                     save={() => save(route)}

@@ -7,10 +7,12 @@ import {
   type Mode,
   type Query,
   type Ride,
+  type RouteChoice,
   type Station,
   type StopSuggestion,
 } from "./model.js";
 import { walkDistance } from "./airport.js";
+import { groupBusRoutes, samePlatform, sharedStopBusTrip } from "./route-choices.js";
 import { suggestStops } from "./nearby.js";
 import type { Network, Pattern } from "./network.js";
 
@@ -232,9 +234,10 @@ const distinct = (ranked: Label[], stations: readonly Station[]) => {
       accepted.length
     )
       continue;
-    // Branches sharing the whole passenger segment are a single choice.
-    // Compare physical stops, including adjacent platforms with different IDs.
+    // Keep bus alternatives for grouping across transfer points below.
+    // Other branches still need matching platforms on every individual ride.
     if (
+      !sharedStopBusTrip(journey) &&
       accepted.some(
         ({ journey: other }) =>
           other.rides.length === journey.rides.length &&
@@ -246,7 +249,7 @@ const distinct = (ranked: Label[], stations: readonly Station[]) => {
               alt.stops.length === ride.stops.length &&
               ride.stops.every((stop, j) => {
                 const near = alt.stops[j];
-                return near && (near.id === stop.id || meters(near, stop) <= 75);
+                return near && samePlatform(near, stop);
               })
             );
           }),
@@ -269,7 +272,7 @@ const enabledPaths = (network: Network, p: Query["preferences"]) =>
  * the boarding time along a pattern makes the ordering of on-board labels
  * valid at every later stop. Alight before boarding to handle repeated stops.
  */
-const scan = (network: Network, query: Query) => {
+const scan = (network: Network, query: Query): RouteChoice[] => {
   const { preferences: p, deeper } = query;
   const paths = enabledPaths(network, p);
   const maxRides = p.changes + 1;
@@ -377,19 +380,21 @@ const scan = (network: Network, query: Query) => {
   const ranked = [...complete.values()]
     .filter((label) => !label.previous || label.score <= cutoff)
     .sort((a, b) => a.score - b.score || a.key.localeCompare(b.key));
-  const journeys = distinct(ranked, network.stops);
+  const trips = distinct(ranked, network.stops);
+  if (p.sort === "walk") trips.sort((a, b) => a.walking - b.walking);
+  const journeys = groupBusRoutes(trips);
   return p.sort === "best" ? diversify(journeys) : journeys;
 };
 
 // Always lead with the best score. Give simpler journeys and different
 // corridors a chance before presenting near-identical feeder substitutions.
-const diversify = (ranked: Itinerary[]) => {
+const diversify = (ranked: RouteChoice[]) => {
   const first = ranked[0];
   if (!first || ranked.length < 2) return ranked;
   const choices = [first];
   const reasonable = ranked.filter((item) => item.minutes <= first.minutes * 1.7 + 5);
   const signatures = new Set(choices.map(corridor));
-  const addChoice = (item: Itinerary) => {
+  const addChoice = (item: RouteChoice) => {
     const signature = corridor(item);
     if (signatures.has(signature)) return;
     signatures.add(signature);
@@ -455,7 +460,7 @@ export const search = Effect.fn("Planner.search")((network: Network, query: Quer
 export class JourneyPlanner extends Context.Service<
   JourneyPlanner,
   {
-    readonly plan: (query: Query) => Effect.Effect<readonly Itinerary[]>;
+    readonly plan: (query: Query) => Effect.Effect<readonly RouteChoice[]>;
     readonly nearby: (query: Query) => Effect.Effect<readonly StopSuggestion[]>;
   }
 >()("JourneyPlanner") {}

@@ -66,6 +66,11 @@ export interface Itinerary {
   readonly minutes: number;
 }
 
+export interface RouteChoice extends Itinerary {
+  /** Complete trips in ranked order, including the default shown on the card. */
+  readonly options?: readonly Itinerary[];
+}
+
 export interface NearbyStop {
   readonly place: PlannerPlace;
   readonly distance: number;
@@ -82,7 +87,7 @@ export type ResponseMessage =
   | { type: "ready"; stops: readonly Station[] }
   | { type: "suggestions"; id: number; matches: readonly PlannerPlace[]; pending: boolean }
   | { type: "examples"; places: ReadonlyMap<string, PlannerPlace> }
-  | { type: "results"; id: number; journeys: readonly Itinerary[] }
+  | { type: "results"; id: number; journeys: readonly RouteChoice[] }
   | { type: "nearby"; id: number; choices: readonly StopSuggestion[] }
   | { type: "failure"; id?: number };
 
