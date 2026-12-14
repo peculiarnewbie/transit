@@ -7,6 +7,7 @@
     "dev": "vite dev --port 3000",
     "generate-routes": "tsr generate && oxfmt src/routeTree.gen.ts",
     "build:offline-search": "node scripts/places/build-offline-search-index.mjs",
+    "build:geocoder": "scripts/geocoder/build-shard.sh",
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "npm run build && wrangler deploy --config dist/server/wrangler.json",
